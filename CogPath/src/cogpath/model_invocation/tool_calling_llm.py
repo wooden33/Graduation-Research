@@ -6,7 +6,6 @@ import litellm
 import openai
 from typing import Dict, List, Any, Optional, Callable
 from .llm_invocation import LLMInvocation, AzureOpenAIInvocation
-from .usage_log import record_usage
 
 
 class ToolCallingLLMInvocation(LLMInvocation):
@@ -93,19 +92,8 @@ class ToolCallingLLMInvocation(LLMInvocation):
                 completion_params["tool_choice"] = "auto"
             
             # 调用模型
-            request_started = time.monotonic()
             try:
                 response = litellm.completion(**completion_params)
-
-                record_usage(
-                    alias=self.model,
-                    model_id=completion_params.get("model", self.model),
-                    component=self.component,
-                    started_at=request_started,
-                    usage=getattr(response, "usage", None),
-                    request_id=getattr(response, "id", None),
-                    attempt=iteration + 1,
-                )
                 
                 # 处理响应
                 message = response.choices[0].message
@@ -158,15 +146,6 @@ class ToolCallingLLMInvocation(LLMInvocation):
                     )
                     
             except Exception as e:
-                record_usage(
-                    alias=self.model,
-                    model_id=completion_params.get("model", self.model),
-                    component=self.component,
-                    started_at=request_started,
-                    status="error",
-                    error_type=type(e).__name__,
-                    attempt=iteration + 1,
-                )
                 print(f"Error in tool calling iteration {iteration}: {e}")
                 # 如果出错，返回当前结果
                 return (

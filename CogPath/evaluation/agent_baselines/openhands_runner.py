@@ -97,9 +97,15 @@ def _subject_paths(project: str, item: Dict[str, Any]) -> Tuple[Path, Path, Path
     return project_dir, source, project_dir / test_rel
 
 
-def _task_text(project: str, class_name: str, source_rel: Path, test_rel: Path) -> str:
+def _task_text(
+    project: str,
+    class_name: str,
+    source_rel: Path,
+    test_rel: Path,
+    workflow: str = "baseline",
+) -> str:
     test_class = test_rel.stem
-    return """Create a JUnit 4 test suite for the Java class under test.
+    task = """Create a JUnit 4 test suite for the Java class under test.
 
 Project: {project}
 Focal class: {source}
@@ -120,6 +126,51 @@ target/jacoco/jacoco.csv and revise tests to cover feasible missed branches:
 Do not claim success unless the command completes successfully. Keep the final
 test self-contained and compatible with this project's existing dependencies.
 """.format(project=project, source=source_rel.as_posix(), test=test_rel.as_posix(), test_class=test_class)
+    if workflow in ("cogpath", "abws"):
+        task += """
+
+Use this CogPath-inspired workflow:
+
+1. **Constraint hints:** inspect the focal class and identify its branch
+   predicates. For each target branch, record the concrete input condition
+   needed to reach it, including relevant object state and call order. Update
+   the target list from JaCoCo after each run.
+2. **Backward dependency context:** for each target condition, trace only the
+   fields, constructors, setters, helper calls, and collaborator behavior that
+   can affect it. Read those definitions and use the smallest relevant context
+   needed to construct the required state. Avoid unrelated code searches.
+3. **Generate and validate:** write focused tests for the target branches. Run
+   Maven, inspect Surefire failures and the focal class row in JaCoCo, then
+   repair failing tests and target still-uncovered branches in the next round.
+4. **Keep evidence:** do not mark a branch covered from reasoning alone; use
+   JaCoCo. Do not change production files, build files, or existing tests.
+
+Keep the first pass bounded: read the focal source first, inspect at most three
+directly relevant project files, then create the initial test file. Do not search
+the full repository or filesystem, inspect dependency caches, or run a separate
+dependency-resolution command. Let the specified Maven test command resolve
+dependencies. If Maven is still running, wait for that same command instead of
+starting exploratory searches.
+
+Before finishing, summarize the target conditions, dependency context used,
+Maven result, and final line/branch coverage reported by JaCoCo.
+"""
+    if workflow == "abws":
+        task += """
+
+ABWS (Adaptive Backward Slicing) tool policy:
+After the first successful Maven run, identify an uncovered target in the focal
+source and call adaptive_backward_slice with its source line range before the
+next coverage-directed test batch. Repeat after each new successful measurement
+while missed branches remain. This tool reads measured coverage/test outcomes
+and asks Jev whether to run the original CogPath backward slicer. Do not bypass
+the tool by performing an extra slicing analysis yourself. If should_slice is
+false, continue ordinary condition-guided generation and repair; if true, use
+the returned slice/prerequisites to construct tests. Never infer coverage from
+the tool's reasoning. It is not a CFG selector; you must choose source targets
+using code and JaCoCo evidence. Report tool decisions and actual slice calls.
+"""
+    return task
 
 
 def _jacoco_metrics(report: Path, class_name: str) -> Dict[str, Any]:
@@ -235,6 +286,10 @@ def main() -> int:
     parser.add_argument("--project", required=True, help="Defects4J id, e.g. JacksonXml-5f")
     parser.add_argument("--class", dest="class_name", required=True, help="Focal Java class")
     parser.add_argument("--model-profile", default="deepseek-v4.1-flash")
+    parser.add_argument(
+        "--workflow", choices=("baseline", "cogpath", "abws"), default="baseline",
+        help="Agent task workflow; cogpath adds target conditions, dependency tracing, and coverage feedback",
+    )
     parser.add_argument("--openhands-python", default=os.environ.get("OPENHANDS_PYTHON"),
                         help="Python executable in the OpenHands uv tool environment")
     parser.add_argument("--runtime-image", default="maven:3.9.9-eclipse-temurin-8")
@@ -245,7 +300,13 @@ def main() -> int:
     parser.add_argument("--run-dir", type=Path, help="Optional explicit output directory")
     parser.add_argument("--repair-run-dir", type=Path,
                         help="Continue a prior failed case in its existing isolated workspace")
+    parser.add_argument("--slicing-decision-endpoint", default="http://127.0.0.1:8008")
+    parser.add_argument("--slicing-decision-model", default="kev-latest")
+    parser.add_argument("--slicing-decision-threshold-percent", type=int, default=50)
+    parser.add_argument("--slicing-decision-timeout-seconds", type=int, default=30)
     args = parser.parse_args()
+    if not 0 <= args.slicing_decision_threshold_percent <= 100 or args.slicing_decision_timeout_seconds <= 0:
+        raise SystemExit("Invalid ABWS decision threshold or timeout")
 
     item = _find_class(args.project, args.class_name)
     project_dir, source, test_file = _subject_paths(args.project, item)
@@ -267,6 +328,14 @@ def main() -> int:
         if not base_metadata_path.is_file():
             raise SystemExit("Cannot repair run without run.json: {}".format(base_metadata_path))
         base_metadata = json.loads(base_metadata_path.read_text(encoding="utf-8"))
+        # Continuations inherit the original workflow instead of silently relabeling it.
+        args.workflow = base_metadata.get("workflow", args.workflow)
+        if args.workflow == "abws" and base_metadata.get("abws"):
+            previous_abws = base_metadata["abws"]
+            args.slicing_decision_endpoint = previous_abws["endpoint"]
+            args.slicing_decision_model = previous_abws["model"]
+            args.slicing_decision_threshold_percent = previous_abws["threshold_percent"]
+            args.slicing_decision_timeout_seconds = previous_abws["timeout_seconds"]
         if (base_metadata.get("project"), base_metadata.get("class")) != (args.project, args.class_name):
             raise SystemExit("Repair project/class do not match the prior run metadata")
         if base_metadata.get("model_profile") != args.model_profile:
@@ -277,7 +346,42 @@ def main() -> int:
         run_dir = base_run_dir / "repairs" / stamp
         prior_tests = base_metadata.get("metrics", {}).get("tests", {})
         failing_tests = _failing_test_cases(workspace, test_class)
-        repair_task = """Repair the generated test suite for {project}::{class_name}.
+        if base_metadata.get("workflow") in ("cogpath", "abws"):
+            maven_log = base_run_dir / "final-maven.log"
+            suite_metrics = _surefire_metrics(workspace, test_class)
+            compiler_errors = []
+            if maven_log.is_file():
+                compiler_errors = [
+                    line.strip() for line in maven_log.read_text(
+                        encoding="utf-8", errors="replace"
+                    ).splitlines() if "[ERROR]" in line
+                ][-30:]
+            repair_task = """Continue the CogPath-inspired test-generation run for {project}::{class_name}.
+
+The existing test file is {test}. The most recent Surefire report says:
+{suite_metrics}
+These test methods failed:
+{failing_tests}
+
+The earlier compiler diagnostics (if already resolved, ignore them) were:
+{compiler_errors}
+
+Use only the Surefire report and the test file for this validity repair. Do
+not inspect production source, build files, dependencies, or repository history.
+Keep every test that passed. Remove only the listed failing test methods (or
+make a trivial local correction when the cause is obvious), using one focused
+edit to the test file. Then run `mvn clean package -Dtest={test_class}`. If the
+suite passes, inspect JaCoCo and report measured line/branch coverage. Do not
+add new tests in this continuation.
+""".format(
+                project=args.project, class_name=args.class_name,
+                test=test_rel.as_posix(), test_class=test_class,
+                suite_metrics=json.dumps(suite_metrics, sort_keys=True),
+                failing_tests="\n".join(failing_tests) or "No failing methods listed.",
+                compiler_errors="\n".join(compiler_errors) or "No compiler diagnostics were recorded.",
+            )
+        else:
+            repair_task = """Repair the generated test suite for {project}::{class_name}.
 
 The existing test file is {test}. The last Maven run executed {test_count} tests
 and reported {failure_count} assertion failures and {error_count} errors. The
@@ -314,7 +418,9 @@ target/jacoco/jacoco.csv. Do not add tests.
     if not args.repair_run_dir:
         _copy_subject(project_dir, workspace)
     (run_dir / "task.md").write_text(
-        repair_task or _task_text(args.project, args.class_name, source_rel, test_rel),
+        repair_task or _task_text(
+            args.project, args.class_name, source_rel, test_rel, args.workflow
+        ),
         encoding="utf-8",
     )
     metadata: Dict[str, Any] = {
@@ -327,10 +433,17 @@ target/jacoco/jacoco.csv. Do not add tests.
         "created_utc": stamp,
         "workspace": str(workspace),
         "phase": "repair" if args.repair_run_dir else "initial",
+        "workflow": args.workflow,
         "base_run_dir": str(base_run_dir) if base_run_dir else None,
         "openhands_timeout_seconds": args.timeout_seconds,
         "maven_timeout_seconds": args.maven_timeout_seconds,
     }
+    if args.workflow == "abws":
+        metadata["abws"] = dict(endpoint=args.slicing_decision_endpoint,
+            model=args.slicing_decision_model,
+            threshold_percent=args.slicing_decision_threshold_percent,
+            timeout_seconds=args.slicing_decision_timeout_seconds,
+            network_mode="host", repair_only=bool(args.repair_run_dir))
     if args.prepare_only:
         metadata["status"] = "prepared_only"
         (run_dir / "run.json").write_text(json.dumps(metadata, indent=2) + "\n", encoding="utf-8")
@@ -349,23 +462,43 @@ target/jacoco/jacoco.csv. Do not add tests.
         if not path.is_dir():
             raise SystemExit("OpenHands Python runtime path does not exist: {}".format(path))
     profile_path = run_dir / "model-profile.json"
-    profile_path.write_text(
-        json.dumps({key: value for key, value in profile.items() if key != "api_key"}, indent=2)
-        + "\n", encoding="utf-8"
-    )
     worker_path = run_dir / "openhands_sdk_worker.py"
     shutil.copyfile(Path(__file__).with_name("openhands_sdk_worker.py"), worker_path)
+    if args.workflow == "abws":
+        shutil.copyfile(Path(__file__).with_name("abws_tool.py"), run_dir / "abws_tool.py")
+        (run_dir / "abws-config.json").write_text(json.dumps(dict(
+            workspace="/workspace", source=source_rel.as_posix(), class_name=args.class_name,
+            endpoint=args.slicing_decision_endpoint, model=args.slicing_decision_model,
+            threshold_percent=args.slicing_decision_threshold_percent,
+            timeout_seconds=args.slicing_decision_timeout_seconds,
+            log_path="/run-data/abws-decisions.jsonl",
+            template_dir="/cogpath-src/cogpath/prompt_templates/slicer_templates"), indent=2) + "\n")
     uid = os.getuid() if hasattr(os, "getuid") else 1000
     gid = os.getgid() if hasattr(os, "getgid") else uid
     container_python = str(python_exe.resolve())
     python_site_packages = python_venv / "lib" / "python3.12" / "site-packages"
     if not python_site_packages.is_dir():
         raise SystemExit("OpenHands Python packages not found: {}".format(python_site_packages))
+    proxy_metadata = {
+        "study": "rq1-agent-baselines", "variant": args.workflow,
+        "model": args.model_profile, "run_id": run_dir.name,
+        "project": args.project, "class": args.class_name,
+        "component": "openhands-agent",
+    }
+    profile_for_worker = dict(profile)
+    profile_for_worker["proxy_metadata"] = proxy_metadata
+    if str(model_alias).startswith("litellm_proxy/"):
+        profile_for_worker["base_url"] = "http://host.docker.internal:4000"
+    profile_path.write_text(
+        json.dumps({key: value for key, value in profile_for_worker.items() if key != "api_key"}, indent=2)
+        + "\n", encoding="utf-8"
+    )
     container_name = "cogpath-openhands-{}".format(uuid.uuid4().hex[:12])
     command = [
         "docker", "run", "--rm", "--init", "--name", container_name,
         "--user", "{}:{}".format(uid, gid),
-        "--network", "bridge",
+        "--network", "host" if args.workflow == "abws" else "cogpath-litellm-proxy",
+        "--add-host", "host.docker.internal:172.20.0.1",
         "--mount", "type=bind,src={},dst=/workspace".format(workspace),
         "--mount", "type=bind,src={},dst=/run-data".format(run_dir),
         "--mount", "type=bind,src={},dst={},readonly".format(python_venv, python_venv),
@@ -374,11 +507,11 @@ target/jacoco/jacoco.csv. Do not add tests.
         "--env", "HOME=/workspace/.openhands-home",
         "--env", "MAVEN_CONFIG=/workspace/.m2",
         "--env", "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
-        "--env", "PYTHONPATH={}".format(python_site_packages),
+        "--env", "PYTHONPATH={}".format(str(python_site_packages) + (":/cogpath-src" if args.workflow == "abws" else "")),
         "--env", "PYTHONUNBUFFERED=1",
         "--env", "LLM_API_KEY",
         "--env", "LLM_MODEL={}".format(model_alias),
-        "--env", "LLM_BASE_URL={}".format(profile["base_url"]),
+        "--env", "LLM_BASE_URL={}".format(profile_for_worker["base_url"]),
         args.runtime_image,
         container_python, "/run-data/openhands_sdk_worker.py",
         "--workspace", "/workspace",
@@ -388,6 +521,13 @@ target/jacoco/jacoco.csv. Do not add tests.
         "--persistence", "/run-data/state",
         "--max-iterations", str(args.max_iterations),
     ]
+    if args.workflow == "abws":
+        # Jev binds only host loopback. Host networking makes it reachable without
+        # changing the service bind address; filesystem mounts stay restricted.
+        image_position = command.index(args.runtime_image)
+        command[image_position:image_position] = ["--mount",
+            "type=bind,src={},dst=/cogpath-src,readonly".format(REPO_DIR / "src")]
+        command.extend(["--abws-config", "/run-data/abws-config.json"])
     docker_env = {
         "PATH": os.environ.get("PATH", "/usr/bin:/bin"),
         "HOME": str(Path.home()),
@@ -451,6 +591,9 @@ target/jacoco/jacoco.csv. Do not add tests.
         "final_maven_error": maven_error,
         "metrics": metrics,
     })
+    summary_path = run_dir / "openhands-summary.json"
+    if args.workflow == "abws" and summary_path.is_file():
+        metadata["abws_usage"] = json.loads(summary_path.read_text()).get("abws")
     (run_dir / "run.json").write_text(json.dumps(metadata, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     if base_run_dir:
         base_metadata.setdefault("initial_metrics", base_metadata.get("metrics"))

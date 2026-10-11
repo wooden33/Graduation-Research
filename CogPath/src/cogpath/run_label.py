@@ -42,6 +42,8 @@ def report_label(config: Mapping[str, Any]) -> str:
         parts.append("mcts")
     if config.get("use_backward_slice"):
         parts.append("bs")
+        if config.get("slicing_policy", "fixed") == "jev":
+            parts.extend(["abws", "t{}".format(config.get("slicing_decision_threshold_percent", 50))])
 
     solver_model = str(config.get("solver_model", "") or "")
     if solver_model:

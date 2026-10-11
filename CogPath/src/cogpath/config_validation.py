@@ -64,6 +64,9 @@ STR_KEYS: Dict[str, str] = {
     "dataset_file": "",
     # Not a factor for the SymPrompt / HITS baselines, so handled separately.
     "fix_type": "",
+    "slicing_policy": "fixed",
+    "slicing_decision_endpoint": "http://127.0.0.1:8008",
+    "slicing_decision_model": "kev-latest",
 }
 
 INT_KEYS: Dict[str, Any] = {
@@ -73,6 +76,8 @@ INT_KEYS: Dict[str, Any] = {
     "no_coverage_increase_iterations": 3,
     "enable_fixing": 3,
     "max_slices_per_method": 5,
+    "slicing_decision_threshold_percent": 50,
+    "slicing_decision_timeout_seconds": 30,
 }
 
 #: Booleans that always have a harmless default.
@@ -94,6 +99,7 @@ FACTOR_OTHER_KEYS: Tuple[str, ...] = ("fix_type",)
 FACTOR_KEYS: Tuple[str, ...] = FACTOR_BOOL_KEYS + FACTOR_OTHER_KEYS
 
 ENUMS: Dict[str, Iterable[str]] = {
+    "slicing_policy": ("fixed", "jev"),
     # "symprompt"/"hits" are used by the baseline drivers: in those modes
     # `prompt_type` no longer selects a prompt (run_symprompt/run_hits dispatch
     # first) but it still names the per-class report file.
@@ -297,6 +303,27 @@ def check(cfg: Mapping[str, Any]) -> Tuple[List[str], List[str]]:
                     key, cfg.get(key), ", ".join(repr(a) for a in allowed)
                 )
             )
+
+    # -- adaptive slicing -------------------------------------------------- #
+    if not 0 <= cfg.get("slicing_decision_threshold_percent", 50) <= 100:
+        errors.append("`slicing_decision_threshold_percent` must be in 0..100")
+    if cfg.get("slicing_decision_timeout_seconds", 30) <= 0:
+        errors.append("`slicing_decision_timeout_seconds` must be positive")
+    if cfg.get("slicing_policy") == "jev":
+        from urllib.parse import urlsplit
+        try:
+            endpoint = urlsplit(_as_str(cfg.get("slicing_decision_endpoint")))
+            valid_endpoint = (endpoint.scheme in ("http", "https") and endpoint.hostname
+                              and not endpoint.query and not endpoint.fragment
+                              and not endpoint.username and endpoint.port != 0)
+        except ValueError:
+            valid_endpoint = False
+        if not valid_endpoint:
+            errors.append("`slicing_decision_endpoint` must be an HTTP(S) base URL without credentials, query or fragment")
+        if not _as_str(cfg.get("slicing_decision_model")):
+            errors.append("`slicing_decision_model` must not be empty")
+        if not cfg.get("use_backward_slice") or cfg.get("run_symprompt") or cfg.get("run_hits"):
+            errors.append("`slicing_policy=jev` requires CogPath mode and `use_backward_slice=true`")
 
     # -- mutually exclusive modes ------------------------------------------ #
     if cfg.get("run_symprompt") and cfg.get("run_hits"):

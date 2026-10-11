@@ -1,12 +1,12 @@
 import time
 import random
 import os
+import json
 import tiktoken
 import litellm
 import ollama
 import tiktoken
 from .model_profiles import load_model_profile
-from .usage_log import record_usage
 
 
 class LLMInvocation:
@@ -24,6 +24,21 @@ class LLMInvocation:
         }
         params.update(load_model_profile(self.model))
         params.update(kwargs)
+        if str(params.get("model", "")).startswith("litellm_proxy/"):
+            try:
+                labels = json.loads(os.environ.get("COGPATH_PROXY_METADATA", "{}"))
+            except json.JSONDecodeError:
+                labels = {}
+            if not isinstance(labels, dict):
+                labels = {}
+            labels["component"] = self.component
+            tag_keys = ("study", "variant", "run_id", "repetition", "project", "class", "attempt", "component")
+            params["metadata"] = {
+                "tags": ["{}:{}".format(key, labels[key]) for key in tag_keys if labels.get(key) is not None],
+                "spend_logs_metadata": labels,
+            }
+            if labels.get("run_id") is not None:
+                params["user"] = str(labels["run_id"])
         api_base = os.environ.get("COGPATH_LLM_API_BASE")
         if api_base:
             params["api_base"] = api_base
@@ -56,7 +71,6 @@ class LLMInvocation:
         base_delay = 2  # base delay in seconds
 
         for attempt in range(max_retries):
-            request_started = time.monotonic()
             try:
                 response = litellm.completion(**completion_params)
                 chunks = []
@@ -68,30 +82,12 @@ class LLMInvocation:
                 print("\n")
                 model_response = litellm.stream_chunk_builder(
                     chunks, messages=messages)
-                record_usage(
-                    alias=self.model,
-                    model_id=completion_params.get("model", self.model),
-                    component=self.component,
-                    started_at=request_started,
-                    usage=model_response.get("usage"),
-                    request_id=model_response.get("id"),
-                    attempt=attempt + 1,
-                )
                 return (
                     model_response["choices"][0]["message"]["content"],
                     int(model_response["usage"]["prompt_tokens"]),
                     int(model_response["usage"]["completion_tokens"]),
                 )
             except Exception as e:
-                record_usage(
-                    alias=self.model,
-                    model_id=completion_params.get("model", self.model),
-                    component=self.component,
-                    started_at=request_started,
-                    status="error",
-                    error_type=type(e).__name__,
-                    attempt=attempt + 1,
-                )
                 delay = base_delay * (2 ** attempt) + random.uniform(0, 1)
                 print(f"Rate limit exceeded. "
                       f"Retrying in {delay:.2f} seconds... "

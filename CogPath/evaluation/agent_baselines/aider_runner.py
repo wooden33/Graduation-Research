@@ -86,38 +86,6 @@ failures. Keep the final suite self-contained and avoid broad project searches.
 """.format(project=project, source=source_rel.as_posix(), test=test_rel.as_posix())
 
 
-def _usage(analytics_path: Path) -> Dict[str, Any]:
-    result: Dict[str, Any] = {
-        "request_count": 0,
-        "prompt_tokens": 0,
-        "completion_tokens": 0,
-        "total_tokens": 0,
-        "reported_cost": 0.0,
-        "cost_available": False,
-    }
-    if not analytics_path.is_file():
-        result["analytics_found"] = False
-        return result
-    result["analytics_found"] = True
-    for line in analytics_path.read_text(encoding="utf-8", errors="replace").splitlines():
-        try:
-            event = json.loads(line)
-        except json.JSONDecodeError:
-            continue
-        if event.get("event") != "message_send":
-            continue
-        properties = event.get("properties", {})
-        result["request_count"] += 1
-        result["prompt_tokens"] += int(properties.get("prompt_tokens", 0) or 0)
-        result["completion_tokens"] += int(properties.get("completion_tokens", 0) or 0)
-        result["total_tokens"] += int(properties.get("total_tokens", 0) or 0)
-        result["reported_cost"] += float(properties.get("cost", 0.0) or 0.0)
-        result["cost_available"] = result["cost_available"] or bool(properties.get("cost"))
-    if not result["cost_available"]:
-        result["reported_cost"] = None
-    return result
-
-
 def _failure_details(workspace: Path, test_class: str) -> list[str]:
     details = []
     for report in (workspace / "target" / "surefire-reports").glob("TEST-*.xml"):
@@ -260,7 +228,26 @@ Run the configured Maven command after the edit. Stop when all tests pass.
     except (OSError, subprocess.TimeoutExpired):
         metadata["agent_version"] = "unknown"
 
-    extra_params = profile.get("litellm_params", {})
+    extra_params = dict(profile.get("litellm_params", {}))
+    container_base_url = profile["base_url"]
+    if str(model).startswith("litellm_proxy/"):
+        # Aider speaks OpenAI-compatible HTTP directly; the Proxy model group
+        # name omits LiteLLM SDK's provider prefix.
+        model = str(model).split("/", 1)[1]
+        container_base_url = "http://host.docker.internal:4000/v1"
+        labels = {
+            "study": "rq1-agent-baselines", "variant": "aider",
+            "model": args.model_profile, "run_id": run_dir.name,
+            "project": args.project, "class": args.class_name,
+            "component": "aider-agent",
+        }
+        extra_body = dict(extra_params.get("extra_body", {}))
+        extra_body["metadata"] = {
+            "tags": ["{}:{}".format(key, value) for key, value in labels.items() if value is not None],
+            "spend_logs_metadata": labels,
+        }
+        extra_body["user"] = str(labels["run_id"])
+        extra_params["extra_body"] = extra_body
     model_settings = [{"name": model, "edit_format": "diff", "extra_params": extra_params}]
     model_settings_path = run_dir / "aider-model-settings.yml"
     try:
@@ -285,7 +272,6 @@ Run the configured Maven command after the edit. Stop when all tests pass.
         "mode": "chat",
     }}, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
-    analytics_path = run_dir / "aider-analytics.jsonl"
     test_command = (
         "env -u OPENAI_API_KEY sh -c 'mvn -q -f /workspace/pom.xml clean package -Dtest={}; "
         "status=$?; if [ \"$status\" -ne 0 ]; then "
@@ -296,7 +282,8 @@ Run the configured Maven command after the edit. Stop when all tests pass.
     command = [
         "docker", "run", "--rm", "--init", "--name", container_name,
         "--user", "{}:{}".format(os.getuid(), os.getgid()),
-        "--network", "bridge",
+        "--network", "cogpath-litellm-proxy",
+        "--add-host", "host.docker.internal:172.20.0.1",
         "--mount", "type=bind,src={},dst=/workspace".format(workspace),
         "--mount", "type=bind,src={},dst=/run-data".format(run_dir),
         "--mount", "type=bind,src={},dst={},readonly".format(aider_venv, aider_venv),
@@ -309,7 +296,7 @@ Run the configured Maven command after the edit. Stop when all tests pass.
         args.runtime_image,
         str(aider),
         "--model", model,
-        "--openai-api-base", profile["base_url"],
+        "--openai-api-base", container_base_url,
         "--model-settings-file", "/run-data/aider-model-settings.yml",
         "--model-metadata-file", "/run-data/aider-model-metadata.json",
         "--message-file", "/run-data/task.md",
@@ -325,7 +312,6 @@ Run the configured Maven command after the edit. Stop when all tests pass.
         "--no-show-model-warnings",
         "--timeout", "120",
         "--max-chat-history-tokens", str(args.max_chat_history_tokens),
-        "--analytics-log", "/run-data/aider-analytics.jsonl",
         "--no-analytics",
     ]
     env = {
@@ -387,7 +373,7 @@ Run the configured Maven command after the edit. Stop when all tests pass.
         "agent_exit_code": agent_exit,
         "agent_error": agent_error,
         "agent_elapsed_seconds": round(time.monotonic() - command_started, 2),
-        "agent_usage": _usage(analytics_path),
+        "agent_usage_source": "LiteLLM Proxy spend logs; filter by run_id tag",
         "final_maven_command": maven_command,
         "final_maven_exit_code": maven_exit,
         "final_maven_error": maven_error,
@@ -399,7 +385,7 @@ Run the configured Maven command after the edit. Stop when all tests pass.
         history.append({
             "run_dir": str(run_dir),
             "agent_exit_code": agent_exit,
-            "agent_usage": metadata["agent_usage"],
+            "agent_usage_source": metadata["agent_usage_source"],
             "final_maven_exit_code": maven_exit,
             "metrics": metrics,
         })

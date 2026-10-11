@@ -1,0 +1,24 @@
+# Stage one: only the BS trigger changes. No evaluation is started by this file.
+study: abws
+extends: ../base.yaml
+description: Adaptive Backward Slicing versus the original fixed workflow.
+fixed:
+  slicing_decision_endpoint: http://127.0.0.1:8008
+  slicing_decision_model: kev-latest
+  slicing_decision_threshold_percent: 50
+  slicing_decision_timeout_seconds: 30
+factors:
+  slicing_trigger:
+    fixed: {slicing_policy: fixed}
+    adaptive: {slicing_policy: jev}
+variants:
+  fixed:
+    constraint_hints: enabled
+    backward_slicing: enabled
+    repair: traditional
+    slicing_trigger: fixed
+  abws:
+    constraint_hints: enabled
+    backward_slicing: enabled
+    repair: traditional
+    slicing_trigger: adaptive

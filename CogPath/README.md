@@ -31,6 +31,7 @@ figures, plus re-implementations of two baselines (SymPrompt, HITS).
 - [Configuration validation](#configuration-validation)
 - [Running CogPath](#running-cogpath)
 - [Experiments](#experiments)
+- [OpenHands agent prototype](#openhands-agent-prototype)
 - [Prompts](#prompts)
 - [Outputs](#outputs)
 - [Architecture](#architecture)
@@ -86,29 +87,29 @@ prompt_templates/        ALL prompts as .toml files
 
 | Requirement | Version | Why |
 | --- | --- | --- |
-| Python | **3.9 – 3.12** (`pyproject.toml`: `>=3.9,<3.13`) | pinned deps (`numpy ^1.26`, `litellm 1.63.2`) do not support newer interpreters |
+| Python | **3.9 – 3.12** (`pyproject.toml`: `>=3.9,<3.13`) | pinned dependencies are kept within the project interpreter range |
 | JDK | 8+ | subjects are Java; Java ≤ 8-era sources with modern Maven plugins |
 | Maven | 3.6.3+ | `mvn clean package -Dtest=…` is the test/coverage driver |
 | **`git` + a C compiler + network access** | any | **at runtime**: the vendored CFG parser git-clones two tree-sitter grammars and recompiles `languages.so` on *every* prompt construction (see [Known issues](#known-issues-and-caveats) #11) |
 | LLM API key | e.g. `OPENROUTER_API_KEY`, `OPENAI_API_KEY` | read by `litellm`, not by this code |
 | `defects4j` | v2.0.1 checkout | only needed to *regenerate* `defects4j-subjects-notests/` |
 
-### ⚠️ Status on the current workstation
+### Workstation environment check (2026-10-09)
 
-Verified at the time of writing, and **none of the documented environment is installed**:
+The current Linux workstation has a usable environment for single-case runs:
 
-| Tool | Status |
+| Tool | Verified version / environment |
 | --- | --- |
-| `conda` | **not installed** |
-| `poetry` | **not installed** |
-| `mvn` | **not installed** |
-| `java` | binary present, but **no JRE/JDK found** (`java -version` → "Unable to locate a Java Runtime") |
-| `python3` | `/opt/homebrew/bin/python3` is **3.14.5** — outside the supported range |
+| `conda` | available; `panta-env` uses Python 3.11.13 |
+| `mvn` | 3.6.3 |
+| `java` | IBM Semeru OpenJ9 8.0.472 |
+| Docker | 28.1.1 |
+| OpenHands Python | 3.12.13 in the separate uv tool environment |
 
-Consequence: **the tool cannot currently be run end-to-end on this machine.** You must
-first install a Python 3.9–3.12 environment (conda or `pyenv` + `venv`), a JDK, and Maven.
-This is a prerequisite gap, not a code defect. Do not "fix" it by loosening the version
-constraint in `pyproject.toml` — the pinned dependency set will not install on 3.13+.
+The main CogPath and OpenHands runner use `panta-env`; OpenHands itself runs from
+its separate Python 3.12 environment. The OpenHands worker uses the pinned
+`maven:3.9.9-eclipse-temurin-8` container. These are workstation observations,
+not installation guarantees for other machines.
 
 ---
 
@@ -152,7 +153,7 @@ Credentials can come from an environment variable or the ignored local file
 ```bash
 export OPENROUTER_API_KEY=...     # for model = openrouter/<vendor>/<model>
 export OPENAI_API_KEY=...         # for model = gpt-4o-mini, ...
-export DEEPSEEK_API_KEY=...       # for model = deepseek-v3
+# DeepSeek credentials are held by the LiteLLM Proxy in ops/litellm-proxy/.env.
 ```
 
 Model-specific settings live in `src/cogpath/model_profiles.ini`, keyed by the
@@ -160,10 +161,9 @@ alias used in `config.ini`'s `model` (or `solver_model`). For example:
 
 ```ini
 [deepseek-v4.1-flash]
-model = openai/provider-model-id
-api_base = https://provider.example/v1
-api_key_env = DEEPSEEK_API_KEY
-litellm_params = {"timeout": 120, "extra_body": {"option": "value"}}
+model = litellm_proxy/deepseek-v4.1-flash
+api_base = http://172.20.0.1:4000
+api_key_env = LITELLM_PROXY_API_KEY
 ```
 
 `model` is the exact LiteLLM model identifier used for API calls; the section header is
@@ -171,12 +171,10 @@ the user-facing alias. The ignored `model_profiles.local.ini` can hold the compl
 profile, including `api_key`, `model`, and `api_base`; local settings override the shared
 profile. `api_base` and `api_key_env` are optional, and a direct `api_key` takes precedence
 over `api_key_env`. `litellm_params` is an optional JSON object merged into LiteLLM
-completion arguments. Profiles apply to
-regular, tool-calling, OpenHands, and Aider requests. The shipped DeepSeek profile uses
-the OpenAI-compatible `openai/` route because the installed LiteLLM version does not
-pass DeepSeek V4's `thinking` option through its native provider route. Thinking is
-disabled because CogPath currently consumes streamed `content` chunks and does not
-collect `reasoning_content`.
+completion arguments. Profiles apply to regular, tool-calling, OpenHands, and Aider
+requests. The Proxy model group maps to DeepSeek's OpenAI-compatible `openai/` route and
+disables thinking because CogPath currently consumes streamed `content` chunks and does
+not collect `reasoning_content`.
 
 `AWS_*` credentials are needed for Bedrock models, GCP credentials for Vertex models.
 For an OpenAI-compatible endpoint, `COGPATH_LLM_API_BASE` overrides the endpoint
@@ -184,6 +182,47 @@ selected by LiteLLM; `COGPATH_LLM_MAX_RETRIES` sets the retry count (default: `5
 These environment settings override or supplement model profiles and are not
 written to run provenance. Keep direct credentials in the ignored local profile, never
 in the shareable profile or experiment manifests.
+
+### LiteLLM Proxy and central usage tracking
+
+Model requests from CogPath and the OpenHands/Aider runners pass through LiteLLM Proxy.
+PostgreSQL stores each request's token counts and cost; experiment requests also carry
+`study`, `variant`, `run_id`, `project`, `class`, `attempt`, and `component` tags. Use
+the Proxy Usage page or filter spend logs by `run_id` to compare experiment
+configurations. Each run's `run_id` is also sent as LiteLLM's end-user `user`, so the
+newer Proxy can aggregate its usage by that ID. Token counts are no longer written to
+per-run JSONL files.
+
+The local Proxy setup is in `ops/litellm-proxy/`. Its `.env` contains the upstream
+DeepSeek key, Proxy admin/salt keys, and database password, and is ignored by Git. Start
+it in a terminal from the repository root:
+
+```bash
+./ops/litellm-proxy/start.sh
+```
+
+The script starts PostgreSQL locally in Docker and LiteLLM Proxy from a dedicated
+`litellm-proxy` conda environment; no
+externally hosted database is used. LiteLLM requires persistent database storage for
+virtual keys and spend logs, and upgrading LiteLLM does not remove that requirement.
+Keep that terminal running while experiments execute. Open the admin UI at
+`http://172.20.0.1:4000/ui`. The ignored `src/cogpath/model_profiles.local.ini` stores a
+model-scoped virtual key, so experiment clients never receive the Proxy admin key or
+DeepSeek provider key. The local database volume persists across restarts. LiteLLM
+1.80.8+ supports customer usage attribution, allowing a stable experiment `run_id` to
+be sent as the request `user` for direct per-run usage views.
+
+To initialize another machine, copy `ops/litellm-proxy/.env.example` to
+`ops/litellm-proxy/.env`, set unique values for the master key, salt key, and PostgreSQL password, set the DeepSeek
+key, and keep `DATABASE_URL`'s password in sync. Install the Proxy database dependency
+and generate its Prisma client once:
+
+```bash
+conda create -n litellm-proxy python=3.11 pip -y
+conda run -n litellm-proxy pip install -r ops/litellm-proxy/requirements.txt
+PRISMA_SCHEMA="$(conda run -n litellm-proxy python -c 'import litellm; from pathlib import Path; print(Path(litellm.__file__).parent / "proxy/schema.prisma")')"
+conda run -n litellm-proxy prisma generate --schema "$PRISMA_SCHEMA"
+```
 
 ---
 
@@ -217,6 +256,11 @@ Everything is driven by `[default]` in **`src/cogpath/config.ini`** — one subj
 | `prompt_type` | str | `control` → CFG-guided (the CogPath path); `coverage` → coverage-report prompt; anything else → baseline prompt |
 | `use_constraints` | bool | **Enable Constraint-Hints** |
 | `use_backward_slice` | bool | **Enable Backward Slicing** |
+| `slicing_policy` | str | `fixed` (default): original rule; `jev`: ABWS controller |
+| `slicing_decision_endpoint` | str | Jev base URL; default `http://127.0.0.1:8008` |
+| `slicing_decision_model` | str | Local model alias; default `kev-latest` |
+| `slicing_decision_threshold_percent` | int | ABWS probability threshold in 0..100; default 50, uncalibrated |
+| `slicing_decision_timeout_seconds` | int | Per-decision timeout; default 30; errors are recorded without silent fallback |
 | `fix_type` | str | `MCTS` switches the repair prompt template; empty = plain repair |
 | `pick_two_paths` | bool | Select two paths per method (highest missed-line impact + least-visited) instead of one |
 | `additional_instructions` | text | Appended to the prompt verbatim |
@@ -284,8 +328,9 @@ otherwise     → Cogpath.run()        # the CogPath loop
    - iteration 0 → `generate_init_tests()` (baseline prompt);
    - later iterations → `generate_tests()` (CFG-guided prompt, with Constraint-Hints if
      `use_constraints`);
-   - if `use_backward_slice` **and** `no_coverage_increase >= 0.6 × Λ` (β = 0.6 hard-coded
-     at `cogpath.py:51`) → `generate_tests_by_slice()`;
+   - if `use_backward_slice`, the slicing controller chooses whether to call
+     `generate_tests_by_slice()`: `fixed` keeps `no_coverage_increase >= 0.6 × Λ`,
+     while `jev` uses the local decision probability (ABWS);
    - validate every candidate individually (`validate_test`), then
      `fix_failed_tests()` for up to `enable_fixing` rounds;
    - `run_coverage()` — re-run the test command and re-parse JaCoCo.
@@ -307,11 +352,18 @@ does not edit `src/cogpath/config.ini`.
 > `config.ini`.** Full documentation:
 > [`evaluation/experiments/README.md`](evaluation/experiments/README.md).
 
+Start LiteLLM Proxy in a terminal and leave it running:
+
 ```bash
 cd /mnt/data1/ljh/code/Graduation-Research/CogPath
+./ops/litellm-proxy/start.sh
+```
+
+In another terminal, run or inspect the experiment:
+
+```bash
+cd /mnt/data1/ljh/code/Graduation-Research/CogPath/evaluation
 conda activate panta-env
-export DEEPSEEK_API_KEY='your-deepseek-api-key'
-cd evaluation
 
 # Inspect the resolved 130-class RQ1 configuration first.
 python experiment.py resolve \
@@ -335,7 +387,7 @@ python experiment.py run \
 
 The `deepseek-v4.1-flash` alias is defined in
 [`src/cogpath/model_profiles.ini`](src/cogpath/model_profiles.ini); its API key is read
-from `DEEPSEEK_API_KEY`. Keep credentials out of manifests and tracked configuration.
+and routes through the local Proxy. Keep credentials out of manifests and tracked files.
 The runner prints the run directory, under
 `result-files/runs/<study>/<model>/<variant>/rep-001/<run-id>/`. If the command is
 interrupted, reuse that exact directory to resume; completed classes are skipped and
@@ -351,8 +403,8 @@ python experiment.py run \
 python experiment.py verify --run-dir "$RUN_DIR"
 ```
 
-LiteLLM token usage is recorded per task attempt in `token-usage.jsonl` inside the run
-directory. For other studies, variants, models, dry runs and result collection, see
+LiteLLM records usage centrally in the Proxy PostgreSQL database, tagged with each task
+attempt's run and variant identifiers. For other studies, variants, models, dry runs and result collection, see
 [`evaluation/experiments/README.md`](evaluation/experiments/README.md) and
 [`evaluation/README.md`](evaluation/README.md).
 
@@ -389,7 +441,7 @@ The runner replaces it with:
 * **provenance written per run and attempt** — `resolved-config.json`, `run.json`,
   exact per-class configs, logs, tool provenance and run summaries;
 * explicit **task state files** used to resume interrupted tasks and verify completion;
-* per-request **LiteLLM token usage** in each attempt's `token-usage.jsonl`;
+* per-request **LiteLLM token usage** in the Proxy database, tagged by experiment and task;
 * a **completeness gate** (`verify`) that refuses incomplete runs — this is what would
   have caught the RQ3 Qwen column being built from a 2-of-130 run.
 
@@ -405,6 +457,75 @@ Note that the manifest's `maximum_iterations` overrides the historical per-class
 The legacy drivers set the iteration budget to each class's own cyclomatic complexity;
 `base.yaml` sets a uniform 20 to match the protocol the paper states. Pick one
 deliberately — the two are not mixed silently.
+
+---
+
+## OpenHands agent prototype
+
+ABWS (Adaptive Backward Slicing) adds a local Jev controller to the original
+CogPath workflow and an `adaptive_backward_slice` tool to OpenHands via
+`--workflow abws`. See [ABWS architecture](docs/abws_architecture.md) for the
+implementation, configuration, execution boundaries, and tests. The existing
+`baseline` and `cogpath` modes retain their prompt-driven behavior.
+
+`evaluation/agent_baselines/openhands_runner.py` provides a one-class OpenHands
+workflow alongside the manifest-driven CogPath experiments. It copies the selected
+Defects4J subject into an isolated run directory, starts an OpenHands SDK worker in a
+Java 8/Maven container, and performs a final Maven/JaCoCo measurement on the copied
+workspace. The API credential is provided to the model client and removed from the
+environment inherited by the agent's shell commands.
+
+The current worker is **one OpenHands CLI agent**, with terminal and file-editing tools.
+The CogPath workflow is a set of explicit reasoning stages in that agent's task:
+identify target branch conditions (Constraint-Hints role), trace relevant state and
+setup dependencies (Backward-Slicing role), generate tests, then use Surefire and
+JaCoCo feedback to repair and select the next targets. These are workflow stages,
+not separate planner/generator/reviewer agents. The current prototype asks the model
+to perform branch and dependency reasoning; it does not yet invoke CogPath's CFG or
+backward-slicer implementation as OpenHands tools.
+
+```mermaid
+flowchart LR
+    A[One class and model profile] --> B[Host runner copies isolated subject]
+    B --> C[OpenHands SDK agent in Java 8 Maven container]
+    C --> D[Branch conditions and relevant state dependencies]
+    D --> E[Edit test file and run Maven]
+    E --> F[Surefire failures and JaCoCo coverage]
+    F -->|repair and retarget| C
+    F --> G[Final Maven and JaCoCo verification]
+    C --> H[OpenHands events; Proxy stores token usage]
+    G --> I[run.json and retained workspace]
+```
+
+Run one case with the same model profile used by CogPath:
+
+Start LiteLLM Proxy in one terminal from the CogPath root and leave it running.
+In another terminal, run the OpenHands case:
+
+```bash
+cd /mnt/data1/ljh/code/Graduation-Research/CogPath
+conda activate panta-env
+export OPENHANDS_PYTHON="$(dirname "$(readlink -f "$(command -v openhands)")")/python"
+
+conda run -n panta-env python evaluation/agent_baselines/openhands_runner.py \
+    --project JacksonXml-5f --class ToXmlGenerator \
+    --workflow cogpath --model-profile deepseek-v4.1-flash \
+    --max-iterations 24 --timeout-seconds 900
+```
+
+Use `--repair-run-dir <initial-run-dir>` to continue in the same copied workspace;
+each continuation gets its own `repairs/<timestamp>/` logs and updates the base
+`run.json` with its latest metrics. The runner and workflow details are in
+[`evaluation/agent_baselines/README.md`](evaluation/agent_baselines/README.md).
+
+### First CogPath-workflow pilot
+
+The `JacksonXml-5f::ToXmlGenerator` pilot produced a final passing suite of 22 tests,
+with 38.68% line coverage and 32.87% branch coverage. The agent-generated suite needed
+human help to correct compile errors, and OpenHands reached its iteration limit even
+though the latest Maven verification passed. Treat this as a debugging pilot, not an
+autonomous-success claim or a controlled comparison. Its complete logs and metadata are
+under `evaluation/result-files/openhands/JacksonXml-5f/ToXmlGenerator/20261009-cogpath-agent-r2/`.
 
 ---
 

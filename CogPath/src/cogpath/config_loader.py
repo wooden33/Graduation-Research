@@ -20,7 +20,8 @@ SETTINGS_FILES = [
     "hits_templates/gen_slice.toml",
     "hits_templates/gen_code.toml",
     "hits_templates/test_repair.toml",
-    "slicer_templates/backward_slice.toml"
+    "slicer_templates/backward_slice.toml",
+    "slicer_templates/adaptive_slicing.toml"
 ]
 
 

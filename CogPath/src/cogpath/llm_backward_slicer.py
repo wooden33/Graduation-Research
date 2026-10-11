@@ -3,11 +3,13 @@
 LLM-based Backward Slicer for identifying prerequisites to reach uncovered code.
 """
 
+from __future__ import annotations
+
 import json
-from typing import Dict, Any, Optional
+from typing import Dict, Any, Optional, TYPE_CHECKING
 from jinja2 import Environment, StrictUndefined
-from .model_invocation.llm_invocation import LLMInvocation
-from .config_loader import get_settings
+if TYPE_CHECKING:
+    from .model_invocation.llm_invocation import LLMInvocation
 from .logger import cogpathLogger
 
 
@@ -17,7 +19,7 @@ class LLMBackwardSlicer:
     the conditions, inputs, and method calls required to reach it.
     """
 
-    def __init__(self, llm_invoker: LLMInvocation):
+    def __init__(self, llm_invoker: LLMInvocation, template: Optional[Dict[str, str]] = None):
         """
         Initialize the backward slicer.
 
@@ -26,7 +28,8 @@ class LLMBackwardSlicer:
         """
         self.logger = cogpathLogger.initialize_logger(__name__)
         self.llm_invoker = llm_invoker
-        self.template = self._load_prompt_template()
+        # SDK adapters can inject the same bundled template without Dynaconf.
+        self.template = template if template is not None else self._load_prompt_template()
         self.jinja_env = Environment(undefined=StrictUndefined)
 
     def _load_prompt_template(self) -> Dict[str, str]:
@@ -37,6 +40,7 @@ class LLMBackwardSlicer:
             Dict[str, str]: System and user prompt templates
         """
         try:
+            from .config_loader import get_settings
             settings = get_settings()
             backward_slice_prompt = settings.get("backward_slice_prompt")
 

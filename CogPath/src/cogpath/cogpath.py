@@ -16,6 +16,8 @@ from .cfg.src.comex.codeviews.CFG.CFG_driver import CFGDriver
 from .utils import read_file, get_code_language, get_class_name
 from .run_label import report_label
 from . import provenance
+from .adaptive_slicing import AdaptiveSlicingController
+from .config_loader import get_settings
 
 
 class Cogpath:
@@ -252,6 +254,21 @@ class Cogpath:
         no_coverage_increase = 0
         detailed_path_history = []
 
+        slicing_controller = None
+        if self.args.use_backward_slice:
+            policy = getattr(self.args, "slicing_policy", "fixed")
+            report_stem = os.path.splitext(self.args.report_filepath or
+                f"{self.project_name}_{self.args.prompt_type}_test_results.html")[0]
+            slicing_controller = AdaptiveSlicingController(
+                policy=policy,
+                endpoint=getattr(self.args, "slicing_decision_endpoint", "http://127.0.0.1:8008"),
+                model=getattr(self.args, "slicing_decision_model", "kev-latest"),
+                threshold_percent=getattr(self.args, "slicing_decision_threshold_percent", 50),
+                timeout_seconds=getattr(self.args, "slicing_decision_timeout_seconds", 30),
+                instructions=str(get_settings().adaptive_slicing_prompt.instructions) if policy == "jev" else "",
+                log_path=os.path.join(self._result_directory(), report_stem + "_abws.jsonl"),
+            )
+
         self.test_gen.initial_test_suite_analysis_AST()
         try:
             while (
@@ -268,6 +285,11 @@ class Cogpath:
 
                 time_start = time.time()
                 token_count = 0
+                iteration_results_start = len(test_results_list)
+                slice_invoked = False
+                slice_tokens = 0
+                slice_elapsed = 0.0
+                should_slice = False
                 if int(cur_line_cov) == 0 and int(cur_branch_cov) == 0 or iteration_count == 0:
                     self.logger.info(f"initial tests generation using baseline type of prompt")
                     generated_tests_dict, gen_token_count = self.test_gen.generate_init_tests(g_label, max_tokens=4096)              
@@ -275,8 +297,33 @@ class Cogpath:
                     generated_tests_dict, gen_token_count = self.test_gen.generate_tests(g_label, max_tokens=4096,
                                                                         pick_two_paths=self.args.pick_two_paths)
                     
-                if self.args.use_backward_slice and no_coverage_increase >= self.beta * self.args.no_coverage_increase_iterations:
+                if slicing_controller is not None:
+                    recent_results = [r for r in test_results_list if r.get("status") in ("PASS", "FAIL")][-20:]
+                    decision = slicing_controller.decide({
+                        "iteration": iteration_count,
+                        "line_coverage": cur_line_cov, "branch_coverage": cur_branch_cov,
+                        "consecutive_stagnant_iterations": no_coverage_increase,
+                        "remaining_iterations": self.args.maximum_iterations - iteration_count,
+                        "stagnation_stop_limit": self.args.no_coverage_increase_iterations,
+                        "target_line_coverage": self.test_gen.target_coverage,
+                        "missed_line_count": len(self.test_gen.lines_missed or []),
+                        "missed_branch_entry_count": len(self.test_gen.branch_missed or []),
+                        "explored_path_count": len(self.test_gen.path_history),
+                        "pending_candidate_tests": len(generated_tests_dict.get("new_tests") or []),
+                        "recent_validation_passes": sum(r.get("status") == "PASS" for r in recent_results),
+                        "recent_validation_failures": sum(r.get("status") == "FAIL" for r in recent_results),
+                        "recent_failure_reasons": [str(r.get("reason", ""))[:200] for r in recent_results if r.get("status") == "FAIL"][-5:],
+                    }, fixed_would_slice=no_coverage_increase >= self.beta * self.args.no_coverage_increase_iterations)
+                    should_slice = decision["should_slice"]
+                    self.logger.info("ABWS policy=%s slice=%s probability=%s latency_ms=%.1f",
+                        decision["policy"], should_slice, decision["probability"], decision["latency_ms"])
+
+                if should_slice:
+                    slice_invoked = True
+                    slicing_controller.slicing_started(iteration_count)
+                    slice_start = time.monotonic()
                     backward_results = self.test_gen.generate_tests_by_slice(method_threshold=10, max_tokens=4096)
+                    slice_elapsed = time.monotonic() - slice_start
                     generated_tests_dict["slice_tests"] = []
                     for result in backward_results:
                         generated_tests_dict["slice_tests"].extend(result.get("generated_tests", []))
@@ -284,7 +331,8 @@ class Cogpath:
                     # cost.  This used to hard-zero `gen_token_count`, discarding
                     # both the slice cost *and* the generation cost for every
                     # iteration that triggered slicing.
-                    gen_token_count += sum(int(r.get("tokens", 0) or 0) for r in backward_results)
+                    slice_tokens = sum(int(r.get("tokens", 0) or 0) for r in backward_results)
+                    gen_token_count += slice_tokens
                 
                 token_count += gen_token_count
 
@@ -364,6 +412,22 @@ class Cogpath:
                     "timestamp": time.time()
                 }
                 detailed_path_history.append(iteration_path_data)
+
+                if slicing_controller is not None:
+                    validation_results = [r for r in test_results_list[iteration_results_start:]
+                                          if r.get("status") in ("PASS", "FAIL")]
+                    slicing_controller.observe({
+                        "iteration": iteration_count, "slice_invoked": slice_invoked,
+                        "slice_tokens": slice_tokens, "slice_elapsed_seconds": slice_elapsed,
+                        "iteration_tokens": token_count,
+                        "iteration_elapsed_seconds": time.time() - time_start,
+                        "line_coverage": round(self.test_gen.current_coverage[0] * 100, 2),
+                        "branch_coverage": round(self.test_gen.current_coverage[1] * 100, 2),
+                        "line_delta_pp": round(self.test_gen.current_coverage[0] * 100 - cur_line_cov, 2),
+                        "branch_delta_pp": round(self.test_gen.current_coverage[1] * 100 - cur_branch_cov, 2),
+                        "validation_passes": sum(r.get("status") == "PASS" for r in validation_results),
+                        "validation_failures": sum(r.get("status") == "FAIL" for r in validation_results),
+                    })
 
                 iteration_count += 1              
         except Exception as e:

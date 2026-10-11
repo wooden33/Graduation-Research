@@ -6,8 +6,16 @@ downstream (tables, figures) is built from.
 OpenHands and Aider have separate, one-case smoke adapters. They run in
 isolated copies and store raw logs plus final Maven/JaCoCo metrics:
 [agent_baselines/README.md](agent_baselines/README.md). They are not included in
-the 130-class experiment runner; validate and budget the single-case protocols
-before adding batch execution.
+the 130-class experiment runner. OpenHands `--workflow cogpath` is currently a
+single-agent, prompt-orchestrated prototype: it follows CogPath-inspired branch,
+dependency, and coverage-feedback stages, but does not call CogPath's CFG or
+backward-slicer code as tools. See the agent architecture and pilot record in
+[agent_baselines/README.md](agent_baselines/README.md) before interpreting it as a
+baseline or extending it to batch execution.
+
+DeepSeek model calls in both runners are routed through LiteLLM Proxy; start it with
+`../ops/litellm-proxy/start.sh` before launching a case. Proxy usage is stored in its
+PostgreSQL database and tagged with the workflow and run ID.
 
 > **For running experiments, see [`experiments/README.md`](experiments/README.md).**
 > This file is about *turning finished runs into numbers*.

@@ -1,9 +1,47 @@
-# Agent baseline smoke runner
+# OpenHands agent smoke runner
 
-openhands_runner.py runs one class at a time. It uses the project's
+`openhands_runner.py` runs one class at a time. It uses the project's
 evaluation/data/class_list.csv and defects4j-codefiles/ mapping, copies the
 selected Maven subject into a unique run directory, and never gives the agent
 the original subject tree.
+
+## Agent architecture
+
+For the current component diagram, execution flow, isolation boundaries, artifact
+layout, and CogPath integration limits, see
+[ABWS architecture](../../docs/abws_architecture.md). The earlier
+[OpenHands architecture snapshot](../../docs/openhands_agent_architecture.md)
+documents the original baseline/cogpath adapter.
+
+`--workflow abws` registers `adaptive_backward_slice`: the tool reads measured
+JaCoCo/Surefire state, asks the local Jev-compatible Kev service whether slicing
+is useful, and invokes the original CogPath `LLMBackwardSlicer` only when approved.
+It returns analysis for the main agent to use in tests. This mode uses Linux
+Docker host networking to reach the loopback-only service and mounts CogPath's
+source read-only. Decisions and slice usage are recorded separately from the
+main agent's usage. Agent tool scheduling remains prompt-driven.
+
+The adapter separates run orchestration from test-generation decisions:
+
+| Component | Responsibility |
+| --- | --- |
+| Host runner | Resolve the model profile, locate the focal source/test paths, copy the subject, construct the task, launch OpenHands, and perform final Maven/JaCoCo measurement. |
+| OpenHands SDK worker | Create one OpenHands conversation with the default CLI agent and persist its events; LiteLLM Proxy stores token usage centrally. |
+| Agent tools | Use terminal, file editor, and task tracking tools inside the copied workspace. |
+| Maven container | Compile and execute tests with Java 8; produce Surefire and JaCoCo artifacts in that same workspace. |
+
+The `baseline` workflow asks the agent to generate and refine tests for coverage.
+The `cogpath` workflow organizes one agent's work into target-condition reasoning,
+backward dependency tracing, test generation, and execution-feedback repair. The
+Constraint-Hints and Backward-Slicing names describe these stages' purposes; they
+are not separate OpenHands agents. The current prompt prototype does not invoke
+CogPath's CFG enumerator, path selector, or backward-slicer implementation.
+Connecting those analyses as callable tools is a later architecture step.
+
+The worker sees only the run's copied project and run artifacts. Its shell receives
+neither the host Maven cache nor the API key; the SDK retains the key for model
+requests. The host-side final Maven command is the authoritative pass/fail and
+coverage check, regardless of the agent's completion message.
 
 ## Prepare and run
 
@@ -13,12 +51,15 @@ panta-env (the adapter itself runs with the project's Python):
 ~~~bash
 uv tool install openhands --python 3.12
 export OPENHANDS_PYTHON="$(dirname "$(readlink -f "$(command -v openhands)")")/python"
-export DEEPSEEK_API_KEY=...
 ~~~
 
-If that path differs on your machine, pass --openhands-python directly.
+Start LiteLLM Proxy in a separate terminal from the CogPath root with
+`./ops/litellm-proxy/start.sh`, then run the case below. If that path differs on your machine, pass --openhands-python directly.
 Set the environment variable named by `api_key_env`, or add `api_key` for the alias in
 the ignored `src/cogpath/model_profiles.local.ini` file.
+
+The runner supports two task workflows, described above. `--workflow baseline`
+is the default; select `--workflow cogpath` to run the CogPath-inspired stages.
 
 Preview the resolved one-class workspace without contacting the model:
 
@@ -34,9 +75,14 @@ Run one actual case:
 ~~~bash
 conda run -n panta-env python evaluation/agent_baselines/openhands_runner.py \
   --project JacksonXml-5f --class ToXmlGenerator \
+  --workflow cogpath \
   --model-profile deepseek-v4.1-flash \
-  --max-iterations 24 --timeout-seconds 600
+  --max-iterations 12 --timeout-seconds 900
 ~~~
+
+The generated `task.md` and `run.json` record the selected workflow. The final
+Maven/JaCoCo measurement remains independent of the agent's own completion
+claim.
 
 Continue a failed run while preserving its workspace and original logs:
 
@@ -63,11 +109,11 @@ Aider is installed outside `panta-env`; the runner invokes it inside the same
 isolated Maven/Java 8 container used by OpenHands. Aider reads the focal source
 and can edit only the generated test file. The model profile's LiteLLM
 `extra_body` is passed through Aider's model settings file, and the generated
-Maven command removes the API key from the test process environment.
+Maven command removes the API key from the test process environment. Start LiteLLM
+Proxy in a separate terminal from the CogPath root before running Aider.
 
 ~~~bash
 uv tool install aider-chat==0.86.2 --python 3.12
-export DEEPSEEK_API_KEY=...
 cd CogPath
 conda run -n panta-env python evaluation/agent_baselines/aider_runner.py \
   --project JacksonXml-5f --class ToXmlGenerator \
@@ -163,3 +209,22 @@ agentic generation can reach higher coverage on this class, with more model
 usage and repair, but it is not a controlled performance conclusion. A fair
 comparison needs an agreed budget/repair policy, repeated runs, and matched
 reporting of valid tests, wall time, tokens, and coverage.
+
+## CogPath-workflow pilot
+
+On 2026-10-09, `openhands_runner.py --workflow cogpath` was tried on the same
+`JacksonXml-5f::ToXmlGenerator` case. The agent first generated 72 tests; the
+first Maven run exposed test-compilation mistakes, which were corrected in the
+isolated generated test file before continuing. Its first executable suite had
+50 errors. OpenHands then used the Surefire failure list to remove invalid
+methods while preserving the passing ones. The latest Maven run passed all 22
+remaining tests and JaCoCo measured 38.68% line coverage and 32.87% branch
+coverage.
+
+This verifies that the prompt workflow and result capture can run end to end,
+with human help on the initial compile errors. The OpenHands conversations hit
+their iteration limits (`agent_exit_code=1`), even though the latest Maven
+verification passed (`latest_repair_maven_exit_code=0`). Treat this as a
+debugging pilot, not an autonomous-success claim or a controlled comparison.
+The complete event logs, workspaces, and run metadata are under
+`evaluation/result-files/openhands/JacksonXml-5f/ToXmlGenerator/20261009-cogpath-agent-r2/`.

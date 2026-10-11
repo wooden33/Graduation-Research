@@ -8,7 +8,7 @@ import os
 import sys
 from pathlib import Path
 
-from openhands.sdk import Conversation, LLM
+from openhands.sdk import Conversation, LLM, Tool
 from openhands_cli.utils import get_default_cli_agent
 
 
@@ -26,6 +26,7 @@ def main() -> int:
     parser.add_argument("--event-log", type=Path, required=True)
     parser.add_argument("--persistence", type=Path, required=True)
     parser.add_argument("--max-iterations", type=int, default=12)
+    parser.add_argument("--abws-config", type=Path)
     args = parser.parse_args()
 
     profile = json.loads(args.profile.read_text(encoding="utf-8"))
@@ -33,6 +34,16 @@ def main() -> int:
     if not api_key:
         raise RuntimeError("LLM_API_KEY missing inside the isolated worker")
     extra_body = profile.get("litellm_params", {}).get("extra_body", {})
+    proxy_metadata = profile.get("proxy_metadata")
+    if str(profile.get("model", "")).startswith("litellm_proxy/") and proxy_metadata:
+        labels = dict(proxy_metadata)
+        extra_body = dict(extra_body)
+        extra_body["metadata"] = {
+            "tags": ["{}:{}".format(key, value) for key, value in labels.items() if value is not None],
+            "spend_logs_metadata": labels,
+        }
+        if labels.get("run_id") is not None:
+            extra_body["user"] = str(labels["run_id"])
     llm = LLM(
         model=profile["model"],
         api_key=api_key,
@@ -48,13 +59,23 @@ def main() -> int:
 
     args.event_log.parent.mkdir(parents=True, exist_ok=True)
     args.persistence.mkdir(parents=True, exist_ok=True)
+    agent = get_default_cli_agent(llm)
+    abws_executor = None
+    if args.abws_config:
+        from openhands.sdk.tool import register_tool
+        from abws_tool import ABWSTool, build_slicing_llm
+        config = json.loads(args.abws_config.read_text(encoding="utf-8"))
+        tool = ABWSTool.create(llm=build_slicing_llm(llm), **config)[0]
+        abws_executor = tool.executor
+        register_tool(ABWSTool.name, tool)
+        agent = agent.model_copy(update={"tools": [*agent.tools, Tool(name=ABWSTool.name)]})
     with args.event_log.open("w", encoding="utf-8") as event_file:
         def on_event(event):
             event_file.write(json.dumps(_jsonable(event), sort_keys=True) + "\n")
             event_file.flush()
 
         conversation = Conversation(
-            agent=get_default_cli_agent(llm),
+            agent=agent,
             workspace=str(args.workspace),
             persistence_dir=str(args.persistence),
             callbacks=[on_event],
@@ -71,6 +92,13 @@ def main() -> int:
             "max_iterations": args.max_iterations,
             "stats": stats,
         }
+        if abws_executor is not None:
+            summary["abws"] = {
+                "decision_calls": abws_executor.calls,
+                "slice_calls": abws_executor.controller.slice_calls,
+                "slice_tokens": abws_executor.invoker.tokens,
+                "slice_metrics": _jsonable(abws_executor.invoker.llm.metrics),
+            }
         (args.persistence.parent / "openhands-summary.json").write_text(
             json.dumps(summary, indent=2, sort_keys=True) + "\n", encoding="utf-8"
         )

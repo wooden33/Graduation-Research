@@ -1,5 +1,10 @@
 # Experiments: manifest-driven runs
 
+The new [ABWS study](studies/abws.yaml) compares `fixed` and `abws` slicing
+triggers with CS, BS, and repair held constant. The adaptive policy calls the
+local Jev-compatible Kev service; its default 0.5 threshold is uncalibrated.
+See [ABWS architecture](../../docs/abws_architecture.md) before running it.
+
 This directory holds the declarative definition of every CogPath experiment and
 the runner that executes them.
 
@@ -183,7 +188,6 @@ result-files/runs/<study>/<model>/<variant>/rep-001/<run-id>/
 │       ├── config.ini                # exact config passed via --config
 │       ├── stdout.log
 │       ├── stderr.log
-│       ├── token-usage.jsonl          # one redacted event per LiteLLM request
 │       ├── provenance.json
 │       └── artifacts/                # HTML, JSON summaries and path history
 └── workspaces/<project>/             # run-local copy of each subject project
@@ -196,11 +200,11 @@ Each task's original test file is snapshotted and restored before retrying. The
 source Defects4J subjects are not modified. Resume checks hashes for the manifest,
 dataset, resolved config, and task plan before using an existing run.
 
-`token-usage.jsonl` is appended during inference, so it survives interruption. Each
-event records alias, resolved model ID, component, prompt/completion/total tokens,
-request duration, status, and provider request ID when available. It never stores
-prompt text, generated content, or API credentials. The runner places the file inside
-each attempt, which makes per-task and per-run aggregation straightforward.
+Token counts and spend are stored by the LiteLLM Proxy in PostgreSQL. Every CogPath
+request carries `study`, `variant`, `run_id`, `repetition`, `project`, `class`,
+`attempt`, and `component` metadata, so requests can be filtered by configuration or
+individual task in the Proxy UI/API. Interrupted runs keep the same `run_id`; retries
+use a new attempt tag and remain distinguishable in the central logs.
 
 Use `--run-dir <path>` to choose a new directory explicitly. Repetitions get
 separate directories. Existing `result-files/<old-label>/` outputs remain in

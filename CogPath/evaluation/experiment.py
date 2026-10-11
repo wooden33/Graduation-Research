@@ -614,6 +614,9 @@ def cmd_run(args: argparse.Namespace) -> int:
             report_file = class_cfg.get("report_filepath") or "{}_{}_test_results.html".format(
                 class_name, prompt_type
             )
+            # Resolved variant defaults can blank the subject's report filename.
+            # Pass the same name to the child that the completion gate expects.
+            class_cfg["report_filepath"] = report_file
             state_path = task_dir / "state.json"
             state = json.loads(state_path.read_text(encoding="utf-8")) if state_path.exists() else {}
             previous_report = Path(state["report_path"]) if state.get("report_path") else None
@@ -661,7 +664,16 @@ def cmd_run(args: argparse.Namespace) -> int:
                 child_env["PYTHONPATH"] = source_path + (
                     os.pathsep + existing_pythonpath if existing_pythonpath else ""
                 )
-                child_env["COGPATH_LLM_USAGE_LOG"] = str(attempt_dir / "token-usage.jsonl")
+                child_env["COGPATH_PROXY_METADATA"] = json.dumps({
+                    "study": study["study"],
+                    "variant": variant,
+                    "model": model,
+                    "run_id": run_dir.name,
+                    "repetition": repetition + 1,
+                    "project": project,
+                    "class": class_name,
+                    "attempt": attempt_number,
+                }, sort_keys=True)
                 with open(attempt_dir / "stdout.log", "w", encoding="utf-8") as stdout_log, open(
                     attempt_dir / "stderr.log", "w", encoding="utf-8"
                 ) as stderr_log:

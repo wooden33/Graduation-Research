@@ -30,6 +30,7 @@ src/cogpath/cfg/src/comex.egg-info/
 src/cogpath/*.json
 src/cogpath/*.html
 src/cogpath/model_profiles.local.ini
+ops/litellm-proxy/.env
 poetry.lock
 .ssh/
 *.pem
