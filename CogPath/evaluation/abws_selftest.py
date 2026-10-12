@@ -121,7 +121,7 @@ class ControllerChecks(unittest.TestCase):
         import time
         from unittest.mock import Mock
         namespace = dict(os=os, time=time, json=json,
-                         AdaptiveSlicingController=AdaptiveSlicingController,
+                         ABWSController=AdaptiveSlicingController,
                          get_settings=lambda: SimpleNamespace(adaptive_slicing_prompt=SimpleNamespace(instructions="Slice?")),
                          ReportGenerator=Mock())
         exec(compile(ast.Module(body=[method], type_ignores=[]), "actual-run", "exec"), namespace)

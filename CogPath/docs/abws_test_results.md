@@ -131,7 +131,7 @@ metrics 共享问题前的记录，`abws_usage.slice_metrics` 错误反映了主
 ## 5. 原 CogPath workflow 的实际单类运行
 
 通过 manifest runner 对 `JacksonXml-5f::StaxUtil` 运行了三轮，每轮最多
-一次修复，保持 CS 和 BS 启用，采用 Jev policy、阈值 0.5。所有编辑和 Maven
+一次修复，保持 BRG 和 BS 启用，采用 Jev policy、阈值 0.5。所有编辑和 Maven
 执行都发生在 run-local 项目副本。
 
 - 核心 CogPath 子进程退出码 0，执行三轮，最终行/分支覆盖均为 **95.0%**。

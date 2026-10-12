@@ -3,7 +3,7 @@
 实现与测试记录整理日期：2026-10-11。
 
 ABWS 第一阶段只研究一个问题：**什么时候调用 Backward Slicing？**
-引入 Adaptive Slicing Controller，以本地 Jev 兼容的 Kev 模型决策替代
+引入 ABWS Controller（代码类名 `ABWSController`），以本地 Jev 兼容的 Kev 模型决策替代
 原 CogPath 的固定停滞阈值。没有训练收益预测器，也没有完成成对覆盖收益实验。
 
 ## 1. 两条接入路径
@@ -12,7 +12,7 @@ ABWS 第一阶段只研究一个问题：**什么时候调用 Backward Slicing�
 flowchart TB
     subgraph Workflow[原 CogPath workflow]
         Generation[原测试生成] --> State[覆盖 / 停滞 / 失败 / 历史状态]
-        State --> Controller[Adaptive Slicing Controller]
+        State --> Controller[ABWS Controller]
         Controller --> Jev[本地 Kev / Jev Noul API]
         Jev --> Decision{概率达到阈值?}
         Decision -->|是| BS[原 generate_tests_by_slice]
@@ -35,6 +35,11 @@ flowchart TB
 图中 Controller 是两条路径共用的组件类型，各运行持有独立实例与日志。
 两条路径的状态来源和调度语义不同，不能混合为一个对照实验。
 
+命名约定：新自适应策略及控制器统一称为 ABWS；底层 Backward Slicing
+分析仍称为 BS。旧类名 `AdaptiveSlicingController` 保留为兼容别名，
+`use_backward_slice`、`slicing_policy=jev` 和 `adaptive_backward_slice`
+等现有配置与工具接口继续使用原名称。原论文和历史固定策略仍使用 BS。
+
 | 组件 | 实现 | 职责 |
 | --- | --- | --- |
 | 控制器 | [adaptive_slicing.py](../src/cogpath/adaptive_slicing.py) | HTTP 请求、概率校验、阈值决策、事件记录、最近五轮历史 |
@@ -43,7 +48,7 @@ flowchart TB
 | OpenHands 工具 | [abws_tool.py](../evaluation/agent_baselines/abws_tool.py) | 验证项目内 Java 路径、读取测量状态、调用控制器、按需调用原切片器 |
 | Agent worker | [openhands_sdk_worker.py](../evaluation/agent_baselines/openhands_sdk_worker.py) | 注册类型化工具，添加到默认 CLI Agent，保存工具用量 |
 | 单类 Agent runner | [openhands_runner.py](../evaluation/agent_baselines/openhands_runner.py) | `--workflow abws`、容器网络/挂载、任务提示、最终独立 Maven 测量 |
-| 对照 manifest | [abws.yaml](../evaluation/experiments/studies/abws.yaml) | `fixed` 与 `abws` 仅改变 slicing policy，CS/BS/repair 保持一致 |
+| 对照 manifest | [abws.yaml](../evaluation/experiments/studies/abws.yaml) | `fixed` 与 `abws` 仅改变 slicing policy，BRG/BS/repair 保持一致 |
 
 ## 2. Jev 服务与决策语义
 
@@ -76,7 +81,7 @@ flowchart TB
 切片或跳过已经停滞的轮次。
 
 决策仍发生在普通生成之后、候选测试验证之前，使用的是此前已经测量的
-覆盖结果；新候选数量不是有效测试数量。保留原 CS、测试生成、验证、修复、
+覆盖结果；新候选数量不是有效测试数量。保留原 BRG、测试生成、验证、修复、
 切片后额外测试生成和退出条件。切片器只增加可选模板注入与延迟配置导入，
 用于 SDK 复用，其分析逻辑和模板保持原样。
 
@@ -137,7 +142,7 @@ Maven，不能恢复中间停滞历史。工具比较项 `fixed_would_slice` 用
 任务提示要求首次成功执行 Maven 后、下一批覆盖导向测试前调用工具。
 **目前工具调用调度依然由 Agent 决定，提示没有强制保证调用。** 这与原
 workflow 每轮强制询问 Controller 不同。日志与 summary 中的决策次数是
-评估是否遵循流程的证据。CFG/path selector 与 CS 工具尚未接入 Agent。
+评估是否遵循流程的证据。CFG/path selector 与 BRG 工具尚未接入 Agent。
 
 容器仍只挂载项目副本、运行目录与只读 Python 环境；ABWS 额外只读挂载
 `CogPath/src` 到 `/cogpath-src`。由于 Jev 服务仅绑定宿主 loopback，ABWS

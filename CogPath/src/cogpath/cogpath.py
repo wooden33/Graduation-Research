@@ -16,7 +16,8 @@ from .cfg.src.comex.codeviews.CFG.CFG_driver import CFGDriver
 from .utils import read_file, get_code_language, get_class_name
 from .run_label import report_label
 from . import provenance
-from .adaptive_slicing import AdaptiveSlicingController
+from .adaptive_slicing import ABWSController
+from .failure_classification import FailureClassifier
 from .config_loader import get_settings
 
 
@@ -95,6 +96,15 @@ class Cogpath:
             fix_type=args.fix_type,
             llm_model=args.model,
             solver_model=args.solver_model)
+
+        report_stem = os.path.splitext(args.report_filepath or
+            f"{self.project_name}_{args.prompt_type}_test_results.html")[0]
+        self.test_gen.failure_classifier = FailureClassifier(
+            policy=getattr(args, "failure_classification_policy", "rules"),
+            endpoint=getattr(args, "failure_classification_endpoint", "http://127.0.0.1:8008"),
+            model=getattr(args, "failure_classification_model", "kev-latest"),
+            timeout_seconds=getattr(args, "failure_classification_timeout_seconds", 30),
+            log_path=os.path.join(self._result_directory(), report_stem + "_repair.jsonl"))
 
     def extract_test_dependency(self):
         """
@@ -259,7 +269,7 @@ class Cogpath:
             policy = getattr(self.args, "slicing_policy", "fixed")
             report_stem = os.path.splitext(self.args.report_filepath or
                 f"{self.project_name}_{self.args.prompt_type}_test_results.html")[0]
-            slicing_controller = AdaptiveSlicingController(
+            slicing_controller = ABWSController(
                 policy=policy,
                 endpoint=getattr(self.args, "slicing_decision_endpoint", "http://127.0.0.1:8008"),
                 model=getattr(self.args, "slicing_decision_model", "kev-latest"),

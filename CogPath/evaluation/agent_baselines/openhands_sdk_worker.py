@@ -27,6 +27,7 @@ def main() -> int:
     parser.add_argument("--persistence", type=Path, required=True)
     parser.add_argument("--max-iterations", type=int, default=12)
     parser.add_argument("--abws-config", type=Path)
+    parser.add_argument("--failure-config", type=Path)
     args = parser.parse_args()
 
     profile = json.loads(args.profile.read_text(encoding="utf-8"))
@@ -69,6 +70,15 @@ def main() -> int:
         abws_executor = tool.executor
         register_tool(ABWSTool.name, tool)
         agent = agent.model_copy(update={"tools": [*agent.tools, Tool(name=ABWSTool.name)]})
+    failure_executor = None
+    if args.failure_config:
+        from openhands.sdk.tool import register_tool
+        from failure_tool import ValidateTestsTool
+        config = json.loads(args.failure_config.read_text(encoding="utf-8"))
+        tool = ValidateTestsTool.create(**config)[0]
+        failure_executor = tool.executor
+        register_tool(ValidateTestsTool.name, tool)
+        agent = agent.model_copy(update={"tools": [*agent.tools, Tool(name=ValidateTestsTool.name)]})
     with args.event_log.open("w", encoding="utf-8") as event_file:
         def on_event(event):
             event_file.write(json.dumps(_jsonable(event), sort_keys=True) + "\n")
@@ -92,6 +102,9 @@ def main() -> int:
             "max_iterations": args.max_iterations,
             "stats": stats,
         }
+        if failure_executor is not None:
+            summary["failure_classification"] = dict(validation_calls=failure_executor.calls,
+                decision_calls=failure_executor.classifier.calls, policy=failure_executor.classifier.policy)
         if abws_executor is not None:
             summary["abws"] = {
                 "decision_calls": abws_executor.calls,

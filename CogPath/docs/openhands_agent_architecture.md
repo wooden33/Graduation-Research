@@ -1,5 +1,9 @@
 # 当前 OpenHands Agent 架构
 
+当前错误分类与验证工具已接入 initial/repair worker，详见
+[Workflow 与 Agent 错误分类架构](jev_failure_classification.md)。以下默认工具集
+描述为历史快照；当前还注册 `validate_and_classify_tests`。
+
 此文保留原 `baseline` / `cogpath` 接入的架构快照。新增方案已命名为
 **ABWS（Adaptive Backward Slicing）**，当前控制器及 `--workflow abws`
 工具接入请阅读 [ABWS 架构](abws_architecture.md)。以下“没有接入切片器”等
@@ -18,7 +22,7 @@
 
 - 一个 worker 创建一个 `get_default_cli_agent(llm)` 和一个 `Conversation`。
 - `baseline` 与 `cogpath` 使用同一个 Agent 实现，区别在任务提示。
-- CS、BS 是 `cogpath` 提示中的推理阶段，当前没有独立的 CS/BS Agent。
+- BRG、BS 是 `cogpath` 提示中的推理阶段，当前没有独立的 BRG/BS Agent。
 - 当前没有调用原版 CogPath 的 CFG 枚举、路径选择、constraint solver 或
   backward slicer；不能将这个原型视为论文算法的完整 Agent 化实现。
 - worker 使用字符串工作区路径创建本地 SDK 会话；Docker 由宿主 runner
@@ -194,13 +198,13 @@ repair 的提示分支取决于原运行的 `workflow`，但新记录及 Proxy �
 | 论文机制 | 当前 Agent 原型 | 后续可接入接口（尚未实现） |
 | --- | --- | --- |
 | CFG 与未覆盖路径选择 | Agent 阅读源码与覆盖报告 | 返回目标路径、谓词、源码位置的分析工具 |
-| Constraint-Hints | 提示要求 Agent 推理输入、状态与调用顺序 | 包装现有 solver，返回路径绑定的条件提示 |
+| Branch Reachability Guidance | 提示要求 Agent 推理输入、状态与调用顺序 | 包装现有 solver，返回路径绑定的条件提示 |
 | 覆盖停滞后 Backward Slicing | 提示要求追踪相关依赖，没有停滞触发器 | 控制器判断停滞，调用 slicer 返回相关上下文 |
 | 生成与执行反馈修复 | Agent 使用编辑和终端工具 | 明确测试执行、诊断与覆盖结果 Schema |
 | 覆盖目标与停止条件 | SDK iteration 与墙钟超时 | 外层控制器管理覆盖、路径历史与模型预算 |
 
 建议保持 Python 分析模块与外层实验控制器，将上述分析封装成 OpenHands
-自定义工具或阶段输入。控制器负责需要强制执行的 CS/BS 策略，Agent 负责
+自定义工具或阶段输入。控制器负责需要强制执行的 BRG/BS 策略，Agent 负责
 项目探索、测试编辑及执行反馈处理。该方案是设计建议，不是当前实现事实。
 
 ## 9. 阅读入口

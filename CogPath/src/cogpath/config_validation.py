@@ -64,6 +64,9 @@ STR_KEYS: Dict[str, str] = {
     "dataset_file": "",
     # Not a factor for the SymPrompt / HITS baselines, so handled separately.
     "fix_type": "",
+    "failure_classification_policy": "rules",
+    "failure_classification_endpoint": "http://127.0.0.1:8008",
+    "failure_classification_model": "kev-latest",
     "slicing_policy": "fixed",
     "slicing_decision_endpoint": "http://127.0.0.1:8008",
     "slicing_decision_model": "kev-latest",
@@ -78,6 +81,7 @@ INT_KEYS: Dict[str, Any] = {
     "max_slices_per_method": 5,
     "slicing_decision_threshold_percent": 50,
     "slicing_decision_timeout_seconds": 30,
+    "failure_classification_timeout_seconds": 30,
 }
 
 #: Booleans that always have a harmless default.
@@ -100,6 +104,7 @@ FACTOR_KEYS: Tuple[str, ...] = FACTOR_BOOL_KEYS + FACTOR_OTHER_KEYS
 
 ENUMS: Dict[str, Iterable[str]] = {
     "slicing_policy": ("fixed", "jev"),
+    "failure_classification_policy": ("rules", "jev"),
     # "symprompt"/"hits" are used by the baseline drivers: in those modes
     # `prompt_type` no longer selects a prompt (run_symprompt/run_hits dispatch
     # first) but it still names the per-class report file.
@@ -305,6 +310,22 @@ def check(cfg: Mapping[str, Any]) -> Tuple[List[str], List[str]]:
             )
 
     # -- adaptive slicing -------------------------------------------------- #
+    if cfg.get("failure_classification_timeout_seconds", 30) <= 0:
+        errors.append("`failure_classification_timeout_seconds` must be positive")
+    if cfg.get("failure_classification_policy") == "jev":
+        from urllib.parse import urlsplit
+        try:
+            endpoint = urlsplit(_as_str(cfg.get("failure_classification_endpoint")))
+            valid = (endpoint.scheme in ("http", "https") and endpoint.hostname
+                     and not endpoint.username and not endpoint.password
+                     and not endpoint.query and not endpoint.fragment)
+            endpoint.port
+        except ValueError:
+            valid = False
+        if not valid:
+            errors.append("`failure_classification_endpoint` must be an HTTP(S) base URL without credentials, query or fragment")
+        if not _as_str(cfg.get("failure_classification_model")):
+            errors.append("`failure_classification_model` must not be empty")
     if not 0 <= cfg.get("slicing_decision_threshold_percent", 50) <= 100:
         errors.append("`slicing_decision_threshold_percent` must be in 0..100")
     if cfg.get("slicing_decision_timeout_seconds", 30) <= 0:

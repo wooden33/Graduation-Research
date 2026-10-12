@@ -1,7 +1,7 @@
 # Experiments: manifest-driven runs
 
 The new [ABWS study](studies/abws.yaml) compares `fixed` and `abws` slicing
-triggers with CS, BS, and repair held constant. The adaptive policy calls the
+triggers with BRG, BS, and repair held constant. The adaptive policy calls the
 local Jev-compatible Kev service; its default 0.5 threshold is uncalibrated.
 See [ABWS architecture](../../docs/abws_architecture.md) before running it.
 
@@ -20,7 +20,7 @@ That produced four verified defects in the published artifacts:
 | Where | What was published | What actually ran |
 | --- | --- | --- |
 | Table 3, `w/o CS+BS` | clean ablation base | also had the **MCTS repair prompt** enabled; the clean base was never aggregated |
-| Table 4, QW3.5-397B | same config as RQ1 | Constraint-Hints **disabled** (the full run has 2 of 130 classes) |
+| Table 4, QW3.5-397B | same config as RQ1 | Branch Reachability Guidance (BRG) **disabled** (the full run has 2 of 130 classes) |
 | Table 4, DS-V3.1 | same config as RQ1 | Backward Slicing **disabled** (0 slice-test rows in the reports) |
 | Table 3, Jsoup | 69.11 / 53.76 | 66.43 / 52.55 (the table's own average implies this) |
 
@@ -70,7 +70,7 @@ test file.
 | Manifest | Purpose |
 | --- | --- |
 | `base.yaml` | shared defaults, the factor vocabulary, `repetitions` |
-| `studies/rq2_ablation.yaml` | the 2 x 2 CS/BS ablation with repair held constant |
+| `studies/rq2_ablation.yaml` | the 2 x 2 BRG/BS ablation with repair held constant |
 | `studies/rq1_main.yaml` | full CogPath |
 | `studies/rq3_models.yaml` | full CogPath across backbones |
 | `studies/baselines.yaml` | SymPrompt and HITS execution modes |
@@ -159,7 +159,7 @@ mapping), because a sweep is 4 x 130 classes x up to 20 iterations of paid
 inference and should never begin by accident.
 
 Add an entry under `models:` only when a model needs overrides, for example a
-different solver model for Constraint-Hints. `solver_model` is deliberately *not*
+different solver model for Branch Reachability Guidance (BRG). `solver_model` is deliberately *not*
 defaulted to `model` in the resolved config: it is part of the result directory
 name, and resolving it early would silently rename every run.
 
@@ -282,3 +282,10 @@ recorded result trees stay reproducible.
 * **Averages are unweighted means of the 14 per-project averages**, not pooled
   per-class means. The two differ (e.g. CogPath pooled 53.18 / 45.71 vs published
   53.14 / 44.41); keep the convention consistent when regenerating tables.
+
+BRG is the current name for Constraint-Hints (CS). Published table labels above
+retain CS for traceability; manifest keys and historical result paths are unchanged.
+
+The `studies/jev_repair.yaml` study compares shared rules/Jev classification and
+repair guidance (the policy identifier is `jev`). See
+[implementation](../../docs/jev_failure_classification.md); this is separate from ABWS.

@@ -2,6 +2,7 @@ import json
 import os
 import re
 
+from .failure_classification import FailureClassifier, failure_evidence
 from .command_executor import CommandExecutor
 from .coverage.jacoco_coverage import JacocoCoverage
 from .coverage.pycov_coverage import PycovCoverage
@@ -43,6 +44,9 @@ def failed_test_to_string(failed_test: dict):
             failed_test_str += f"Failed with error message:\n{error_message}\n\n"
         else:
             failed_test_str += "\n\n"
+    classification = failed_test.get("classification")
+    if classification:
+        failed_test_str += "Failure classification and repair guidance:\n" + json.dumps(classification) + "\n"
     return failed_test_str
 
 
@@ -89,6 +93,8 @@ class UnitTestGenerator:
         self.use_constraints = use_constraints
         self.use_backward_slice = use_backward_slice
         self.fix_type = fix_type
+        self.failure_classifier = FailureClassifier()
+        self.deferred_test_runs = []
 
         self.llm_invoker = LLMInvocation(model=llm_model, component="test_generator")
 
@@ -241,7 +247,6 @@ class UnitTestGenerator:
                 failed_test_runs_value += failed_test_str
         except Exception as e:
             self.logger.error(f"Error processing failed test runs: {e}")
-        self.failed_test_runs = []
 
         no_coverage_increase_tests_value = ""
 
@@ -624,112 +629,49 @@ class UnitTestGenerator:
         return tests_dict, token_count
 
     def validate_test(self, generated_test: dict):
-        # Try to add the generated test to the relevant section in the original test file
         with open(self.test_code_file, "r") as test_file:
-            original_content = test_file.read()  # Store original content
+            original_content = test_file.read()
+        accepted = False
         try:
-            processed_test, relevant_line_number_to_insert_imports_after, \
-            relevant_line_number_to_insert_tests_before = self.add_new_test_to_test_file(generated_test, original_content)
-            if processed_test:
-                with open(self.test_code_file, "w") as test_file:
-                    test_file.write(processed_test)
-                self.logger.info(f"Test added to the test file: {self.test_code_file}")
-                test_name = generated_test.get("test_name")
-
-                self.logger.info(f'Run test with the command: "{self.test_execution_command}"')
-                stdout, stderr, exit_code, time_of_command, command_duration = CommandExecutor.run_command(
-                    command=self.test_execution_command, cwd=self.test_code_command_dir, timeout=60
-                )
-
-                # Now we need to check if we were able to run the test successfully or not
-                if exit_code != 0:
-                    # As the test failed, we go back to the test file with the original content
-                    with open(self.test_code_file, "w") as test_file:
-                        test_file.write(original_content)
-                    if "COMPILATION ERROR" in stdout or "Compilation failed" in stdout:
-                        self.logger.info(f"Test generated with compilation error.")
-                        error_message = extract_compilation_error_message_java(stdout)
-                        failure_details = {
-                            "status": "FAIL",
-                            "reason": "Compilation failure",
-                            "exit_code": exit_code,
-                            "stderr": stderr,
-                            "stdout": error_message,
-                            "test": generated_test,
-                            "line_coverage": round(self.current_coverage[0] * 100, 2),
-                            "branch_coverage": round(self.current_coverage[1] * 100, 2)
-                        }
-                        self.failed_test_runs.append({
-                            "code": generated_test,
-                            "error_message": error_message
-                        })
-                    elif "Timeout" in stdout:
-                        self.logger.info(f"Test generated failed due to timeout.")
-                        failure_details = {
-                            "status": "FAIL",
-                            "reason": "Timeout",
-                            "exit_code": exit_code,
-                            "stderr": stderr,
-                            "stdout": "Timeout",
-                            "test": generated_test,
-                            "line_coverage": round(self.current_coverage[0] * 100, 2),
-                            "branch_coverage": round(self.current_coverage[1] * 100, 2)
-                        }
-                        self.failed_test_runs.append({
-                            "code": generated_test,
-                            "error_message": "Timeout"
-                        })
-                    else:
-                        self.logger.info(f"Test generated failed due to runtime error.")
-                        error_message = extract_error_message(stdout, self.language)
-                        failure_details = {
-                            "status": "FAIL",
-                            "reason": "Test failures",
-                            "exit_code": exit_code,
-                            "stderr": stderr,
-                            "stdout": error_message,
-                            "test": generated_test,
-                            "line_coverage": round(self.current_coverage[0] * 100, 2),
-                            "branch_coverage": round(self.current_coverage[1] * 100, 2)
-                        }
-                        self.failed_test_runs.append(
-                            {
-                                "code": generated_test,
-                                "error_message": error_message
-                            }
-                        )
-
-                    return failure_details
-
-                self.logger.info(f"Generated test has passed: {test_name}")
-                pass_details = {
-                    "status": "PASS",
-                    "reason": "",
-                    "exit_code": exit_code,
-                    "stderr": stderr,
-                    "stdout": "",
-                    "test": generated_test,
-                    "line_coverage": round(self.current_coverage[0] * 100, 2),
-                    "branch_coverage": round(self.current_coverage[1] * 100, 2)
-                }
-
-                self.relevant_line_number_to_insert_tests_before = relevant_line_number_to_insert_tests_before
-                self.relevant_line_number_to_insert_imports_after = relevant_line_number_to_insert_imports_after
-                return pass_details
-        except Exception as e:
-            self.logger.error(f"Error validating test: {e}")
+            processed, imports_line, tests_line = self.add_new_test_to_test_file(generated_test, original_content)
+            if not processed:
+                raise ValueError("Candidate could not be inserted into the test suite")
             with open(self.test_code_file, "w") as test_file:
-                test_file.write(original_content)
-            return {
-                "status": "FAIL",
-                "reason": f"Error validating test: {e}",
-                "exit_code": None,
-                "stderr": str(e),
-                "stdout": "",
-                "test": generated_test,
-                "line_coverage": round(self.current_coverage[0] * 100, 2),
-                "branch_coverage": round(self.current_coverage[1] * 100, 2)
-            }
+                test_file.write(processed)
+            stdout, stderr, exit_code, started_ms, duration = CommandExecutor.run_command(
+                command=self.test_execution_command, cwd=self.test_code_command_dir, timeout=60)
+            result = dict(status="PASS" if exit_code == 0 else "FAIL", reason="",
+                exit_code=exit_code, stdout=stdout or "", stderr=stderr or "", test=generated_test,
+                line_coverage=round(self.current_coverage[0] * 100, 2),
+                branch_coverage=round(self.current_coverage[1] * 100, 2))
+            if exit_code != 0:
+                evidence = failure_evidence(stdout=stdout, stderr=stderr, exit_code=exit_code,
+                    timed_out=exit_code == -1 and stdout == "Timeout",
+                    workspace=self.test_code_command_dir,
+                    test_class=os.path.splitext(os.path.basename(self.test_code_file))[0],
+                    started_ms=started_ms)
+                entry = dict(code=generated_test, error_message=(stdout or "") + "\n" + (stderr or ""),
+                             evidence=evidence)
+                # Queue first: a failed decision must not lose the original candidate.
+                self.failed_test_runs.append(entry)
+                try:
+                    entry["classification"] = self.failure_classifier.classify(evidence,
+                        context=dict(test_name=generated_test.get("test_name"),
+                                     test_code=str(generated_test.get("test_code", ""))[:6000]))
+                except RuntimeError as exc:
+                    entry["classification_error"] = str(exc)
+                    raise
+                result["classification"] = entry["classification"]
+                result["reason"] = "Test failure: " + entry["classification"]["category"]
+                return result
+            self.relevant_line_number_to_insert_tests_before = tests_line
+            self.relevant_line_number_to_insert_imports_after = imports_line
+            accepted = True
+            return result
+        finally:
+            if not accepted:
+                with open(self.test_code_file, "w") as test_file:
+                    test_file.write(original_content)
 
     def add_new_test_to_test_file(self, generated_test: dict, original_content):
         processed_test = ""
@@ -783,14 +725,14 @@ class UnitTestGenerator:
             processed_test = "\n".join(processed_test_lines)
         return processed_test, relevant_line_number_to_insert_imports_after, relevant_line_number_to_insert_tests_before
 
-    def build_prompt_for_fixing(self) -> dict:
+    def build_prompt_for_fixing(self, failures=None) -> dict:
         """
         Returns:
             str: prompt that will be used for fixing the failed test case
         """
         failed_test_runs_value = ""
         # Check for existence of failed tests:
-        for failed_test in self.failed_test_runs:
+        for failed_test in (self.failed_test_runs if failures is None else failures):
             failed_test_str = failed_test_to_string(failed_test)
             failed_test_runs_value += failed_test_str
 
@@ -801,48 +743,41 @@ class UnitTestGenerator:
             failed_test_runs=failed_test_runs_value,
             language=self.language
         )
-        # reset failed tests
-        self.failed_test_runs = []
         return prompt_builder.build_prompt_for_fixing(self.fix_type)
 
     def fix_failed_tests(self, f_label, iter_num, max_tokens=8192):
-        # Check for existence of failed tests, fix until failed tests are empty or at most 5 iterations
-        fix_results_list = []
-        iter_count = 0
-        token_count = 0
-
-        # MCTS repair process
-        if self.fix_type == 'MCTS':
-            self.logger.info(f"Using MCTS repair strategy with {iter_num} iterations")
-            while self.failed_test_runs and iter_count < iter_num:
-                try:
-                    fixing_prompt = self.build_prompt_for_fixing()
-                    fixed_tests, tokens = self.generate_test_by_prompt_llm(fixing_prompt, max_tokens)
-                    iter_count += 1
-                    token_count += tokens
-                    for fixed_test in self._extract_tests_from_response(fixed_tests):
-                        test_result = self.validate_test(fixed_test)
-                        test_result['label'] = f"{f_label}_{iter_count}"
-                        fix_results_list.append(test_result)
-
-                except Exception as e:
-                    self.logger.error(f"Error in MCTS repair process: {e}")
-                    # Fall back to traditional repair process
-                    self.fix_type = 'traditional'
-
-        # Traditional repair process
-        if self.fix_type != 'MCTS' and self.failed_test_runs:
-            while self.failed_test_runs and iter_count < iter_num:
-                try:
-                    fixing_prompt = self.build_prompt_for_fixing()
-                    fixed_tests, tokens = self.generate_test_by_prompt_llm(fixing_prompt, max_tokens)
-                    iter_count += 1
-                    token_count += tokens
-                    for fixed_test in self._extract_tests_from_response(fixed_tests):
-                        test_result = self.validate_test(fixed_test)
-                        test_result['label'] = f"{f_label}_{iter_count}"
-                        fix_results_list.append(test_result)
-                except Exception as e:
-                    self.logger.error(f"Error processing failed test runs: {e}")
-
+        fix_results_list, token_count = [], 0
+        for attempt in range(iter_num):
+            batch = list(self.failed_test_runs)
+            if not batch:
+                break
+            repairable = []
+            for entry in batch:
+                if entry.get("classification_error"):
+                    raise RuntimeError(entry["classification_error"])
+                if entry.get("classification", {}).get("automatic_repair", True):
+                    repairable.append(entry)
+                else:
+                    self.deferred_test_runs.append(entry)
+                    self.failed_test_runs.remove(entry)
+                    self.failure_classifier.record(dict(event="repair_deferred", failure=entry))
+            if not repairable:
+                break
+            # Repair one failure at a time: a partial response cannot erase the
+            # other pending failures, and each prompt has one classification.
+            for entry in repairable:
+                prompt = self.build_prompt_for_fixing([entry])
+                fixed_tests, tokens = self.generate_test_by_prompt_llm(prompt, max_tokens)
+                token_count += tokens
+                candidates = list(self._extract_tests_from_response(fixed_tests))
+                if not candidates:
+                    self.failure_classifier.record(dict(event="repair_empty_response", attempt=attempt))
+                    continue
+                # One replacement per failure; ignore unsolicited additional tests.
+                result = self.validate_test(candidates[0])
+                self.failed_test_runs.remove(entry)
+                result["label"] = f"{f_label}_{attempt + 1}"
+                fix_results_list.append(result)
+                self.failure_classifier.record(dict(event="repair_validation", attempt=attempt,
+                    status=result["status"], classification=result.get("classification")))
         return fix_results_list, token_count

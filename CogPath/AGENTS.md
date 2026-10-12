@@ -16,7 +16,7 @@ For a human-readable tour, see [`README.md`](README.md).
 | Find the main loop | `src/cogpath/cogpath.py` → `Cogpath.run` |
 | Find prompt construction | `src/cogpath/prompt_builder.py` → `build_prompt_cfa_guided` (:444) |
 | Change a prompt | `src/cogpath/prompt_templates/**/*.toml` |
-| Find the Constraint-Hints step | `src/cogpath/llm_constraint_solver.py` → `generate_constraints` (:116) |
+| Find the Branch Reachability Guidance step | `src/cogpath/llm_constraint_solver.py` → `generate_constraints` (:116) |
 | Find the Backward Slicing step | `src/cogpath/llm_backward_slicer.py` → `slice` (:108) |
 | Find LLM plumbing | `src/cogpath/model_invocation/llm_invocation.py` |
 | Find coverage parsing | `src/cogpath/coverage/jacoco_coverage.py`, `jacoco_parser.py` |

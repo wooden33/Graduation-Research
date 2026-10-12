@@ -43,7 +43,10 @@ cross-method preconditions are **hidden**, while branch-irrelevant code is
 **over-provided**. CogPath attacks both halves inside an iterative
 generate → execute → repair loop:
 
-- **Constraint-Hints (CS)** — asks an LLM to externalize the sufficient conditions for
+BRG is the current implementation name for Constraint-Hints (CS); the manuscript
+and published ablation labels retain CS. Code and configuration identifiers are unchanged.
+
+- **Branch Reachability Guidance (BRG)** — asks an LLM to externalize the sufficient conditions for
   reaching the first uncovered branch on a selected CFG path, then injects them into the
   generation prompt as explicit hints.
 - **Backward Slicing (BS)** — when coverage plateaus, rebuilds the prompt around only the
@@ -85,7 +88,7 @@ CogPath/                            # workspace root (this file)
     │   ├── cogpath.py              # orchestration / the iterative loop
     │   ├── unit_test_generator.py  # generation, validation, repair
     │   ├── prompt_builder.py       # prompt construction + path selection
-    │   ├── llm_constraint_solver.py# Constraint-Hints (CS)
+    │   ├── llm_constraint_solver.py# Branch Reachability Guidance (BRG)
     │   ├── llm_backward_slicer.py  # Backward Slicing (BS)
     │   ├── symprompt.py, hits.py   # baseline re-implementations
     │   ├── prompt_templates/       # ALL prompts, as .toml (edit prompts here)
@@ -94,7 +97,7 @@ CogPath/                            # workspace root (this file)
     ├── evaluation/                 # replication harness, data, result CSVs, figures
     ├── result-files/               # raw per-class HTML reports + path-history JSON
     ├── defects4j-subjects-notests/ # 14 checked-out Defects4J subjects (no test suites)
-    ├── docs/                       # design notes for CS and BS
+    ├── docs/                       # design notes for BRG and BS
     └── config.ini                  # single-subject config, MUTATED by the eval harness
 ```
 

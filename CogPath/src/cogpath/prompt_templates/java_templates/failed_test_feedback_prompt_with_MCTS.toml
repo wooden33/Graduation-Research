@@ -33,6 +33,15 @@ Before generating the YAML, you must mentally (or via comments) follow these ste
 {{ test_dependencies }}
 =========
 
+## Repair constraints
+Follow the failure classification and action guidance supplied with each failed test.
+Preserve its target behavior, target calls, and meaningful assertions. Do not skip tests,
+replace assertions with constant truths, swallow exceptions, or copy actual values into
+expected values merely to pass. Assertion failures require checking setup and oracle
+against the supplied source/specification. Edit generated tests and necessary imports
+only; do not modify production or build files. Return one replacement for the supplied
+failed test, not unrelated additional tests.
+
 ## Failed Tests & Error Logs
 ======
 {{ failed_test_runs }}

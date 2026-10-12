@@ -11,7 +11,7 @@ from pathlib import Path
 from typing import Any, Mapping
 
 
-class AdaptiveSlicingController:
+class ABWSController:
     """Select BS at its existing hook and append auditable decision/outcome events.
 
     Jev errors are recorded and raised: a fallback would change the experiment.
@@ -110,3 +110,7 @@ class AdaptiveSlicingController:
         self.slice_calls += 1
         self._write({"event": "slice_invocation", "iteration": iteration,
                      "slice_call_number": self.slice_calls})
+
+
+# Preserve the original public import used by existing clients and checks.
+AdaptiveSlicingController = ABWSController

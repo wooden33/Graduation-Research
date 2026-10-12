@@ -6,12 +6,19 @@ CogPath generates JUnit tests for complex Java methods using an LLM inside an it
 *generate → execute → repair* loop. Its distinguishing features are two analyses that
 realign the prompt with the branch being targeted:
 
-- **Constraint-Hints (CS)** — an LLM externalizes the sufficient conditions for reaching
+- **Branch Reachability Guidance (BRG)** — an LLM externalizes the sufficient conditions for reaching
   the first uncovered branch on a selected CFG path; those conditions are injected into the
   generation prompt as explicit hints.
 - **Backward Slicing (BS)** — when coverage plateaus, an LLM rebuilds the prompt around
   only the statements, object states, and setup calls that can influence one specific
   uncovered predicate, discarding the rest of the method body.
+
+BRG is the current name for the stage previously called Constraint-Hints (CS).
+The manuscript and published ablation labels still use the historical CS name.
+Existing identifiers (`use_constraints`, `solver_model`, `llm_constraint_solver.py`,
+`generate_constraints`, and `constraint_solving_prompt.toml`) remain unchanged;
+this rename does not change analysis, prompts, or execution behavior. See the
+[BRG design note](docs/constraints_hints_subsection.md).
 
 This repository also contains the **evaluation harness** used for the paper's tables and
 figures, plus re-implementations of two baselines (SymPrompt, HITS).
@@ -50,7 +57,7 @@ CogPath/
 ├── evaluation/                   # benchmark harness, data, parsed results, figures
 ├── result-files/                 # raw per-class HTML reports + path-history JSON
 ├── defects4j-subjects-notests/   # 14 checked-out Defects4J v2.0.1 subjects
-├── docs/                         # design notes for CS and BS
+├── docs/                         # design notes for BRG and BS
 ├── cogpath-env.yml               # conda environment snapshot
 ├── pyproject.toml                # Poetry project + `cogpath` console script
 └── config.ini → src/cogpath/config.ini   # single-subject configuration
@@ -63,7 +70,7 @@ main.py                  CLI entry point (`python -m cogpath.main`)
 cogpath.py               orchestration: the iterative loop, report writing
 unit_test_generator.py   prompt dispatch, LLM call, test validation, repair
 prompt_builder.py        CFG path enumeration, path selection, prompt assembly
-llm_constraint_solver.py Constraint-Hints (CS)
+llm_constraint_solver.py Branch Reachability Guidance (BRG)
 llm_backward_slicer.py   Backward Slicing (BS)
 symprompt.py, hits.py    baseline re-implementations
 templates.py             JUnit 3/4/5 test-class skeletons
@@ -244,7 +251,11 @@ Everything is driven by `[default]` in **`src/cogpath/config.ini`** — one subj
 | `included_files` | text | Extra file contents appended to the prompt |
 | `junit_version` | 3 / 4 / 5 | Selects the test-class skeleton in `templates.py` |
 | `model` | str | Model profile name or `litellm` model id. Existing short aliases (`gpt-4o`, `deepseek-v3`, …) are mapped by `model_invocation/models.py`; profile names are resolved from `model_profiles.ini` |
-| `solver_model` | str | Optional separate model for Constraint-Hints; falls back to `model` |
+| `failure_classification_policy` | str | `rules` (default) / `jev`; shared failure category and repair guidance |
+| `failure_classification_endpoint` | str | Local Choice service; default `http://127.0.0.1:8008` |
+| `failure_classification_model` | str | Default `kev-latest` |
+| `failure_classification_timeout_seconds` | int | Positive request timeout; default 30 |
+| `solver_model` | str | Optional separate model for Branch Reachability Guidance; falls back to `model` |
 | `coverage_type` | `jacoco` \| `pycov` | Which coverage adapter to instantiate |
 | `report_filepath` | filename | HTML report name inside the run's result directory |
 | `target_coverage` | int % | Line-coverage target τ (paper: 100) |
@@ -254,7 +265,7 @@ Everything is driven by `[default]` in **`src/cogpath/config.ini`** — one subj
 | `run_symprompt` | bool | Run the SymPrompt baseline instead of CogPath |
 | `run_hits` | bool | Run the HITS baseline instead of CogPath (absent from the shipped `.ini`; treated as false) |
 | `prompt_type` | str | `control` → CFG-guided (the CogPath path); `coverage` → coverage-report prompt; anything else → baseline prompt |
-| `use_constraints` | bool | **Enable Constraint-Hints** |
+| `use_constraints` | bool | **Enable Branch Reachability Guidance** |
 | `use_backward_slice` | bool | **Enable Backward Slicing** |
 | `slicing_policy` | str | `fixed` (default): original rule; `jev`: ABWS controller |
 | `slicing_decision_endpoint` | str | Jev base URL; default `http://127.0.0.1:8008` |
@@ -285,7 +296,7 @@ What is enforced:
 | Check | Why |
 | --- | --- |
 | The ablation factors (`use_constraints`, `use_backward_slice`, `fix_type`) must be **stated explicitly** in CogPath mode | a missing factor used to be inherited silently from the previous run — the root cause of the ablation defects |
-| `use_constraints=true` requires `pick_two_paths=true` | the constraint solver is only called for the *second* candidate path, so otherwise no constraints are ever generated and the run silently degrades to `w/o CS` |
+| `use_constraints=true` requires `pick_two_paths=true` | the constraint solver is only called for the *second* candidate path, so otherwise no constraints are ever generated and the run silently degrades to `w/o BRG` |
 | `coverage_type` must be `jacoco` | `PycovCoverage.parse_coverage_report()` is a no-op and the CFG backend has no Python map |
 | `run_symprompt` / `run_hits` are mutually exclusive | dispatch is `if/elif` |
 | Unknown option names are rejected | a typo such as `use_constraint` previously did nothing |
@@ -326,7 +337,7 @@ otherwise     → Cogpath.run()        # the CogPath loop
 2. Loop while `line_coverage < target_coverage` **and** `iterations < maximum_iterations`
    **and** `no_coverage_increase < no_coverage_increase_iterations`:
    - iteration 0 → `generate_init_tests()` (baseline prompt);
-   - later iterations → `generate_tests()` (CFG-guided prompt, with Constraint-Hints if
+   - later iterations → `generate_tests()` (CFG-guided prompt, with Branch Reachability Guidance if
      `use_constraints`);
    - if `use_backward_slice`, the slicing controller chooses whether to call
      `generate_tests_by_slice()`: `fixed` keeps `no_coverage_increase >= 0.6 × Λ`,
@@ -435,7 +446,7 @@ The runner replaces it with:
 
 * **declarative manifests** whose variant names match the paper's column names;
 * a **factor model** in which `repair` (`fix_type`) is an explicit factor, so it can no
-  longer co-vary with CS/BS by accident;
+  longer co-vary with BRG/BS by accident;
 * **resolution + validation** that is printable (`resolve`) and side-effect-free
   (`--dry-run`);
 * **provenance written per run and attempt** — `resolved-config.json`, `run.json`,
@@ -462,11 +473,16 @@ deliberately — the two are not mixed silently.
 
 ## OpenHands agent prototype
 
-ABWS (Adaptive Backward Slicing) adds a local Jev controller to the original
+ABWS (Adaptive Backward Slicing) adds the local Jev-backed `ABWSController` to the original
 CogPath workflow and an `adaptive_backward_slice` tool to OpenHands via
 `--workflow abws`. See [ABWS architecture](docs/abws_architecture.md) for the
 implementation, configuration, execution boundaries, and tests. The existing
 `baseline` and `cogpath` modes retain their prompt-driven behavior.
+
+The adaptive strategy is named ABWS throughout the implementation and its
+documentation. The underlying analysis remains Backward Slicing (BS).
+`AdaptiveSlicingController` is retained as an alias of `ABWSController` for
+existing clients; configuration keys and tool identifiers keep their existing names.
 
 `evaluation/agent_baselines/openhands_runner.py` provides a one-class OpenHands
 workflow alongside the manifest-driven CogPath experiments. It copies the selected
@@ -477,7 +493,7 @@ environment inherited by the agent's shell commands.
 
 The current worker is **one OpenHands CLI agent**, with terminal and file-editing tools.
 The CogPath workflow is a set of explicit reasoning stages in that agent's task:
-identify target branch conditions (Constraint-Hints role), trace relevant state and
+identify target branch conditions (Branch Reachability Guidance role), trace relevant state and
 setup dependencies (Backward-Slicing role), generate tests, then use Surefire and
 JaCoCo feedback to repair and select the next targets. These are workflow stages,
 not separate planner/generator/reviewer agents. The current prototype asks the model
@@ -542,7 +558,7 @@ prompt_templates/
 │   ├── test_generation_prompt_with_code_coverage_report.toml
 │   ├── test_generation_prompt_with_existing_test_code_and_control_flow_analysis.toml
 │   ├── ..._and_constraint_solver.toml          ← CogPath's main generation prompt
-│   ├── constraint_solving_prompt.toml          ← Constraint-Hints
+│   ├── constraint_solving_prompt.toml          ← Branch Reachability Guidance
 │   ├── backward_slice_test_generation.toml     ← generation from a validated slice
 │   ├── failed_test_feedback_prompt.toml        ← repair
 │   ├── failed_test_feedback_prompt_with_MCTS.toml
@@ -597,6 +613,10 @@ with `mcts` only when `fix_type=MCTS`, and `bs` only when `use_backward_slice`.
 
 ## Architecture
 
+Implemented: [shared workflow/agent failure classification](docs/jev_failure_classification.md).
+Long-term proposal: [Jev-driven test diagnosis and repair](docs/jev_test_repair_design.md)
+(the full two-stage repair design is not implemented).
+
 ```
                     ┌──────────────────────────────────────────────┐
                     │ cogpath.py — Cogpath.run()  (the loop)       │
@@ -614,7 +634,7 @@ with `mcts` only when `fix_type=MCTS`, and `bs` only when `use_backward_slice`.
                        │                                   │
       ┌────────────────▼───────────┐         ┌─────────────▼─────────────┐
       │ llm_constraint_solver.py   │         │ coverage/                 │
-      │   Constraint-Hints (CS)    │         │  jacoco_coverage.py       │
+      │   BRG                      │         │  jacoco_coverage.py       │
       ├────────────────────────────┤         │  jacoco_parser.py         │
       │ llm_backward_slicer.py     │         │  pycov_coverage.py        │
       │   Backward Slicing (BS)    │         └───────────────────────────┘
@@ -631,11 +651,12 @@ Key entry points, for orientation:
 | --- | --- |
 | Iteration loop, termination, reporting | `cogpath.py` → `Cogpath.run` |
 | Prompt type dispatch | `unit_test_generator.py:214` → `UnitTestGenerator.build_prompt` |
-| CFG-guided prompt + path selection + CS injection | `prompt_builder.py:444` → `build_prompt_cfa_guided` |
+| CFG-guided prompt + path selection + BRG injection | `prompt_builder.py:444` → `build_prompt_cfa_guided` |
 | Path ranking | `prompt_builder.py:189` / `:214` → `pick_two_paths` / `pick_path` |
-| Constraint-Hints | `llm_constraint_solver.py:116` → `generate_constraints` |
+| Branch Reachability Guidance | `llm_constraint_solver.py:116` → `generate_constraints` |
 | Backward slice analysis | `llm_backward_slicer.py:108` → `slice` |
 | Test validation + insertion | `unit_test_generator.py:602` → `validate_test` |
+| Failure classification | `failure_classification.py` → `FailureClassifier.classify`; shared with agent validation tool |
 | Repair | `unit_test_generator.py:784` → `fix_failed_tests` |
 | Coverage | `unit_test_generator.py:114` → `run_coverage` |
 | Config validation | `config_validation.py` → `normalise_and_validate` |
@@ -755,9 +776,9 @@ what was **removed**. Under `result-files/control_ollama/`:
 | Raw directory | Paper configuration |
 | --- | --- |
 | `…_constraints_bs` | CogPath (full) |
-| `…_bs` | **w/o CS** |
+| `…_bs` | **w/o CS** (BRG disabled) |
 | `…_constraints` | **w/o BS** |
-| `…_mcts` | **w/o CS+BS** (the "Base" column) |
+| `…_mcts` | **w/o CS+BS** (BRG and BS disabled) (the "Base" column) |
 | `…_constraints_mcts_deepseek-v3` | the DS-V3.1 run |
 
 ---
@@ -927,7 +948,7 @@ worth checking before you rely on the behaviour.
 19. **`test_file_output_path` may equal `test_code_file`.** `duplicate_test_file` skips the
     copy when both paths resolve to the same absolute path, avoiding `SameFileError`.
 
-20. **Constraint-Hints fire on a narrow path.** `prompt_builder.py:525–532` appends
+20. **Branch Reachability Guidance fire on a narrow path.** `prompt_builder.py:525–532` appends
     constraints only when `pick_two_paths=True`, a solver exists, and the two selected paths
     differ — and only for the *second* (least-visited) path. With `pick_two_paths=false` the
     constraint-solver prompt variant is still used but contains **no** constraints.

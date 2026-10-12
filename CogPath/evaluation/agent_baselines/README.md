@@ -33,7 +33,7 @@ The adapter separates run orchestration from test-generation decisions:
 The `baseline` workflow asks the agent to generate and refine tests for coverage.
 The `cogpath` workflow organizes one agent's work into target-condition reasoning,
 backward dependency tracing, test generation, and execution-feedback repair. The
-Constraint-Hints and Backward-Slicing names describe these stages' purposes; they
+Branch Reachability Guidance and Backward-Slicing names describe these stages' purposes; they
 are not separate OpenHands agents. The current prompt prototype does not invoke
 CogPath's CFG enumerator, path selector, or backward-slicer implementation.
 Connecting those analyses as callable tools is a later architecture step.
@@ -176,7 +176,7 @@ unsupported generator operations and XML writes outside a root element.
 
 All runs target `JacksonXml-5f::ToXmlGenerator` with the
 `deepseek-v4.1-flash` profile and isolated subject copies. CogPath used four
-iterations, one repair round per iteration, Constraint-Hints, and Backward
+iterations, one repair round per iteration, Branch Reachability Guidance, and Backward
 Slicing. Its run summary is in
 `result-files/control_deepseek-v4.1-flash_constraints_bs_deepseek-v4.1-flash/`.
 Aider 0.86.2 ran one generation session and two repair continuations; its final
@@ -228,3 +228,12 @@ verification passed (`latest_repair_maven_exit_code=0`). Treat this as a
 debugging pilot, not an autonomous-success claim or a controlled comparison.
 The complete event logs, workspaces, and run metadata are under
 `evaluation/result-files/openhands/JacksonXml-5f/ToXmlGenerator/20261009-cogpath-agent-r2/`.
+
+## Shared failure classification
+
+The worker now registers `validate_and_classify_tests`, which runs the fixed focal
+Maven command and returns shared workflow/agent failure categories plus repair
+guidance. Use `--failure-classification-policy jev` to enable local Choice inference
+(default: rules). Repair continuations inherit this configuration. Final host
+validation also records classification. See [architecture and checks](../../docs/jev_failure_classification.md).
+Tool scheduling is prompt-driven; actual call counts are the adherence evidence.

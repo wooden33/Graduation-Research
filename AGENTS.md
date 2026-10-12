@@ -89,7 +89,7 @@ leftover `*_backup` folders before committing.
 
 ### R3 — LLM calls cost real money and real time
 Every `Cogpath.run` iteration performs multiple paid, network-bound LLM calls. A full
-replication is 130 classes × up to 20 iterations × (generate + repair + CS + BS) with
+replication is 130 classes × up to 20 iterations × (generate + repair + BRG + BS) with
 3 repetitions. **Never** launch a full or parallel evaluation to "check that something
 works". Use a single subject, or stub the invoker, and say what you ran.
 
@@ -180,8 +180,11 @@ pdflatex -interaction=nonstopmode main.tex
 ### Paper writing conventions
 - `\ourmethod` is the macro for **CogPath** — use it instead of typing `\textsc{CogPath}`
   inline; `\eg`, `\ulbf`, `\xtz` are also defined in `main.tex`.
-- The term is **Constraint-Hints (CS)** and **Backward Slicing (BS)**. Avoid the variants
-  "constraint-hint", "constraints-hint", "CH" — reviewer-facing inconsistency was flagged.
+- Current implementation documentation uses **Branch Reachability Guidance (BRG)**
+  and **Backward Slicing (BS)**. BRG was previously named **Constraint-Hints (CS)**.
+  The manuscript and published table labels retain the historical CS terminology until
+  an explicit manuscript rename; preserve those labels when tracing published results.
+  Existing `use_constraints` / solver identifiers are unchanged by the documentation rename.
 - Tables use `booktabs` + `siunitx` (`S` columns); keep alignment consistent when editing.
 - The manuscript is authored in **English**; internal notes and the `paper-critique` skill
   may be in Chinese. Match the surrounding file's language.

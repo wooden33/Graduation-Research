@@ -28,6 +28,9 @@ EVAL_DIR = Path(__file__).resolve().parents[1]
 REPO_DIR = EVAL_DIR.parent
 SUBJECTS_DIR = REPO_DIR / "defects4j-subjects-notests"
 CODEFILES_DIR = EVAL_DIR / "defects4j-codefiles"
+sys.path.insert(0, str(REPO_DIR / "src"))
+from cogpath.failure_classification import FailureClassifier, failure_evidence
+
 PROFILE_FILE = REPO_DIR / "src" / "cogpath" / "model_profiles.ini"
 LOCAL_PROFILE_FILE = REPO_DIR / "src" / "cogpath" / "model_profiles.local.ini"
 
@@ -300,6 +303,10 @@ def main() -> int:
     parser.add_argument("--run-dir", type=Path, help="Optional explicit output directory")
     parser.add_argument("--repair-run-dir", type=Path,
                         help="Continue a prior failed case in its existing isolated workspace")
+    parser.add_argument("--failure-classification-policy", choices=("rules", "jev"), default="rules")
+    parser.add_argument("--failure-classification-endpoint", default="http://127.0.0.1:8008")
+    parser.add_argument("--failure-classification-model", default="kev-latest")
+    parser.add_argument("--failure-classification-timeout-seconds", type=int, default=30)
     parser.add_argument("--slicing-decision-endpoint", default="http://127.0.0.1:8008")
     parser.add_argument("--slicing-decision-model", default="kev-latest")
     parser.add_argument("--slicing-decision-threshold-percent", type=int, default=50)
@@ -307,6 +314,9 @@ def main() -> int:
     args = parser.parse_args()
     if not 0 <= args.slicing_decision_threshold_percent <= 100 or args.slicing_decision_timeout_seconds <= 0:
         raise SystemExit("Invalid ABWS decision threshold or timeout")
+
+    if args.failure_classification_timeout_seconds <= 0:
+        raise SystemExit("Failure classification timeout must be positive")
 
     item = _find_class(args.project, args.class_name)
     project_dir, source, test_file = _subject_paths(args.project, item)
@@ -330,6 +340,10 @@ def main() -> int:
         base_metadata = json.loads(base_metadata_path.read_text(encoding="utf-8"))
         # Continuations inherit the original workflow instead of silently relabeling it.
         args.workflow = base_metadata.get("workflow", args.workflow)
+        previous_failure = base_metadata.get("failure_classification", {})
+        for key in ("policy", "endpoint", "model", "timeout_seconds"):
+            if key in previous_failure:
+                setattr(args, "failure_classification_" + key, previous_failure[key])
         if args.workflow == "abws" and base_metadata.get("abws"):
             previous_abws = base_metadata["abws"]
             args.slicing_decision_endpoint = previous_abws["endpoint"]
@@ -366,11 +380,11 @@ These test methods failed:
 The earlier compiler diagnostics (if already resolved, ignore them) were:
 {compiler_errors}
 
-Use only the Surefire report and the test file for this validity repair. Do
-not inspect production source, build files, dependencies, or repository history.
-Keep every test that passed. Remove only the listed failing test methods (or
-make a trivial local correction when the cause is obvious), using one focused
-edit to the test file. Then run `mvn clean package -Dtest={test_class}`. If the
+Use the Surefire report, test file and directly relevant focal source/API for
+this validity repair. Do not browse unrelated files or repository history.
+Keep every test that passed. Diagnose and correct the listed failing methods
+while preserving target calls and assertions. Do not delete failing tests or
+weaken their assertions to make the suite pass. Then run `mvn clean package -Dtest={test_class}`. If the
 suite passes, inspect JaCoCo and report measured line/branch coverage. Do not
 add new tests in this continuation.
 """.format(
@@ -390,9 +404,9 @@ failing methods are: {failing_tests}.
 Work only in {test}. Do not edit production files, pom.xml, or other tests. Do
 not create scratch Java programs, investigate repository history, or browse
 unrelated source. Use the existing Surefire report and listed method names. Do
-not inspect production implementations. First remove or correct only the listed
-failing test methods; preserve every passing method. This is a validity repair
-step, so report the number of removed tests. Run
+not browse unrelated source. Diagnose and correct only the listed failing
+test methods; preserve every passing method, target call and assertion intent.
+Do not delete tests or weaken assertions to make them pass. Run
 `mvn clean package -Dtest={test_class}` immediately after the edit. If it still
 fails, fix only the newly reported failing methods and rerun Maven. Once Maven
 passes, report line and branch coverage for {class_name} from
@@ -417,10 +431,22 @@ target/jacoco/jacoco.csv. Do not add tests.
     run_dir.mkdir(parents=True, exist_ok=False)
     if not args.repair_run_dir:
         _copy_subject(project_dir, workspace)
+    failure_policy = """
+
+Test failure classification policy:
+Use validate_and_classify_tests after creating or editing tests, before choosing
+repair actions, instead of running Maven directly in the terminal. The tool runs
+the focal suite and classifies compile/assertion/runtime/timeout/environment/unknown
+failures from actual output and fresh reports. Follow its guidance. An assertion
+failure is not proof the oracle is wrong. Never delete tests, skip them, swallow
+exceptions, or copy actual into expected merely to pass. For environment blockers,
+leave the failure unresolved and report it. A failed classifier is not a diagnosis.
+For repair continuations, call the tool first to obtain fresh failure evidence.
+"""
     (run_dir / "task.md").write_text(
-        repair_task or _task_text(
+        (repair_task or _task_text(
             args.project, args.class_name, source_rel, test_rel, args.workflow
-        ),
+        )) + failure_policy,
         encoding="utf-8",
     )
     metadata: Dict[str, Any] = {
@@ -438,6 +464,10 @@ target/jacoco/jacoco.csv. Do not add tests.
         "openhands_timeout_seconds": args.timeout_seconds,
         "maven_timeout_seconds": args.maven_timeout_seconds,
     }
+    metadata["failure_classification"] = dict(policy=args.failure_classification_policy,
+        endpoint=args.failure_classification_endpoint, model=args.failure_classification_model,
+        timeout_seconds=args.failure_classification_timeout_seconds,
+        network_mode="host" if args.failure_classification_policy == "jev" or args.workflow == "abws" else "bridge")
     if args.workflow == "abws":
         metadata["abws"] = dict(endpoint=args.slicing_decision_endpoint,
             model=args.slicing_decision_model,
@@ -464,6 +494,13 @@ target/jacoco/jacoco.csv. Do not add tests.
     profile_path = run_dir / "model-profile.json"
     worker_path = run_dir / "openhands_sdk_worker.py"
     shutil.copyfile(Path(__file__).with_name("openhands_sdk_worker.py"), worker_path)
+    shutil.copyfile(Path(__file__).with_name("failure_tool.py"), run_dir / "failure_tool.py")
+    (run_dir / "failure-config.json").write_text(json.dumps(dict(
+        workspace="/workspace", test_class=test_class, policy=args.failure_classification_policy,
+        endpoint=args.failure_classification_endpoint, model=args.failure_classification_model,
+        timeout_seconds=args.failure_classification_timeout_seconds,
+        maven_timeout_seconds=args.maven_timeout_seconds,
+        log_path="/run-data/repair-decisions.jsonl"), indent=2) + "\n")
     if args.workflow == "abws":
         shutil.copyfile(Path(__file__).with_name("abws_tool.py"), run_dir / "abws_tool.py")
         (run_dir / "abws-config.json").write_text(json.dumps(dict(
@@ -497,7 +534,7 @@ target/jacoco/jacoco.csv. Do not add tests.
     command = [
         "docker", "run", "--rm", "--init", "--name", container_name,
         "--user", "{}:{}".format(uid, gid),
-        "--network", "host" if args.workflow == "abws" else "cogpath-litellm-proxy",
+        "--network", "host" if args.workflow == "abws" or args.failure_classification_policy == "jev" else "cogpath-litellm-proxy",
         "--add-host", "host.docker.internal:172.20.0.1",
         "--mount", "type=bind,src={},dst=/workspace".format(workspace),
         "--mount", "type=bind,src={},dst=/run-data".format(run_dir),
@@ -507,7 +544,7 @@ target/jacoco/jacoco.csv. Do not add tests.
         "--env", "HOME=/workspace/.openhands-home",
         "--env", "MAVEN_CONFIG=/workspace/.m2",
         "--env", "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
-        "--env", "PYTHONPATH={}".format(str(python_site_packages) + (":/cogpath-src" if args.workflow == "abws" else "")),
+        "--env", "PYTHONPATH={}".format(str(python_site_packages) + ":/cogpath-src"),
         "--env", "PYTHONUNBUFFERED=1",
         "--env", "LLM_API_KEY",
         "--env", "LLM_MODEL={}".format(model_alias),
@@ -521,12 +558,13 @@ target/jacoco/jacoco.csv. Do not add tests.
         "--persistence", "/run-data/state",
         "--max-iterations", str(args.max_iterations),
     ]
+    image_position = command.index(args.runtime_image)
+    command[image_position:image_position] = ["--mount",
+        "type=bind,src={},dst=/cogpath-src,readonly".format(REPO_DIR / "src")]
+    command.extend(["--failure-config", "/run-data/failure-config.json"])
     if args.workflow == "abws":
         # Jev binds only host loopback. Host networking makes it reachable without
         # changing the service bind address; filesystem mounts stay restricted.
-        image_position = command.index(args.runtime_image)
-        command[image_position:image_position] = ["--mount",
-            "type=bind,src={},dst=/cogpath-src,readonly".format(REPO_DIR / "src")]
         command.extend(["--abws-config", "/run-data/abws-config.json"])
     docker_env = {
         "PATH": os.environ.get("PATH", "/usr/bin:/bin"),
@@ -560,6 +598,7 @@ target/jacoco/jacoco.csv. Do not add tests.
     maven_command = ["mvn", "clean", "package", "-Dtest={}".format(test_class)]
     maven_exit: Optional[int] = None
     maven_error: Optional[str] = None
+    final_started_ms = int(time.time() * 1000)
     try:
         with (run_dir / "final-maven.log").open("w", encoding="utf-8") as log:
             completed = subprocess.run(
@@ -570,8 +609,23 @@ target/jacoco/jacoco.csv. Do not add tests.
     except subprocess.TimeoutExpired:
         maven_error = "Final Maven verification exceeded the configured timeout"
     except OSError as exc:
-        maven_error = str(exc)
+        maven_error = "Build tool could not start: " + str(exc)
 
+    final_classification = None
+    classification_error = None
+    if maven_exit != 0:
+        classifier = FailureClassifier(policy=args.failure_classification_policy,
+            endpoint=args.failure_classification_endpoint, model=args.failure_classification_model,
+            timeout_seconds=args.failure_classification_timeout_seconds,
+            log_path=run_dir / "repair-decisions.jsonl")
+        evidence = failure_evidence(stdout=(run_dir / "final-maven.log").read_text(errors="replace"),
+            stderr=maven_error, exit_code=maven_exit,
+            timed_out=bool(maven_error and "timeout" in maven_error.lower()),
+            workspace=workspace, test_class=test_class, started_ms=final_started_ms)
+        try:
+            final_classification = classifier.classify(evidence)
+        except RuntimeError as exc:
+            classification_error = str(exc)
     jacoco_csv = workspace / "target" / "jacoco" / "jacoco.csv"
     metrics = _jacoco_metrics(jacoco_csv, args.class_name)
     metrics["tests"] = _surefire_metrics(workspace, test_class)
@@ -589,9 +643,13 @@ target/jacoco/jacoco.csv. Do not add tests.
         "final_maven_command": maven_command,
         "final_maven_exit_code": maven_exit,
         "final_maven_error": maven_error,
+        "final_failure_classification": final_classification,
+        "failure_classification_error": classification_error,
         "metrics": metrics,
     })
     summary_path = run_dir / "openhands-summary.json"
+    if summary_path.is_file():
+        metadata["failure_classification_usage"] = json.loads(summary_path.read_text()).get("failure_classification")
     if args.workflow == "abws" and summary_path.is_file():
         metadata["abws_usage"] = json.loads(summary_path.read_text()).get("abws")
     (run_dir / "run.json").write_text(json.dumps(metadata, indent=2, sort_keys=True) + "\n", encoding="utf-8")

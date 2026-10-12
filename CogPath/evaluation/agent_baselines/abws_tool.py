@@ -16,7 +16,7 @@ from pathlib import Path
 from pydantic import Field
 from openhands.sdk.llm import Message, TextContent
 from openhands.sdk.tool import Action, Observation, ToolAnnotations, ToolDefinition, ToolExecutor
-from cogpath.adaptive_slicing import AdaptiveSlicingController
+from cogpath.adaptive_slicing import ABWSController
 from cogpath.llm_backward_slicer import LLMBackwardSlicer
 
 
@@ -65,7 +65,7 @@ class ABWSExecutor(ToolExecutor):
         templates = Path(template_dir)
         instructions = tomllib.loads((templates / "adaptive_slicing.toml").read_text())["adaptive_slicing_prompt"]["instructions"]
         slice_template = tomllib.loads((templates / "backward_slice.toml").read_text())["backward_slice_prompt"]
-        self.controller = AdaptiveSlicingController(policy="jev", endpoint=endpoint,
+        self.controller = ABWSController(policy="jev", endpoint=endpoint,
             model=model, threshold_percent=threshold_percent, timeout_seconds=timeout_seconds,
             instructions=instructions, log_path=log_path)
         self.invoker = SDKSliceInvoker(llm)

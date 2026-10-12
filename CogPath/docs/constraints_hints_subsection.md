@@ -1,17 +1,21 @@
-### Constraints-Hints for Path Solving
+### Branch Reachability Guidance (BRG)
 
-For complex functions with intricate branch logic, simply instructing the LLM to "cover a specific path" often fails because the decision conditions are buried deep within nested conditionals, method calls, or arithmetic expressions. The LLM struggles to infer the exact input requirements from code structure alone. To address this, we introduce a **Constraints-Hints** mechanism that makes branch conditions explicit during test generation.
+For complex functions with intricate branch logic, simply instructing the LLM to "cover a specific path" often fails because the decision conditions are buried deep within nested conditionals, method calls, or arithmetic expressions. The LLM struggles to infer the exact input requirements from code structure alone. To address this, we introduce a **Branch Reachability Guidance** mechanism that makes branch conditions explicit during test generation.
+
+BRG（分支可达性引导）was previously called Constraint-Hints (CS). This is a
+terminology update; the existing configuration, code identifiers, and prompts are
+unchanged. The filename is retained for existing links.
 
 #### Approach
 
-The Constraints-Hints module operates within the CFG-guided test generation loop. For each selected path, the system invokes a dedicated LLM (constraint solver) to analyze the path and extract explicit input conditions, which are then embedded into the test generation prompt as hints.
+The Branch Reachability Guidance module operates within the CFG-guided test generation loop. The intended role is to analyze a selected path and its first uncovered branch, then provide input relations, object-state requirements, and setup actions for test generation. These are LLM-generated guidance, not a formal satisfiability proof. Compilation, test execution, and coverage measurement remain the validation evidence. The current implementation limitations are listed below.
 
 ```mermaid
 flowchart TD
-    A[CFG selects target path] --> B[Invoke Constraint Solver]
+    A[CFG selects target path] --> B[Invoke BRG Analyzer]
     B --> C[Source Code + Path + Branch Info]
     C --> D[LLM infers input conditions]
-    D --> E[Constraints: price > 10<br/>list.isEmpty == true<br/>status != null]
+    D --> E[Reachability hints: price > 10<br/>list.isEmpty == true<br/>status != null]
     E --> F[Embed as hints in prompt]
     F --> G[Generate test with explicit guidance]
     G --> H[Validate & Measure Coverage]
@@ -31,7 +35,7 @@ public double calculateDiscount(Price price, Customer customer) {
 }
 ```
 
-To reach the innermost return statement (branch 1 TRUE, branch 2 TRUE, branch 3 TRUE), the constraint solver outputs:
+To reach the innermost return statement (branch 1 TRUE, branch 2 TRUE, branch 3 TRUE), an illustrative BRG output is:
 ```
 Input Conditions:
 - price.getAmount() > 100
@@ -41,20 +45,21 @@ Input Conditions:
 
 These explicit conditions guide the LLM to construct appropriate mocks and input values, rather than relying on blind guessing.
 
-#### Implementation
+#### Implementation and current limitations
 
-The constraint solving functionality is implemented in `llm_constraint_solver.py`, which:
-1. Loads a dedicated prompt template (`constraint_solving_prompt.toml`)
-2. Renders the prompt with source code, path information, and the first uncovered branch
-3. Invokes the LLM to generate input conditions in a structured format
+The existing BRG analyzer is `llm_constraint_solver.py` → `generate_constraints`.
+It loads `constraint_solving_prompt.toml`, renders source code, path information,
+and the first uncovered branch, and returns the LLM response as text. There is no
+schema enforcement or formal constraint solver.
 
-The generated constraints are integrated into the test generation prompt:
+The feature retains the `use_constraints` flag and optional `solver_model` override.
+In `prompt_builder.py` → `build_prompt_cfa_guided`, the current solver call occurs
+only for the second, distinct path selected with `pick_two_paths=true`.
+Furthermore, that branch appends the rendered template to the accumulated prompt
+before adding the returned constraints to the local template. The later addition
+is therefore not propagated to the accumulated prompt. This documentation rename
+does not fix that existing injection issue; effective BRG injection must be checked
+before evaluating changes to this stage.
 
-```python
-if use_constraints and self.constraint_solver:
-    constraints = self.constraint_solver.generate_constraints(
-        source_code, path_str, first_branch)
-    rendered_template += f"\nConstraints: {constraints}"
-```
-
-The feature is enabled via the `use_constraints` configuration flag.
+Jev currently controls ABWS only. Adaptive BRG routing, structured hint validation,
+and per-target hint feedback are proposed extensions, not implemented features.
