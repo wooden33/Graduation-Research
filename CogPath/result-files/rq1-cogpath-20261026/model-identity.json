@@ -1,0 +1,12 @@
+[
+  {
+    "alias": "deepseek-v4.1-flash",
+    "model": "openai/deepseek-flash",
+    "api_base": "https://api.deepseek.com",
+    "extra_body": {
+      "thinking": {
+        "type": "disabled"
+      }
+    }
+  }
+]

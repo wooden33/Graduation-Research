@@ -1,0 +1,208 @@
+{
+  "final_line_coverage": 96.97,
+  "final_branch_coverage": 91.3,
+  "final_lines_missed": [
+    114,
+    124,
+    44,
+    85,
+    113,
+    120
+  ],
+  "final_branches_missed": [
+    44,
+    85,
+    113,
+    120
+  ],
+  "detailed_path_history": [
+    {
+      "iteration": 0,
+      "line_coverage": 96.97,
+      "branch_coverage": 84.78,
+      "path_history": {},
+      "lines_missed": [
+        114,
+        124,
+        44,
+        85,
+        98,
+        113,
+        120,
+        135,
+        136
+      ],
+      "branches_missed": [
+        44,
+        85,
+        98,
+        113,
+        120,
+        135,
+        136
+      ],
+      "timestamp": 1793067391.4240837
+    },
+    {
+      "iteration": 1,
+      "line_coverage": 96.97,
+      "branch_coverage": 86.96,
+      "path_history": {
+        "filter_224_8": 1,
+        "filter_224_9": 1,
+        "traverse_84_1": 1,
+        "filter_443_1": 1
+      },
+      "lines_missed": [
+        114,
+        124,
+        44,
+        85,
+        113,
+        120,
+        135,
+        136
+      ],
+      "branches_missed": [
+        44,
+        85,
+        113,
+        120,
+        135,
+        136
+      ],
+      "timestamp": 1793067476.3799314
+    },
+    {
+      "iteration": 2,
+      "line_coverage": 96.97,
+      "branch_coverage": 91.3,
+      "path_history": {
+        "filter_224_8": 1,
+        "filter_224_9": 1,
+        "traverse_84_1": 1,
+        "filter_443_1": 2,
+        "filter_224_7": 1,
+        "filter_224_3": 1,
+        "traverse_84_0": 1,
+        "filter_443_2": 1
+      },
+      "lines_missed": [
+        114,
+        124,
+        44,
+        85,
+        113,
+        120
+      ],
+      "branches_missed": [
+        44,
+        85,
+        113,
+        120
+      ],
+      "timestamp": 1793067560.976129
+    },
+    {
+      "iteration": 3,
+      "line_coverage": 96.97,
+      "branch_coverage": 91.3,
+      "path_history": {
+        "filter_224_8": 2,
+        "filter_224_9": 1,
+        "traverse_84_1": 1,
+        "filter_443_1": 2,
+        "filter_224_7": 1,
+        "filter_224_3": 1,
+        "traverse_84_0": 1,
+        "filter_443_2": 1,
+        "filter_224_6": 1,
+        "traverse_84_3": 1
+      },
+      "lines_missed": [
+        114,
+        124,
+        44,
+        85,
+        113,
+        120
+      ],
+      "branches_missed": [
+        44,
+        85,
+        113,
+        120
+      ],
+      "timestamp": 1793067650.4117634
+    },
+    {
+      "iteration": 4,
+      "line_coverage": 96.97,
+      "branch_coverage": 91.3,
+      "path_history": {
+        "filter_224_8": 2,
+        "filter_224_9": 1,
+        "traverse_84_1": 1,
+        "filter_443_1": 2,
+        "filter_224_7": 2,
+        "filter_224_3": 1,
+        "traverse_84_0": 1,
+        "filter_443_2": 1,
+        "filter_224_6": 1,
+        "traverse_84_3": 2,
+        "filter_224_10": 1,
+        "traverse_84_2": 1
+      },
+      "lines_missed": [
+        114,
+        124,
+        44,
+        85,
+        113,
+        120
+      ],
+      "branches_missed": [
+        44,
+        85,
+        113,
+        120
+      ],
+      "timestamp": 1793067766.5920885
+    },
+    {
+      "iteration": 5,
+      "line_coverage": 96.97,
+      "branch_coverage": 91.3,
+      "path_history": {
+        "filter_224_8": 2,
+        "filter_224_9": 1,
+        "traverse_84_1": 1,
+        "filter_443_1": 2,
+        "filter_224_7": 3,
+        "filter_224_3": 1,
+        "traverse_84_0": 2,
+        "filter_443_2": 1,
+        "filter_224_6": 1,
+        "traverse_84_3": 2,
+        "filter_224_10": 1,
+        "traverse_84_2": 1,
+        "filter_224_1": 1
+      },
+      "lines_missed": [
+        114,
+        124,
+        44,
+        85,
+        113,
+        120
+      ],
+      "branches_missed": [
+        44,
+        85,
+        113,
+        120
+      ],
+      "timestamp": 1793067866.5154
+    }
+  ]
+}

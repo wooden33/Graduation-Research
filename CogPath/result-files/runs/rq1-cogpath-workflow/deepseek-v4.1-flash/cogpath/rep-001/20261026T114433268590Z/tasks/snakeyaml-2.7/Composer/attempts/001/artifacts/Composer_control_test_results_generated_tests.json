@@ -1,0 +1,14 @@
+{
+  "created_at": "2026-10-27T07:48:07+00:00",
+  "junit_version": 4,
+  "project_directory": "/mnt/data1/ljh/code/Graduation-Research/CogPath/result-files/runs/rq1-cogpath-workflow/deepseek-v4.1-flash/cogpath/rep-001/20261026T114433268590Z/workspaces/snakeyaml-2.7",
+  "schema_version": 1,
+  "scope": "final_test_class_including_existing_methods",
+  "source_relative_path": "src/main/java/org/yaml/snakeyaml/composer/Composer.java",
+  "source_sha256": "e038f4c7583e5e2956942064d7c3ea3072138c239cbfcb5a9e8d5d28bdb973e9",
+  "target_class": "org.yaml.snakeyaml.composer.Composer",
+  "test_class": "org.yaml.snakeyaml.composer.ComposerABWSTest",
+  "test_file": "Composer_control_test_results_generated_tests/ComposerABWSTest.java",
+  "test_relative_path": ".abws-tests/org/yaml/snakeyaml/composer/ComposerABWSTest.java",
+  "test_sha256": "14419489b4bf664f3624cc8aae4c801e9edaf3fc64205ae9f6e234e54c463252"
+}

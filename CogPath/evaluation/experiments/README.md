@@ -1,9 +1,27 @@
 # Experiments: manifest-driven runs
 
+The [Evidence Graph study](studies/evidence_graph.json) declares OpenHands
+`baseline`, `observe`, and `gate` variants. It is consumed by
+`../agent_baselines/evidence_study.py`, separately from the original CogPath
+manifest runner. See [the protocol and implementation](../../docs/evidence_graph.md)
+for one-case preparation, runs, continuation, and interpretation limits.
+
+The [multi-agent pilot](studies/evidence_multi_agent.json), consumed by the same
+OpenHands study entrypoint, adds `single_gate` and `multi_adaptive`. See the
+[runtime protocol](../../docs/evidence_multi_agent_runtime.md) for role isolation,
+assertion obligations, executable mutation challenges, global budgets and limitations.
+
 The new [ABWS study](studies/abws.yaml) compares `fixed` and `abws` slicing
 triggers with BRG, BS, and repair held constant. The adaptive policy calls the
 local Jev-compatible Kev service; its default 0.5 threshold is uncalibrated.
 See [ABWS architecture](../../docs/abws_architecture.md) before running it.
+
+The [ABWS experiment protocol](../../docs/abws_experiment_protocol.md) defines
+development/calibration/test splits, a twelve-class pilot, and a fifty-six-class
+held-out comparison. `studies/abws_stage1_pilot.yaml` and
+`studies/abws_stage1_test.yaml` preview the existing Fixed/Jev variants with three
+repetitions. Full cost accounting, snapshot branching, hard budgets and randomized
+scheduling are protocol prerequisites or future work, not implemented by these manifests.
 
 This directory holds the declarative definition of every CogPath experiment and
 the runner that executes them.
@@ -189,7 +207,7 @@ result-files/runs/<study>/<model>/<variant>/rep-001/<run-id>/
 │       ├── stdout.log
 │       ├── stderr.log
 │       ├── provenance.json
-│       └── artifacts/                # HTML, JSON summaries and path history
+│       └── artifacts/                # HTML, JSON summaries, path history, saved final test + manifest
 └── workspaces/<project>/             # run-local copy of each subject project
 ```
 
@@ -199,6 +217,13 @@ tasks get a new numbered attempt; prior logs and artifacts remain available.
 Each task's original test file is snapshotted and restored before retrying. The
 source Defects4J subjects are not modified. Resume checks hashes for the manifest,
 dataset, resolved config, and task plan before using an existing run.
+
+New attempts preserve `<report-stem>_generated_tests.json` and the final Java
+test class before cleanup. To measure one saved suite without another model run,
+use `python evaluation/mutation_score.py run --artifact <manifest> --output-dir <new-dir>`
+from `CogPath/`. See [mutation score](../../docs/mutation_score.md)
+for full commands and isolated PIT results. Mutation evaluation is explicit and
+does not run automatically during a generation sweep.
 
 Token counts and spend are stored by the LiteLLM Proxy in PostgreSQL. Every CogPath
 request carries `study`, `variant`, `run_id`, `repetition`, `project`, `class`,
@@ -289,3 +314,22 @@ retain CS for traceability; manifest keys and historical result paths are unchan
 The `studies/jev_repair.yaml` study compares shared rules/Jev classification and
 repair guidance (the policy identifier is `jev`). See
 [implementation](../../docs/jev_failure_classification.md); this is separate from ABWS.
+
+### Project concurrency and checkpoints
+
+The manifest runner accepts `--jobs N` (default `1`). It runs different project
+workspaces concurrently while keeping classes in each project serial. Model,
+variant, repetition, prompts and iteration budgets are unchanged. Do not run two
+runner processes against the same run directory. Parallel execution shares the
+model service and local Maven cache.
+
+Create `checkpoint.request` inside the run directory to stop scheduling new
+classes; active classes finish and archive their results before exit code `75`.
+Remove that file before using the original configuration with `--resume RUN_DIR`
+and the chosen `--jobs N`. Completed classes are retained; failed classes receive
+a new attempt directory. A checkpoint is not a completed evaluation. An already
+running older runner does not acquire this feature until restarted.
+
+Use `--start-repetition 2 --repeat 1` to select only repetition 2, including
+when resuming its original run directory. Repetition numbering is one-based on
+the command line and remains zero-based in the stored configuration identity.

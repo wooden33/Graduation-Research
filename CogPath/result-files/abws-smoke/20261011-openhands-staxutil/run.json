@@ -1,0 +1,341 @@
+{
+  "abws": {
+    "endpoint": "http://127.0.0.1:8008",
+    "model": "kev-latest",
+    "network_mode": "host",
+    "repair_only": false,
+    "threshold_percent": 50,
+    "timeout_seconds": 30
+  },
+  "abws_usage": {
+    "decision_calls": 0,
+    "slice_calls": 0,
+    "slice_metrics": {
+      "accumulated_cost": 0.000767232,
+      "accumulated_token_usage": {
+        "cache_read_tokens": 127872,
+        "cache_write_tokens": 0,
+        "completion_tokens": 1945,
+        "context_window": 0,
+        "model": "litellm_proxy/deepseek-v4.1-flash",
+        "per_turn_token": 14001,
+        "prompt_tokens": 137009,
+        "reasoning_tokens": 0,
+        "response_id": ""
+      },
+      "costs": [
+        {
+          "cost": 2.3808e-05,
+          "model": "litellm_proxy/deepseek-v4.1-flash",
+          "timestamp": 1791711185.7425303
+        },
+        {
+          "cost": 5.1455999999999997e-05,
+          "model": "litellm_proxy/deepseek-v4.1-flash",
+          "timestamp": 1791711187.0807476
+        },
+        {
+          "cost": 5.2992e-05,
+          "model": "litellm_proxy/deepseek-v4.1-flash",
+          "timestamp": 1791711187.9644742
+        },
+        {
+          "cost": 6.0672e-05,
+          "model": "litellm_proxy/deepseek-v4.1-flash",
+          "timestamp": 1791711189.4096954
+        },
+        {
+          "cost": 6.3744e-05,
+          "model": "litellm_proxy/deepseek-v4.1-flash",
+          "timestamp": 1791711190.9216228
+        },
+        {
+          "cost": 6.8352e-05,
+          "model": "litellm_proxy/deepseek-v4.1-flash",
+          "timestamp": 1791711191.7144363
+        },
+        {
+          "cost": 6.9888e-05,
+          "model": "litellm_proxy/deepseek-v4.1-flash",
+          "timestamp": 1791711192.4436703
+        },
+        {
+          "cost": 7.1424e-05,
+          "model": "litellm_proxy/deepseek-v4.1-flash",
+          "timestamp": 1791711194.3207755
+        },
+        {
+          "cost": 7.3728e-05,
+          "model": "litellm_proxy/deepseek-v4.1-flash",
+          "timestamp": 1791711225.514488
+        },
+        {
+          "cost": 7.5264e-05,
+          "model": "litellm_proxy/deepseek-v4.1-flash",
+          "timestamp": 1791711226.192384
+        },
+        {
+          "cost": 7.68e-05,
+          "model": "litellm_proxy/deepseek-v4.1-flash",
+          "timestamp": 1791711228.18476
+        },
+        {
+          "cost": 7.9104e-05,
+          "model": "litellm_proxy/deepseek-v4.1-flash",
+          "timestamp": 1791711229.6177204
+        }
+      ],
+      "model_name": "litellm_proxy/deepseek-v4.1-flash",
+      "response_latencies": [
+        {
+          "latency": 1.7023274898529053,
+          "model": "litellm_proxy/deepseek-v4.1-flash",
+          "response_id": "9ddabb59-71d2-4468-9229-f9336d0d4d26"
+        },
+        {
+          "latency": 0.7606155872344971,
+          "model": "litellm_proxy/deepseek-v4.1-flash",
+          "response_id": "2be9b0ee-b9c8-485a-bf7d-aaabe4ff5289"
+        },
+        {
+          "latency": 0.8654916286468506,
+          "model": "litellm_proxy/deepseek-v4.1-flash",
+          "response_id": "ab5879cb-61a9-448c-8b00-751527695466"
+        },
+        {
+          "latency": 0.8827929496765137,
+          "model": "litellm_proxy/deepseek-v4.1-flash",
+          "response_id": "0182e9e3-70cf-43ff-a5a2-f45bc5289c1e"
+        },
+        {
+          "latency": 1.4656503200531006,
+          "model": "litellm_proxy/deepseek-v4.1-flash",
+          "response_id": "a136e491-559b-48e7-a9dd-083ad0d2e727"
+        },
+        {
+          "latency": 0.7525486946105957,
+          "model": "litellm_proxy/deepseek-v4.1-flash",
+          "response_id": "169870a6-625e-40ef-be09-92c42e71b5f2"
+        },
+        {
+          "latency": 0.6832776069641113,
+          "model": "litellm_proxy/deepseek-v4.1-flash",
+          "response_id": "5f5cd681-55e6-4afb-bd2b-c4c416d5d862"
+        },
+        {
+          "latency": 1.3149404525756836,
+          "model": "litellm_proxy/deepseek-v4.1-flash",
+          "response_id": "1b0de234-3cb1-49e9-9e1f-614a08e5b79c"
+        },
+        {
+          "latency": 1.01560378074646,
+          "model": "litellm_proxy/deepseek-v4.1-flash",
+          "response_id": "a010483c-82ae-4eca-9f29-22b34e6a2fe3"
+        },
+        {
+          "latency": 0.6421895027160645,
+          "model": "litellm_proxy/deepseek-v4.1-flash",
+          "response_id": "48761d16-6c92-4ea1-a697-5c9be84866d6"
+        },
+        {
+          "latency": 1.4317424297332764,
+          "model": "litellm_proxy/deepseek-v4.1-flash",
+          "response_id": "7e1cfb05-ee0e-4c19-a08f-a4d4aaebdc54"
+        },
+        {
+          "latency": 1.3691184520721436,
+          "model": "litellm_proxy/deepseek-v4.1-flash",
+          "response_id": "5dfadb58-96c8-4db4-a8cb-9b8d36c922d2"
+        }
+      ],
+      "token_usages": [
+        {
+          "cache_read_tokens": 3968,
+          "cache_write_tokens": 0,
+          "completion_tokens": 120,
+          "context_window": 0,
+          "model": "litellm_proxy/deepseek-v4.1-flash",
+          "per_turn_token": 8676,
+          "prompt_tokens": 8556,
+          "reasoning_tokens": 0,
+          "response_id": "9ddabb59-71d2-4468-9229-f9336d0d4d26"
+        },
+        {
+          "cache_read_tokens": 8576,
+          "cache_write_tokens": 0,
+          "completion_tokens": 93,
+          "context_window": 0,
+          "model": "litellm_proxy/deepseek-v4.1-flash",
+          "per_turn_token": 8881,
+          "prompt_tokens": 8788,
+          "reasoning_tokens": 0,
+          "response_id": "2be9b0ee-b9c8-485a-bf7d-aaabe4ff5289"
+        },
+        {
+          "cache_read_tokens": 8832,
+          "cache_write_tokens": 0,
+          "completion_tokens": 179,
+          "context_window": 0,
+          "model": "litellm_proxy/deepseek-v4.1-flash",
+          "per_turn_token": 10152,
+          "prompt_tokens": 9973,
+          "reasoning_tokens": 0,
+          "response_id": "ab5879cb-61a9-448c-8b00-751527695466"
+        },
+        {
+          "cache_read_tokens": 10112,
+          "cache_write_tokens": 0,
+          "completion_tokens": 126,
+          "context_window": 0,
+          "model": "litellm_proxy/deepseek-v4.1-flash",
+          "per_turn_token": 10711,
+          "prompt_tokens": 10585,
+          "reasoning_tokens": 0,
+          "response_id": "0182e9e3-70cf-43ff-a5a2-f45bc5289c1e"
+        },
+        {
+          "cache_read_tokens": 10624,
+          "cache_write_tokens": 0,
+          "completion_tokens": 277,
+          "context_window": 0,
+          "model": "litellm_proxy/deepseek-v4.1-flash",
+          "per_turn_token": 11578,
+          "prompt_tokens": 11301,
+          "reasoning_tokens": 0,
+          "response_id": "a136e491-559b-48e7-a9dd-083ad0d2e727"
+        },
+        {
+          "cache_read_tokens": 11392,
+          "cache_write_tokens": 0,
+          "completion_tokens": 122,
+          "context_window": 0,
+          "model": "litellm_proxy/deepseek-v4.1-flash",
+          "per_turn_token": 11757,
+          "prompt_tokens": 11635,
+          "reasoning_tokens": 0,
+          "response_id": "169870a6-625e-40ef-be09-92c42e71b5f2"
+        },
+        {
+          "cache_read_tokens": 11648,
+          "cache_write_tokens": 0,
+          "completion_tokens": 131,
+          "context_window": 0,
+          "model": "litellm_proxy/deepseek-v4.1-flash",
+          "per_turn_token": 11946,
+          "prompt_tokens": 11815,
+          "reasoning_tokens": 0,
+          "response_id": "5f5cd681-55e6-4afb-bd2b-c4c416d5d862"
+        },
+        {
+          "cache_read_tokens": 11904,
+          "cache_write_tokens": 0,
+          "completion_tokens": 210,
+          "context_window": 0,
+          "model": "litellm_proxy/deepseek-v4.1-flash",
+          "per_turn_token": 12437,
+          "prompt_tokens": 12227,
+          "reasoning_tokens": 0,
+          "response_id": "1b0de234-3cb1-49e9-9e1f-614a08e5b79c"
+        },
+        {
+          "cache_read_tokens": 12288,
+          "cache_write_tokens": 0,
+          "completion_tokens": 138,
+          "context_window": 0,
+          "model": "litellm_proxy/deepseek-v4.1-flash",
+          "per_turn_token": 12667,
+          "prompt_tokens": 12529,
+          "reasoning_tokens": 0,
+          "response_id": "a010483c-82ae-4eca-9f29-22b34e6a2fe3"
+        },
+        {
+          "cache_read_tokens": 12544,
+          "cache_write_tokens": 0,
+          "completion_tokens": 92,
+          "context_window": 0,
+          "model": "litellm_proxy/deepseek-v4.1-flash",
+          "per_turn_token": 12938,
+          "prompt_tokens": 12846,
+          "reasoning_tokens": 0,
+          "response_id": "48761d16-6c92-4ea1-a697-5c9be84866d6"
+        },
+        {
+          "cache_read_tokens": 12800,
+          "cache_write_tokens": 0,
+          "completion_tokens": 208,
+          "context_window": 0,
+          "model": "litellm_proxy/deepseek-v4.1-flash",
+          "per_turn_token": 13210,
+          "prompt_tokens": 13002,
+          "reasoning_tokens": 0,
+          "response_id": "7e1cfb05-ee0e-4c19-a08f-a4d4aaebdc54"
+        },
+        {
+          "cache_read_tokens": 13184,
+          "cache_write_tokens": 0,
+          "completion_tokens": 249,
+          "context_window": 0,
+          "model": "litellm_proxy/deepseek-v4.1-flash",
+          "per_turn_token": 14001,
+          "prompt_tokens": 13752,
+          "reasoning_tokens": 0,
+          "response_id": "5dfadb58-96c8-4db4-a8cb-9b8d36c922d2"
+        }
+      ]
+    },
+    "slice_tokens": 0
+  },
+  "agent_command": [
+    "docker",
+    "run",
+    "<isolated runtime>",
+    "maven:3.9.9-eclipse-temurin-8",
+    "OpenHands SDK worker",
+    "max_iterations=12"
+  ],
+  "agent_elapsed_seconds": 53.33,
+  "agent_error": null,
+  "agent_exit_code": 1,
+  "agent_usage": {
+    "cache_read_tokens": 127872,
+    "completion_tokens": 1945,
+    "cost_available": true,
+    "execution_status": "ConversationExecutionStatus.ERROR",
+    "prompt_tokens": 137009,
+    "reasoning_tokens": 0,
+    "reported_cost": 0.000767232,
+    "request_count": 12
+  },
+  "base_run_dir": null,
+  "class": "StaxUtil",
+  "created_utc": "20261011T093256Z",
+  "final_maven_command": [
+    "mvn",
+    "clean",
+    "package",
+    "-Dtest=StaxUtilTest"
+  ],
+  "final_maven_error": null,
+  "final_maven_exit_code": 1,
+  "maven_timeout_seconds": 180,
+  "metrics": {
+    "found": false,
+    "jacoco_csv": "/mnt/data1/ljh/code/Graduation-Research/CogPath/result-files/abws-smoke/20261011-openhands-staxutil/workspace/target/jacoco/jacoco.csv",
+    "tests": {
+      "report_found": false
+    }
+  },
+  "model_id": "litellm_proxy/deepseek-v4.1-flash",
+  "model_profile": "deepseek-v4.1-flash",
+  "openhands_max_iterations": 12,
+  "openhands_python": "/tmp/cogpath-uv-tools/openhands/bin/python",
+  "openhands_timeout_seconds": 600,
+  "phase": "initial",
+  "project": "JacksonXml-5f",
+  "runtime_image": "maven:3.9.9-eclipse-temurin-8",
+  "source": "src/main/java/com/fasterxml/jackson/dataformat/xml/util/StaxUtil.java",
+  "status": "completed",
+  "test_file": "src/test/java/com/fasterxml/jackson/dataformat/xml/util/StaxUtilTest.java",
+  "workflow": "abws",
+  "workspace": "/mnt/data1/ljh/code/Graduation-Research/CogPath/result-files/abws-smoke/20261011-openhands-staxutil/workspace"
+}

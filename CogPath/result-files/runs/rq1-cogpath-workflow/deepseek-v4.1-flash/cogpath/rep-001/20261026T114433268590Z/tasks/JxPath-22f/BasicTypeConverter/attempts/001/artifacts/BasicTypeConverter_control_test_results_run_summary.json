@@ -1,0 +1,23 @@
+{
+  "cogpath_run_summary_version": 1,
+  "coverage": {
+    "branch": 96.23,
+    "line": 96.89
+  },
+  "extra": {
+    "generated_test_manifest": "/mnt/data1/ljh/code/Graduation-Research/CogPath/result-files/runs/rq1-cogpath-workflow/deepseek-v4.1-flash/cogpath/rep-001/20261026T114433268590Z/tasks/JxPath-22f/BasicTypeConverter/attempts/001/artifacts/BasicTypeConverter_control_test_results_generated_tests.json"
+  },
+  "failures_by_reason": {
+    "Test failure: assertion": 39,
+    "Test failure: compile": 23,
+    "Test failure: runtime": 6
+  },
+  "generated_at": "2026-10-26T15:35:15+00:00",
+  "iterations": 9,
+  "report": "BasicTypeConverter_control_test_results",
+  "tests_failed": 68,
+  "tests_info": 19,
+  "tests_passed": 80,
+  "tests_total": 148,
+  "tokens_total": 1255226
+}

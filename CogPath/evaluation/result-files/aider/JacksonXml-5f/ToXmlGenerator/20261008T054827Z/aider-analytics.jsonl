@@ -1,0 +1,12 @@
+{"event": "launched", "properties": {}, "user_id": "6d4fd75e-165b-4bcb-8398-88d80af8024c", "time": 1791438509}
+{"event": "no-repo", "properties": {}, "user_id": "6d4fd75e-165b-4bcb-8398-88d80af8024c", "time": 1791438514}
+{"event": "auto_commits", "properties": {"enabled": false}, "user_id": "6d4fd75e-165b-4bcb-8398-88d80af8024c", "time": 1791438514}
+{"event": "message_send_starting", "properties": {}, "user_id": "6d4fd75e-165b-4bcb-8398-88d80af8024c", "time": 1791438514}
+{"event": "message_send", "properties": {"main_model": "openai/deepseek-flash", "weak_model": "openai/deepseek-flash", "editor_model": "openai/deepseek-flash", "edit_format": "diff", "prompt_tokens": 11904, "completion_tokens": 3053, "total_tokens": 14957, "cost": 0, "total_cost": 0.0}, "user_id": "6d4fd75e-165b-4bcb-8398-88d80af8024c", "time": 1791438524}
+{"event": "message_send_starting", "properties": {}, "user_id": "6d4fd75e-165b-4bcb-8398-88d80af8024c", "time": 1791438568}
+{"event": "message_send", "properties": {"main_model": "openai/deepseek-flash", "weak_model": "openai/deepseek-flash", "editor_model": "openai/deepseek-flash", "edit_format": "diff", "prompt_tokens": 214831, "completion_tokens": 144, "total_tokens": 214975, "cost": 0.0, "total_cost": 0.0}, "user_id": "6d4fd75e-165b-4bcb-8398-88d80af8024c", "time": 1791438572}
+{"event": "message_send_starting", "properties": {}, "user_id": "6d4fd75e-165b-4bcb-8398-88d80af8024c", "time": 1791438581}
+{"event": "message_send", "properties": {"main_model": "openai/deepseek-flash", "weak_model": "openai/deepseek-flash", "editor_model": "openai/deepseek-flash", "edit_format": "diff", "prompt_tokens": 243508, "completion_tokens": 1509, "total_tokens": 245017, "cost": 0.0, "total_cost": 0.0}, "user_id": "6d4fd75e-165b-4bcb-8398-88d80af8024c", "time": 1791438589}
+{"event": "message_send_starting", "properties": {}, "user_id": "6d4fd75e-165b-4bcb-8398-88d80af8024c", "time": 1791438592}
+{"event": "message_send", "properties": {"main_model": "openai/deepseek-flash", "weak_model": "openai/deepseek-flash", "editor_model": "openai/deepseek-flash", "edit_format": "diff", "prompt_tokens": 247508, "completion_tokens": 514, "total_tokens": 248022, "cost": 0.0, "total_cost": 0.0}, "user_id": "6d4fd75e-165b-4bcb-8398-88d80af8024c", "time": 1791438597}
+{"event": "exit", "properties": {"reason": "Completed --message-file"}, "user_id": "6d4fd75e-165b-4bcb-8398-88d80af8024c", "time": 1791438600}

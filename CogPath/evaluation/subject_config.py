@@ -71,6 +71,18 @@ def subject_config(
         The source subject is treated as read-only. The experiment runner maps
         paths into a run-local workspace copy.
     """
+    if src_file_obj.get("candidate_id"):
+        from pathlib import Path
+        from candidate_projects.adapter import ROOT, config, projects
+        record = projects()[project_name]
+        result = config(project_name, ROOT / record["source_directory"],
+                        src_file_obj["src_name"], "<model>", Path("/usr/lib/jvm/java-17-openjdk-amd64"))
+        # Only subject-scoped fields are supplied here; variants own the strategy.
+        return {key:result[key] for key in ("project_directory", "source_code_file", "test_code_file",
+            "test_file_output_path", "code_coverage_report_path", "test_execution_command",
+            "test_dependency_command", "test_code_command_dir", "junit_version", "coverage_type",
+            "report_filepath")}
+
     project_dir = project_directory(project_name)
     src_path = source_path(src_file_obj)
     t_path = test_path(project_name, src_file_obj)

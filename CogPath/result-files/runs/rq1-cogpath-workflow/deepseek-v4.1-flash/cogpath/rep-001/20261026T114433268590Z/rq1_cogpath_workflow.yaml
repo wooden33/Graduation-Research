@@ -1,0 +1,10 @@
+# RQ1: complete native CogPath workflow, not the OpenHands adapter.
+study: rq1_cogpath_workflow
+extends: abws_stage1_test.yaml
+description: Full CogPath (constraints-guided, adaptive BS, repair) on 56 held-out classes.
+variants:
+  cogpath:
+    constraint_hints: enabled
+    backward_slicing: enabled
+    repair: traditional
+    slicing_trigger: adaptive

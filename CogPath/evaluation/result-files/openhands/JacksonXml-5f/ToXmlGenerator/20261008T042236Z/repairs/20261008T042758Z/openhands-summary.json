@@ -1,0 +1,431 @@
+{
+  "conversation_id": "b4a43c8c-3ba1-475a-8590-771bfeca0023",
+  "execution_status": "ConversationExecutionStatus.ERROR",
+  "max_iterations": 24,
+  "stats": {
+    "usage_to_metrics": {
+      "condenser": {
+        "accumulated_cost": 0.0,
+        "accumulated_token_usage": {
+          "cache_read_tokens": 0,
+          "cache_write_tokens": 0,
+          "completion_tokens": 0,
+          "context_window": 0,
+          "model": "openai/deepseek-flash",
+          "per_turn_token": 0,
+          "prompt_tokens": 0,
+          "reasoning_tokens": 0,
+          "response_id": ""
+        },
+        "costs": [],
+        "model_name": "openai/deepseek-flash",
+        "response_latencies": [],
+        "token_usages": []
+      },
+      "openhands-agent": {
+        "accumulated_cost": 0.0,
+        "accumulated_token_usage": {
+          "cache_read_tokens": 452608,
+          "cache_write_tokens": 0,
+          "completion_tokens": 6742,
+          "context_window": 1000000,
+          "model": "openai/deepseek-flash",
+          "per_turn_token": 31147,
+          "prompt_tokens": 471402,
+          "reasoning_tokens": 0,
+          "response_id": ""
+        },
+        "costs": [],
+        "model_name": "openai/deepseek-flash",
+        "response_latencies": [
+          {
+            "latency": 1.400334358215332,
+            "model": "openai/deepseek-flash",
+            "response_id": "bfe6ab5f-2224-4aa5-93de-6b8b8631dc87"
+          },
+          {
+            "latency": 1.366912841796875,
+            "model": "openai/deepseek-flash",
+            "response_id": "7e5c92e7-20e6-40bd-8a14-813e15cc396d"
+          },
+          {
+            "latency": 0.9362466335296631,
+            "model": "openai/deepseek-flash",
+            "response_id": "51648b26-0b15-406f-8662-52ab3c8cefcd"
+          },
+          {
+            "latency": 1.1301610469818115,
+            "model": "openai/deepseek-flash",
+            "response_id": "5c6bbc04-0ec1-40b5-a257-29319cd47862"
+          },
+          {
+            "latency": 1.6843910217285156,
+            "model": "openai/deepseek-flash",
+            "response_id": "402a3bca-ed34-4e26-97ab-d2d457ea3500"
+          },
+          {
+            "latency": 1.560093879699707,
+            "model": "openai/deepseek-flash",
+            "response_id": "cd7c2b78-1f8d-4b18-bdde-b509f6112956"
+          },
+          {
+            "latency": 1.3274829387664795,
+            "model": "openai/deepseek-flash",
+            "response_id": "7a94aedd-4faf-4c0d-b4db-d6637b637b52"
+          },
+          {
+            "latency": 0.9732506275177002,
+            "model": "openai/deepseek-flash",
+            "response_id": "d44c52e0-c284-4012-a9eb-26737f3047a9"
+          },
+          {
+            "latency": 0.9242453575134277,
+            "model": "openai/deepseek-flash",
+            "response_id": "c976b0bb-5e18-458c-84ba-b7b320c201d6"
+          },
+          {
+            "latency": 0.8622355461120605,
+            "model": "openai/deepseek-flash",
+            "response_id": "00a11cf2-98b8-46e4-8648-1844a0ec88c9"
+          },
+          {
+            "latency": 1.1468415260314941,
+            "model": "openai/deepseek-flash",
+            "response_id": "0b9ee2de-fd4e-4b88-8ee8-c252d4a3346a"
+          },
+          {
+            "latency": 1.1965324878692627,
+            "model": "openai/deepseek-flash",
+            "response_id": "7fa370a7-3e27-4a98-8696-31d5100f918a"
+          },
+          {
+            "latency": 1.7869775295257568,
+            "model": "openai/deepseek-flash",
+            "response_id": "b1c6dc68-1016-41c3-8593-1e4cdfc3bcbe"
+          },
+          {
+            "latency": 2.0325093269348145,
+            "model": "openai/deepseek-flash",
+            "response_id": "fbbf8f38-c388-4e6a-8a28-b4c7af0130ab"
+          },
+          {
+            "latency": 1.2936789989471436,
+            "model": "openai/deepseek-flash",
+            "response_id": "c5fa7bd0-2ddb-41a3-8ab8-bc2d0814238e"
+          },
+          {
+            "latency": 2.5707175731658936,
+            "model": "openai/deepseek-flash",
+            "response_id": "1a7562e6-19a5-4621-987f-9bb4a05903e1"
+          },
+          {
+            "latency": 3.798617362976074,
+            "model": "openai/deepseek-flash",
+            "response_id": "6fe9fbe6-4e51-4fab-bece-4e0d0e471379"
+          },
+          {
+            "latency": 1.1326968669891357,
+            "model": "openai/deepseek-flash",
+            "response_id": "67cedc4d-d71c-4424-ac57-1cbcb93be013"
+          },
+          {
+            "latency": 2.177368640899658,
+            "model": "openai/deepseek-flash",
+            "response_id": "9ae0c547-720e-4ba6-bc26-3ee4e54712bc"
+          },
+          {
+            "latency": 1.1768486499786377,
+            "model": "openai/deepseek-flash",
+            "response_id": "c8366d5a-c9a0-40d3-a12b-2e3d048fc45f"
+          },
+          {
+            "latency": 0.8547301292419434,
+            "model": "openai/deepseek-flash",
+            "response_id": "dbd410fa-626c-4f88-b9b2-6f1546cfa0d7"
+          },
+          {
+            "latency": 1.3891017436981201,
+            "model": "openai/deepseek-flash",
+            "response_id": "f7b5196f-a76f-4edd-950e-01eef6285b92"
+          },
+          {
+            "latency": 1.1827385425567627,
+            "model": "openai/deepseek-flash",
+            "response_id": "11e64aba-e781-42bf-8c61-20016d012391"
+          },
+          {
+            "latency": 2.1629817485809326,
+            "model": "openai/deepseek-flash",
+            "response_id": "19f5e094-3afe-4ee7-b940-f4559dfa4e18"
+          }
+        ],
+        "token_usages": [
+          {
+            "cache_read_tokens": 7552,
+            "cache_write_tokens": 0,
+            "completion_tokens": 234,
+            "context_window": 1000000,
+            "model": "openai/deepseek-flash",
+            "per_turn_token": 8115,
+            "prompt_tokens": 7881,
+            "reasoning_tokens": 0,
+            "response_id": "bfe6ab5f-2224-4aa5-93de-6b8b8631dc87"
+          },
+          {
+            "cache_read_tokens": 8064,
+            "cache_write_tokens": 0,
+            "completion_tokens": 210,
+            "context_window": 1000000,
+            "model": "openai/deepseek-flash",
+            "per_turn_token": 8496,
+            "prompt_tokens": 8286,
+            "reasoning_tokens": 0,
+            "response_id": "7e5c92e7-20e6-40bd-8a14-813e15cc396d"
+          },
+          {
+            "cache_read_tokens": 8448,
+            "cache_write_tokens": 0,
+            "completion_tokens": 165,
+            "context_window": 1000000,
+            "model": "openai/deepseek-flash",
+            "per_turn_token": 9796,
+            "prompt_tokens": 9631,
+            "reasoning_tokens": 0,
+            "response_id": "51648b26-0b15-406f-8662-52ab3c8cefcd"
+          },
+          {
+            "cache_read_tokens": 9728,
+            "cache_write_tokens": 0,
+            "completion_tokens": 172,
+            "context_window": 1000000,
+            "model": "openai/deepseek-flash",
+            "per_turn_token": 10871,
+            "prompt_tokens": 10699,
+            "reasoning_tokens": 0,
+            "response_id": "5c6bbc04-0ec1-40b5-a257-29319cd47862"
+          },
+          {
+            "cache_read_tokens": 10752,
+            "cache_write_tokens": 0,
+            "completion_tokens": 193,
+            "context_window": 1000000,
+            "model": "openai/deepseek-flash",
+            "per_turn_token": 12640,
+            "prompt_tokens": 12447,
+            "reasoning_tokens": 0,
+            "response_id": "402a3bca-ed34-4e26-97ab-d2d457ea3500"
+          },
+          {
+            "cache_read_tokens": 12544,
+            "cache_write_tokens": 0,
+            "completion_tokens": 331,
+            "context_window": 1000000,
+            "model": "openai/deepseek-flash",
+            "per_turn_token": 13954,
+            "prompt_tokens": 13623,
+            "reasoning_tokens": 0,
+            "response_id": "cd7c2b78-1f8d-4b18-bdde-b509f6112956"
+          },
+          {
+            "cache_read_tokens": 13952,
+            "cache_write_tokens": 0,
+            "completion_tokens": 245,
+            "context_window": 1000000,
+            "model": "openai/deepseek-flash",
+            "per_turn_token": 15493,
+            "prompt_tokens": 15248,
+            "reasoning_tokens": 0,
+            "response_id": "7a94aedd-4faf-4c0d-b4db-d6637b637b52"
+          },
+          {
+            "cache_read_tokens": 15488,
+            "cache_write_tokens": 0,
+            "completion_tokens": 157,
+            "context_window": 1000000,
+            "model": "openai/deepseek-flash",
+            "per_turn_token": 15858,
+            "prompt_tokens": 15701,
+            "reasoning_tokens": 0,
+            "response_id": "d44c52e0-c284-4012-a9eb-26737f3047a9"
+          },
+          {
+            "cache_read_tokens": 15744,
+            "cache_write_tokens": 0,
+            "completion_tokens": 142,
+            "context_window": 1000000,
+            "model": "openai/deepseek-flash",
+            "per_turn_token": 16053,
+            "prompt_tokens": 15911,
+            "reasoning_tokens": 0,
+            "response_id": "c976b0bb-5e18-458c-84ba-b7b320c201d6"
+          },
+          {
+            "cache_read_tokens": 16000,
+            "cache_write_tokens": 0,
+            "completion_tokens": 120,
+            "context_window": 1000000,
+            "model": "openai/deepseek-flash",
+            "per_turn_token": 16437,
+            "prompt_tokens": 16317,
+            "reasoning_tokens": 0,
+            "response_id": "00a11cf2-98b8-46e4-8648-1844a0ec88c9"
+          },
+          {
+            "cache_read_tokens": 16384,
+            "cache_write_tokens": 0,
+            "completion_tokens": 269,
+            "context_window": 1000000,
+            "model": "openai/deepseek-flash",
+            "per_turn_token": 18060,
+            "prompt_tokens": 17791,
+            "reasoning_tokens": 0,
+            "response_id": "0b9ee2de-fd4e-4b88-8ee8-c252d4a3346a"
+          },
+          {
+            "cache_read_tokens": 18048,
+            "cache_write_tokens": 0,
+            "completion_tokens": 215,
+            "context_window": 1000000,
+            "model": "openai/deepseek-flash",
+            "per_turn_token": 19019,
+            "prompt_tokens": 18804,
+            "reasoning_tokens": 0,
+            "response_id": "7fa370a7-3e27-4a98-8696-31d5100f918a"
+          },
+          {
+            "cache_read_tokens": 18944,
+            "cache_write_tokens": 0,
+            "completion_tokens": 298,
+            "context_window": 1000000,
+            "model": "openai/deepseek-flash",
+            "per_turn_token": 19727,
+            "prompt_tokens": 19429,
+            "reasoning_tokens": 0,
+            "response_id": "b1c6dc68-1016-41c3-8593-1e4cdfc3bcbe"
+          },
+          {
+            "cache_read_tokens": 19712,
+            "cache_write_tokens": 0,
+            "completion_tokens": 415,
+            "context_window": 1000000,
+            "model": "openai/deepseek-flash",
+            "per_turn_token": 20381,
+            "prompt_tokens": 19966,
+            "reasoning_tokens": 0,
+            "response_id": "fbbf8f38-c388-4e6a-8a28-b4c7af0130ab"
+          },
+          {
+            "cache_read_tokens": 20352,
+            "cache_write_tokens": 0,
+            "completion_tokens": 250,
+            "context_window": 1000000,
+            "model": "openai/deepseek-flash",
+            "per_turn_token": 22507,
+            "prompt_tokens": 22257,
+            "reasoning_tokens": 0,
+            "response_id": "c5fa7bd0-2ddb-41a3-8ab8-bc2d0814238e"
+          },
+          {
+            "cache_read_tokens": 22400,
+            "cache_write_tokens": 0,
+            "completion_tokens": 488,
+            "context_window": 1000000,
+            "model": "openai/deepseek-flash",
+            "per_turn_token": 23376,
+            "prompt_tokens": 22888,
+            "reasoning_tokens": 0,
+            "response_id": "1a7562e6-19a5-4621-987f-9bb4a05903e1"
+          },
+          {
+            "cache_read_tokens": 23296,
+            "cache_write_tokens": 0,
+            "completion_tokens": 837,
+            "context_window": 1000000,
+            "model": "openai/deepseek-flash",
+            "per_turn_token": 25925,
+            "prompt_tokens": 25088,
+            "reasoning_tokens": 0,
+            "response_id": "6fe9fbe6-4e51-4fab-bece-4e0d0e471379"
+          },
+          {
+            "cache_read_tokens": 25472,
+            "cache_write_tokens": 0,
+            "completion_tokens": 149,
+            "context_window": 1000000,
+            "model": "openai/deepseek-flash",
+            "per_turn_token": 26496,
+            "prompt_tokens": 26347,
+            "reasoning_tokens": 0,
+            "response_id": "67cedc4d-d71c-4424-ac57-1cbcb93be013"
+          },
+          {
+            "cache_read_tokens": 26496,
+            "cache_write_tokens": 0,
+            "completion_tokens": 453,
+            "context_window": 1000000,
+            "model": "openai/deepseek-flash",
+            "per_turn_token": 27766,
+            "prompt_tokens": 27313,
+            "reasoning_tokens": 0,
+            "response_id": "9ae0c547-720e-4ba6-bc26-3ee4e54712bc"
+          },
+          {
+            "cache_read_tokens": 27648,
+            "cache_write_tokens": 0,
+            "completion_tokens": 234,
+            "context_window": 1000000,
+            "model": "openai/deepseek-flash",
+            "per_turn_token": 28087,
+            "prompt_tokens": 27853,
+            "reasoning_tokens": 0,
+            "response_id": "c8366d5a-c9a0-40d3-a12b-2e3d048fc45f"
+          },
+          {
+            "cache_read_tokens": 28032,
+            "cache_write_tokens": 0,
+            "completion_tokens": 117,
+            "context_window": 1000000,
+            "model": "openai/deepseek-flash",
+            "per_turn_token": 28415,
+            "prompt_tokens": 28298,
+            "reasoning_tokens": 0,
+            "response_id": "dbd410fa-626c-4f88-b9b2-6f1546cfa0d7"
+          },
+          {
+            "cache_read_tokens": 28288,
+            "cache_write_tokens": 0,
+            "completion_tokens": 254,
+            "context_window": 1000000,
+            "model": "openai/deepseek-flash",
+            "per_turn_token": 29588,
+            "prompt_tokens": 29334,
+            "reasoning_tokens": 0,
+            "response_id": "f7b5196f-a76f-4edd-950e-01eef6285b92"
+          },
+          {
+            "cache_read_tokens": 29440,
+            "cache_write_tokens": 0,
+            "completion_tokens": 238,
+            "context_window": 1000000,
+            "model": "openai/deepseek-flash",
+            "per_turn_token": 29937,
+            "prompt_tokens": 29699,
+            "reasoning_tokens": 0,
+            "response_id": "11e64aba-e781-42bf-8c61-20016d012391"
+          },
+          {
+            "cache_read_tokens": 29824,
+            "cache_write_tokens": 0,
+            "completion_tokens": 556,
+            "context_window": 1000000,
+            "model": "openai/deepseek-flash",
+            "per_turn_token": 31147,
+            "prompt_tokens": 30591,
+            "reasoning_tokens": 0,
+            "response_id": "19f5e094-3afe-4ee7-b940-f4559dfa4e18"
+          }
+        ]
+      }
+    }
+  }
+}

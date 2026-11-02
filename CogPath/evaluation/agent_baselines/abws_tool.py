@@ -58,10 +58,11 @@ class SDKSliceInvoker:
 
 class ABWSExecutor(ToolExecutor):
     def __init__(self, *, workspace, source, class_name, llm, endpoint, model,
-                 threshold_percent, timeout_seconds, log_path, template_dir):
+                 threshold_percent, timeout_seconds, log_path, template_dir, test_class=None):
         self.workspace = Path(workspace).resolve()
         self.source = self._safe_path(source)
         self.class_name = class_name
+        self.test_class = test_class or class_name + "Test"
         templates = Path(template_dir)
         instructions = tomllib.loads((templates / "adaptive_slicing.toml").read_text())["adaptive_slicing_prompt"]["instructions"]
         slice_template = tomllib.loads((templates / "backward_slice.toml").read_text())["backward_slice_prompt"]
@@ -101,7 +102,7 @@ class ABWSExecutor(ToolExecutor):
         tests = failures = errors = 0
         for path in reports:
             root = ET.parse(path).getroot()
-            if root.get("name", "").split(".")[-1] == self.class_name + "Test":
+            if root.get("name", "").split(".")[-1] == self.test_class:
                 tests += int(root.get("tests", 0))
                 failures += int(root.get("failures", 0))
                 errors += int(root.get("errors", 0))

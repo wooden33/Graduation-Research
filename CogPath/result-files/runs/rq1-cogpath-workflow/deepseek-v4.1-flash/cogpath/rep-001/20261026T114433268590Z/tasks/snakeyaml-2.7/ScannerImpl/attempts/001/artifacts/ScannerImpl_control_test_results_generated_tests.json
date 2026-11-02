@@ -1,0 +1,14 @@
+{
+  "created_at": "2026-10-27T08:07:50+00:00",
+  "junit_version": 4,
+  "project_directory": "/mnt/data1/ljh/code/Graduation-Research/CogPath/result-files/runs/rq1-cogpath-workflow/deepseek-v4.1-flash/cogpath/rep-001/20261026T114433268590Z/workspaces/snakeyaml-2.7",
+  "schema_version": 1,
+  "scope": "final_test_class_including_existing_methods",
+  "source_relative_path": "src/main/java/org/yaml/snakeyaml/scanner/ScannerImpl.java",
+  "source_sha256": "c6c4d295f5fa58842dea2acd5ee42d0cdb8814ea0417d819994e97141bb287c8",
+  "target_class": "org.yaml.snakeyaml.scanner.ScannerImpl",
+  "test_class": "org.yaml.snakeyaml.scanner.ScannerImplABWSTest",
+  "test_file": "ScannerImpl_control_test_results_generated_tests/ScannerImplABWSTest.java",
+  "test_relative_path": ".abws-tests/org/yaml/snakeyaml/scanner/ScannerImplABWSTest.java",
+  "test_sha256": "49283dc1ed48911fd777821750704abea078ae69735b65972476cfd39e4a183e"
+}

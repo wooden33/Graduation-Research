@@ -17,8 +17,8 @@ from .cfg.src.comex.codeviews.combined_graph.combined_driver import line_number_
 from .cfg.src.comex.codeviews.CFG.CFG_driver import CFGDriver
 from .utils import read_file
 from .config_loader import get_settings
-from .llm_constraint_solver import LLMConstraintSolver
-from .llm_backward_slicer import LLMBackwardSlicer
+from .analysis.llm_constraint_solver import LLMConstraintSolver
+from .analysis.llm_backward_slicer import LLMBackwardSlicer
 
 
 def count_leading_spaces(text):
@@ -466,11 +466,18 @@ class UnitTestGenerator:
 
         The LLM sometimes returns a list directly instead of a dict with 'new_tests' key.
         """
-        if isinstance(tests_response, list):
-            return tests_response
-        elif isinstance(tests_response, dict):
-            return tests_response.get("new_tests", [])
-        return []
+        candidates = tests_response
+        if isinstance(candidates, dict):
+            candidates = candidates.get("new_tests", [])
+        if isinstance(candidates, dict):
+            candidates = [candidates]
+        if not isinstance(candidates, list):
+            self.logger.warning("Ignoring malformed test candidates of type %s", type(candidates).__name__)
+            return []
+        valid = [candidate for candidate in candidates if isinstance(candidate, dict)]
+        if len(valid) != len(candidates):
+            self.logger.warning("Ignoring %s non-object test candidates", len(candidates) - len(valid))
+        return valid
 
     def _generate_tests_from_slice(self, backward_slice: dict, max_tokens: int = 4096) -> tuple:
         """
@@ -610,7 +617,7 @@ class UnitTestGenerator:
                 return {"new_tests": []}, token_count
             if isinstance(tests_dict, list):
                 # LLM returned a list directly instead of dict with 'new_tests' key
-                return {"new_tests": tests_dict}, token_count
+                return {"new_tests": self._extract_tests_from_response(tests_dict)}, token_count
             if not isinstance(tests_dict, dict):
                 return {"new_tests": []}, token_count
         except Exception as e:
@@ -626,6 +633,7 @@ class UnitTestGenerator:
             # self.failed_test_runs.append(fail_details)
             tests_dict = {"new_tests": []}
 
+        tests_dict["new_tests"] = self._extract_tests_from_response(tests_dict)
         return tests_dict, token_count
 
     def validate_test(self, generated_test: dict):

@@ -8,8 +8,7 @@ import os
 import sys
 from pathlib import Path
 
-from openhands.sdk import Conversation, LLM, Tool
-from openhands_cli.utils import get_default_cli_agent
+from openhands.sdk import Agent, Conversation, LLM, Tool
 
 
 def _jsonable(value):
@@ -28,6 +27,8 @@ def main() -> int:
     parser.add_argument("--max-iterations", type=int, default=12)
     parser.add_argument("--abws-config", type=Path)
     parser.add_argument("--failure-config", type=Path)
+    parser.add_argument("--evidence-config", type=Path)
+    parser.add_argument("--multi-agent-config", type=Path)
     args = parser.parse_args()
 
     profile = json.loads(args.profile.read_text(encoding="utf-8"))
@@ -60,7 +61,41 @@ def main() -> int:
 
     args.event_log.parent.mkdir(parents=True, exist_ok=True)
     args.persistence.mkdir(parents=True, exist_ok=True)
-    agent = get_default_cli_agent(llm)
+    if args.multi_agent_config:
+        if not args.evidence_config or not args.failure_config or args.abws_config:
+            raise ValueError("Multi-agent mode needs evidence/failure configs and does not enable ABWS")
+        from cogpath.evidence_graph import EvidenceGraph
+        from multi_agent_worker import MultiAgentWorker
+        graph = EvidenceGraph(**json.loads(args.evidence_config.read_text()))
+        settings = json.loads(args.multi_agent_config.read_text())
+        worker = MultiAgentWorker(llm=llm, graph=graph,
+            failure_config=json.loads(args.failure_config.read_text()), run_dir=args.persistence.parent,
+            max_calls=args.max_iterations, task_text=args.task.read_text(), **settings)
+        result = worker.run()
+        summary = dict(execution_status=result["status"], multi_agent=result,
+            evidence_graph=graph.summary(), stats=dict(usage_to_metrics={
+                "multi-" + role: item["metrics"] for role, item in result["roles"].items()}))
+        (args.persistence.parent / "openhands-summary.json").write_text(json.dumps(summary, indent=2) + "\n")
+        print(json.dumps(summary))
+        return 0 if result["status"] == "completed" and result["assessment"]["sufficient"] else 1
+    if args.evidence_config:
+        agent = Agent(llm=llm, tools=[], include_default_tools=["FinishTool", "ThinkTool"],
+                      tool_concurrency_limit=1)
+    else:
+        from openhands_cli.utils import get_default_cli_agent
+        agent = get_default_cli_agent(llm)
+    evidence_graph = None
+    if args.evidence_config:
+        from cogpath.evidence_graph import EvidenceGraph
+        from openhands.sdk.tool import register_tool
+        from evidence_tool import EvidenceTool
+        config = json.loads(args.evidence_config.read_text(encoding="utf-8"))
+        evidence_graph = EvidenceGraph(**config)
+        tool = EvidenceTool.create(graph=evidence_graph)[0]
+        register_tool(EvidenceTool.name, tool)
+        # Observe and gate use identical capabilities. All source reads and edits
+        # go through the evidence executor; no terminal/editor bypass remains.
+        agent = agent.model_copy(update={"tools": [Tool(name=EvidenceTool.name)]})
     abws_executor = None
     if args.abws_config:
         from openhands.sdk.tool import register_tool
@@ -75,6 +110,8 @@ def main() -> int:
         from openhands.sdk.tool import register_tool
         from failure_tool import ValidateTestsTool
         config = json.loads(args.failure_config.read_text(encoding="utf-8"))
+        if evidence_graph is not None:
+            config["evidence_graph"] = evidence_graph
         tool = ValidateTestsTool.create(**config)[0]
         failure_executor = tool.executor
         register_tool(ValidateTestsTool.name, tool)
@@ -112,12 +149,18 @@ def main() -> int:
                 "slice_tokens": abws_executor.invoker.tokens,
                 "slice_metrics": _jsonable(abws_executor.invoker.llm.metrics),
             }
+        if evidence_graph is not None:
+            evidence_graph.assess("finish")
+            summary["evidence_graph"] = evidence_graph.summary()
         (args.persistence.parent / "openhands-summary.json").write_text(
             json.dumps(summary, indent=2, sort_keys=True) + "\n", encoding="utf-8"
         )
         print(json.dumps(summary, sort_keys=True))
         conversation.close()
-    return 0 if "FINISHED" in status.upper() else 1
+    finished = "FINISHED" in status.upper()
+    if evidence_graph is not None and evidence_graph.mode == "gate":
+        finished = finished and summary["evidence_graph"]["finish"]["sufficient"]
+    return 0 if finished else 1
 
 
 if __name__ == "__main__":

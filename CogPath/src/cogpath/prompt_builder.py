@@ -4,8 +4,8 @@ from .config_loader import get_settings
 from .templates import ADDITIONAL_INCLUDES_TEXT, ADDITIONAL_INSTRUCTIONS_TEXT, FAILED_TESTS_TEXT
 from jinja2 import Environment, StrictUndefined
 from .cfg.src.comex.codeviews.combined_graph.combined_driver import CombinedDriver
-from .llm_constraint_solver import LLMConstraintSolver
-from .llm_backward_slicer import LLMBackwardSlicer
+from .analysis.llm_constraint_solver import LLMConstraintSolver
+from .analysis.llm_backward_slicer import LLMBackwardSlicer
 import random
 
 from .utils import read_file

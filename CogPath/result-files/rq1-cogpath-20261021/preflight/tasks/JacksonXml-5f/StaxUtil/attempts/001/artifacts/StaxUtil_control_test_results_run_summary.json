@@ -1,0 +1,18 @@
+{
+  "cogpath_run_summary_version": 1,
+  "coverage": {
+    "branch": 97.5,
+    "line": 97.5
+  },
+  "failures_by_reason": {
+    "Test failure: assertion": 2
+  },
+  "generated_at": "2026-10-21T05:48:12+00:00",
+  "iterations": 4,
+  "report": "StaxUtil_control_test_results",
+  "tests_failed": 2,
+  "tests_info": 9,
+  "tests_passed": 18,
+  "tests_total": 20,
+  "tokens_total": 40327
+}

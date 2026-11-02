@@ -1,0 +1,38 @@
+{
+  "artifacts": "/mnt/data1/ljh/code/Graduation-Research/CogPath/result-files/runs/rq1-cogpath-workflow/deepseek-v4.1-flash/cogpath/rep-001/20261026T114433268590Z/tasks/JxPath-22f/BasicTypeConverter/attempts/001/artifacts",
+  "attempt": 1,
+  "class": "BasicTypeConverter",
+  "config": "/mnt/data1/ljh/code/Graduation-Research/CogPath/result-files/runs/rq1-cogpath-workflow/deepseek-v4.1-flash/cogpath/rep-001/20261026T114433268590Z/tasks/JxPath-22f/BasicTypeConverter/attempts/001/config.ini",
+  "duration_s": 1380.32,
+  "exit_code": 0,
+  "finished_at": "2026-10-26T15:35:15Z",
+  "metrics": {
+    "cogpath_run_summary_version": 1,
+    "coverage": {
+      "branch": 96.23,
+      "line": 96.89
+    },
+    "extra": {
+      "generated_test_manifest": "/mnt/data1/ljh/code/Graduation-Research/CogPath/result-files/runs/rq1-cogpath-workflow/deepseek-v4.1-flash/cogpath/rep-001/20261026T114433268590Z/tasks/JxPath-22f/BasicTypeConverter/attempts/001/artifacts/BasicTypeConverter_control_test_results_generated_tests.json"
+    },
+    "failures_by_reason": {
+      "Test failure: assertion": 39,
+      "Test failure: compile": 23,
+      "Test failure: runtime": 6
+    },
+    "generated_at": "2026-10-26T15:35:15+00:00",
+    "iterations": 9,
+    "report": "BasicTypeConverter_control_test_results",
+    "tests_failed": 68,
+    "tests_info": 19,
+    "tests_passed": 80,
+    "tests_total": 148,
+    "tokens_total": 1255226
+  },
+  "project": "JxPath-22f",
+  "report_exists": true,
+  "report_file": "BasicTypeConverter_control_test_results.html",
+  "report_path": "/mnt/data1/ljh/code/Graduation-Research/CogPath/result-files/runs/rq1-cogpath-workflow/deepseek-v4.1-flash/cogpath/rep-001/20261026T114433268590Z/tasks/JxPath-22f/BasicTypeConverter/attempts/001/artifacts/BasicTypeConverter_control_test_results.html",
+  "started_at": "2026-10-26T15:12:15Z",
+  "status": "completed"
+}

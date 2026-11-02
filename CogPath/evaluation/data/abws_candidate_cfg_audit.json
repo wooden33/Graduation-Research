@@ -1,0 +1,317 @@
+{
+  "scope": "Read-only CombinedDriver compatibility including internal path timeouts; no Maven, no model calls",
+  "dataset": "evaluation/candidate_projects/pilot.csv",
+  "dataset_sha256": "db53fb5a0f843c1fbc6c55ff3eaf3cf343243cf22fb564d37d4d24b35a6d5d73",
+  "repetitions": 2,
+  "timeout_seconds": 45,
+  "classes": [
+    {
+      "project": "commons-configuration-2.15.1",
+      "class": "CombinedConfiguration",
+      "complexity": "6",
+      "source": "benchmark-subjects/commons-configuration-2.15.1/src/main/java/org/apache/commons/configuration2/CombinedConfiguration.java",
+      "attempts": [
+        {
+          "returncode": 0,
+          "nodes": 317,
+          "edges": 397,
+          "methods": 24,
+          "empty_path_methods": 0,
+          "path_timeouts": 0,
+          "status": "passed"
+        },
+        {
+          "returncode": 0,
+          "nodes": 317,
+          "edges": 397,
+          "methods": 24,
+          "empty_path_methods": 0,
+          "path_timeouts": 0,
+          "status": "passed"
+        }
+      ],
+      "source_sha256": "b4d6d8c473238b86ed8748830bf42a56b107287bfa8298339b83d49f2f375c55",
+      "status": "passed"
+    },
+    {
+      "project": "commons-configuration-2.15.1",
+      "class": "ConfigurationInterpolator",
+      "complexity": "7",
+      "source": "benchmark-subjects/commons-configuration-2.15.1/src/main/java/org/apache/commons/configuration2/interpol/ConfigurationInterpolator.java",
+      "attempts": [
+        {
+          "returncode": 0,
+          "nodes": 176,
+          "edges": 199,
+          "methods": 15,
+          "empty_path_methods": 0,
+          "path_timeouts": 0,
+          "status": "passed"
+        },
+        {
+          "returncode": 0,
+          "nodes": 176,
+          "edges": 199,
+          "methods": 15,
+          "empty_path_methods": 0,
+          "path_timeouts": 0,
+          "status": "passed"
+        }
+      ],
+      "source_sha256": "f26b3df7304379e9966382b166848cd6c2803ea40b0ca7045e5f385c11af9225",
+      "status": "passed"
+    },
+    {
+      "project": "commons-configuration-2.15.1",
+      "class": "InMemoryNodeModel",
+      "complexity": "5",
+      "source": "benchmark-subjects/commons-configuration-2.15.1/src/main/java/org/apache/commons/configuration2/tree/InMemoryNodeModel.java",
+      "attempts": [
+        {
+          "returncode": 0,
+          "nodes": 324,
+          "edges": 374,
+          "methods": 25,
+          "empty_path_methods": 0,
+          "path_timeouts": 0,
+          "status": "passed"
+        },
+        {
+          "returncode": 0,
+          "nodes": 324,
+          "edges": 374,
+          "methods": 25,
+          "empty_path_methods": 0,
+          "path_timeouts": 0,
+          "status": "passed"
+        }
+      ],
+      "source_sha256": "80d67682544de8d6f87f62cb9f21332a940348ddd1b2d1dc335d555e84a4c9bb",
+      "status": "passed"
+    },
+    {
+      "project": "json-schema-validator-2.0.4",
+      "class": "AnyOfValidator",
+      "complexity": "22",
+      "source": "benchmark-subjects/json-schema-validator-2.0.4/src/main/java/com/networknt/schema/keyword/AnyOfValidator.java",
+      "attempts": [
+        {
+          "returncode": 0,
+          "nodes": 99,
+          "edges": 120,
+          "methods": 5,
+          "empty_path_methods": 0,
+          "path_timeouts": 0,
+          "status": "passed"
+        },
+        {
+          "returncode": 0,
+          "nodes": 99,
+          "edges": 120,
+          "methods": 5,
+          "empty_path_methods": 0,
+          "path_timeouts": 0,
+          "status": "passed"
+        }
+      ],
+      "source_sha256": "a49f38f28556524b4e5a24094848ce35d69e2a9444cb7b65d7b6ed64fad28515",
+      "status": "passed"
+    },
+    {
+      "project": "json-schema-validator-2.0.4",
+      "class": "RefValidator",
+      "complexity": "8",
+      "source": "benchmark-subjects/json-schema-validator-2.0.4/src/main/java/com/networknt/schema/keyword/RefValidator.java",
+      "attempts": [
+        {
+          "returncode": 0,
+          "nodes": 132,
+          "edges": 176,
+          "methods": 5,
+          "empty_path_methods": 0,
+          "path_timeouts": 0,
+          "status": "passed"
+        },
+        {
+          "returncode": 0,
+          "nodes": 132,
+          "edges": 176,
+          "methods": 5,
+          "empty_path_methods": 0,
+          "path_timeouts": 0,
+          "status": "passed"
+        }
+      ],
+      "source_sha256": "bc5714fef03338688435ac2586478045eea2a55533024adee07f5d201825a012",
+      "status": "passed"
+    },
+    {
+      "project": "json-schema-validator-2.0.4",
+      "class": "UnevaluatedPropertiesValidator",
+      "complexity": "14",
+      "source": "benchmark-subjects/json-schema-validator-2.0.4/src/main/java/com/networknt/schema/keyword/UnevaluatedPropertiesValidator.java",
+      "attempts": [
+        {
+          "returncode": 0,
+          "nodes": 70,
+          "edges": 90,
+          "methods": 1,
+          "empty_path_methods": 0,
+          "path_timeouts": 0,
+          "status": "passed"
+        },
+        {
+          "returncode": 0,
+          "nodes": 70,
+          "edges": 90,
+          "methods": 1,
+          "empty_path_methods": 0,
+          "path_timeouts": 0,
+          "status": "passed"
+        }
+      ],
+      "source_sha256": "b08e6cf578d864e25d0c188ffe57a675a000290c6d17422d7ca9141174561337",
+      "status": "passed"
+    },
+    {
+      "project": "java-diff-utils-4.17",
+      "class": "Patch",
+      "complexity": "10",
+      "source": "benchmark-subjects/java-diff-utils-4.17/java-diff-utils/src/main/java/com/github/difflib/patch/Patch.java",
+      "attempts": [
+        {
+          "returncode": 0,
+          "nodes": 156,
+          "edges": 204,
+          "methods": 11,
+          "empty_path_methods": 0,
+          "path_timeouts": 0,
+          "status": "passed"
+        },
+        {
+          "returncode": 0,
+          "nodes": 156,
+          "edges": 204,
+          "methods": 11,
+          "empty_path_methods": 0,
+          "path_timeouts": 0,
+          "status": "passed"
+        }
+      ],
+      "source_sha256": "15717edfcb27da4c68c81e7a226b5d9ee895c94d701edbba22f6f3c9ce613e25",
+      "status": "passed"
+    },
+    {
+      "project": "java-diff-utils-4.17",
+      "class": "MyersDiff",
+      "complexity": "13",
+      "source": "benchmark-subjects/java-diff-utils-4.17/java-diff-utils/src/main/java/com/github/difflib/algorithm/myers/MyersDiff.java",
+      "attempts": [
+        {
+          "returncode": 0,
+          "nodes": 95,
+          "edges": 108,
+          "methods": 2,
+          "empty_path_methods": 0,
+          "path_timeouts": 0,
+          "status": "passed"
+        },
+        {
+          "returncode": 0,
+          "nodes": 95,
+          "edges": 108,
+          "methods": 2,
+          "empty_path_methods": 0,
+          "path_timeouts": 0,
+          "status": "passed"
+        }
+      ],
+      "source_sha256": "d58c2e7341e6f6db079e2c7804b43835d40e0e4afc3d03fc5e3801cccc5c1506",
+      "status": "passed"
+    },
+    {
+      "project": "snakeyaml-2.7",
+      "class": "Composer",
+      "complexity": "13",
+      "source": "benchmark-subjects/snakeyaml-2.7/src/main/java/org/yaml/snakeyaml/composer/Composer.java",
+      "attempts": [
+        {
+          "returncode": 0,
+          "nodes": 234,
+          "edges": 276,
+          "methods": 10,
+          "empty_path_methods": 0,
+          "path_timeouts": 0,
+          "status": "passed"
+        },
+        {
+          "returncode": 0,
+          "nodes": 234,
+          "edges": 276,
+          "methods": 10,
+          "empty_path_methods": 0,
+          "path_timeouts": 0,
+          "status": "passed"
+        }
+      ],
+      "source_sha256": "e038f4c7583e5e2956942064d7c3ea3072138c239cbfcb5a9e8d5d28bdb973e9",
+      "status": "passed"
+    },
+    {
+      "project": "snakeyaml-2.7",
+      "class": "ScannerImpl",
+      "complexity": "30",
+      "source": "benchmark-subjects/snakeyaml-2.7/src/main/java/org/yaml/snakeyaml/scanner/ScannerImpl.java",
+      "attempts": [
+        {
+          "returncode": 0,
+          "nodes": 1024,
+          "edges": 1513,
+          "methods": 6,
+          "empty_path_methods": 0,
+          "path_timeouts": 0,
+          "status": "passed"
+        },
+        {
+          "returncode": 0,
+          "nodes": 1024,
+          "edges": 1513,
+          "methods": 6,
+          "empty_path_methods": 0,
+          "path_timeouts": 0,
+          "status": "passed"
+        }
+      ],
+      "source_sha256": "c6c4d295f5fa58842dea2acd5ee42d0cdb8814ea0417d819994e97141bb287c8",
+      "status": "passed"
+    },
+    {
+      "project": "snakeyaml-2.7",
+      "class": "ParserImpl",
+      "complexity": "28",
+      "source": "benchmark-subjects/snakeyaml-2.7/src/main/java/org/yaml/snakeyaml/parser/ParserImpl.java",
+      "attempts": [
+        {
+          "returncode": 0,
+          "nodes": 518,
+          "edges": 724,
+          "methods": 4,
+          "empty_path_methods": 0,
+          "path_timeouts": 0,
+          "status": "passed"
+        },
+        {
+          "returncode": 0,
+          "nodes": 518,
+          "edges": 724,
+          "methods": 4,
+          "empty_path_methods": 0,
+          "path_timeouts": 0,
+          "status": "passed"
+        }
+      ],
+      "source_sha256": "21258ba65c6c4c70bb511bd923567cb7f34378f778bb8d546ba1c8e965fe76a9",
+      "status": "passed"
+    }
+  ]
+}

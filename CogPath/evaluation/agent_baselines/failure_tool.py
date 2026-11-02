@@ -22,7 +22,8 @@ class ValidateTestsObservation(Observation):
 
 class ValidateTestsExecutor(ToolExecutor):
     def __init__(self, *, workspace, test_class, policy, endpoint, model,
-                 timeout_seconds, maven_timeout_seconds, log_path):
+                 timeout_seconds, maven_timeout_seconds, log_path, maven_command=None,
+                 evidence_graph=None):
         self.workspace = Path(workspace).resolve()
         if not self.workspace.is_dir() or not test_class.replace("_", "").isalnum():
             raise ValueError("Invalid validation workspace or test class")
@@ -31,14 +32,17 @@ class ValidateTestsExecutor(ToolExecutor):
         self.classifier = FailureClassifier(policy=policy, endpoint=endpoint, model=model,
             timeout_seconds=timeout_seconds, log_path=log_path)
         self.calls = 0
+        self.evidence_graph = evidence_graph
+        self.maven_command = maven_command or ["mvn", "clean", "package", "-Dtest=" + test_class]
 
     def __call__(self, action, conversation=None):
         self.calls += 1
+        before = self.evidence_graph.snapshot() if self.evidence_graph else None
         started = int(time.time() * 1000)
         timed_out = False
         process = None
         try:
-            process = subprocess.Popen(["mvn", "clean", "package", "-Dtest=" + self.test_class],
+            process = subprocess.Popen(self.maven_command,
                 cwd=self.workspace, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                 text=True, start_new_session=True)
             stdout, stderr = process.communicate(timeout=self.maven_timeout)
@@ -58,11 +62,17 @@ class ValidateTestsExecutor(ToolExecutor):
             if exit_code != 0:
                 payload["classification"] = self.classifier.classify(evidence)
             self.classifier.record(dict(event="agent_validation", **payload))
-            return ValidateTestsObservation.from_text(json.dumps(payload))
         except Exception as exc:
             payload["classification_error"] = str(exc)
             self.classifier.record(dict(event="agent_validation_error", **payload))
-            return ValidateTestsObservation.from_text(json.dumps(payload), is_error=True)
+        if self.evidence_graph is not None:
+            node = self.evidence_graph.record_validation(payload=payload,
+                command=self.maven_command, started_ms=started, before=before,
+                stdout=stdout, stderr=stderr, test_class=self.test_class)
+            payload["evidence_graph"] = dict(validation_id=node["id"], revision=node["revision"],
+                tests=node["tests"], finish=self.evidence_graph.assess("finish", record=False))
+        return ValidateTestsObservation.from_text(json.dumps(payload),
+                                                   is_error="classification_error" in payload)
 
 
 class ValidateTestsTool(ToolDefinition):

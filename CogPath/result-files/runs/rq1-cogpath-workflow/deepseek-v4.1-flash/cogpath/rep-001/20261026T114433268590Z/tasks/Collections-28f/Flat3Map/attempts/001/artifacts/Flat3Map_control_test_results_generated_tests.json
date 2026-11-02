@@ -1,0 +1,14 @@
+{
+  "created_at": "2026-10-26T14:37:03+00:00",
+  "junit_version": 4,
+  "project_directory": "/mnt/data1/ljh/code/Graduation-Research/CogPath/result-files/runs/rq1-cogpath-workflow/deepseek-v4.1-flash/cogpath/rep-001/20261026T114433268590Z/workspaces/Collections-28f",
+  "schema_version": 1,
+  "scope": "final_test_class_including_existing_methods",
+  "source_relative_path": "src/main/java/org/apache/commons/collections4/map/Flat3Map.java",
+  "source_sha256": "f605e21038e940d13d9526734aac587b76582c2d44ee5accce8cfe8a6d3db66a",
+  "target_class": "org.apache.commons.collections4.map.Flat3Map",
+  "test_class": "org.apache.commons.collections4.map.Flat3MapTest",
+  "test_file": "Flat3Map_control_test_results_generated_tests/Flat3MapTest.java",
+  "test_relative_path": "src/test/java/org/apache/commons/collections4/map/Flat3MapTest.java",
+  "test_sha256": "3e2ee539ff95e604ab915cd4e122b5aec9fde1d0d7a1c3debcc1f1cf0b63e247"
+}

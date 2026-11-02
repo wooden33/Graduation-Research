@@ -1,0 +1,64 @@
+{
+  "agent_command": [
+    "docker",
+    "run",
+    "<isolated runtime>",
+    "maven:3.9.9-eclipse-temurin-8",
+    "OpenHands SDK worker",
+    "max_iterations=10"
+  ],
+  "agent_elapsed_seconds": 53.0,
+  "agent_error": null,
+  "agent_exit_code": 0,
+  "agent_usage": {
+    "cache_read_tokens": 86400,
+    "completion_tokens": 2890,
+    "cost_available": false,
+    "execution_status": "ConversationExecutionStatus.FINISHED",
+    "prompt_tokens": 98732,
+    "reasoning_tokens": 0,
+    "reported_cost": null,
+    "request_count": 7
+  },
+  "base_run_dir": "/mnt/data1/ljh/code/Graduation-Research/CogPath/evaluation/result-files/openhands/JacksonXml-5f/ToXmlGenerator/20261008T042236Z",
+  "class": "ToXmlGenerator",
+  "created_utc": "20261008T043542Z",
+  "final_maven_command": [
+    "mvn",
+    "clean",
+    "package",
+    "-Dtest=ToXmlGeneratorTest"
+  ],
+  "final_maven_error": null,
+  "final_maven_exit_code": 0,
+  "maven_timeout_seconds": 900,
+  "metrics": {
+    "BRANCH_COVERED": 185,
+    "BRANCH_MISSED": 31,
+    "LINE_COVERED": 360,
+    "LINE_MISSED": 108,
+    "branch_coverage": 85.64814814814815,
+    "found": true,
+    "jacoco_csv": "/mnt/data1/ljh/code/Graduation-Research/CogPath/evaluation/result-files/openhands/JacksonXml-5f/ToXmlGenerator/20261008T042236Z/workspace/target/jacoco/jacoco.csv",
+    "line_coverage": 76.92307692307692,
+    "tests": {
+      "errors": 0,
+      "failures": 0,
+      "report_found": true,
+      "skipped": 0,
+      "tests": 83
+    }
+  },
+  "model_id": "openai/deepseek-flash",
+  "model_profile": "deepseek-v4.1-flash",
+  "openhands_max_iterations": 10,
+  "openhands_python": "/tmp/cogpath-uv-tools/openhands/bin/python",
+  "openhands_timeout_seconds": 300,
+  "phase": "repair",
+  "project": "JacksonXml-5f",
+  "runtime_image": "maven:3.9.9-eclipse-temurin-8",
+  "source": "src/main/java/com/fasterxml/jackson/dataformat/xml/ser/ToXmlGenerator.java",
+  "status": "completed",
+  "test_file": "src/test/java/com/fasterxml/jackson/dataformat/xml/ser/ToXmlGeneratorTest.java",
+  "workspace": "/mnt/data1/ljh/code/Graduation-Research/CogPath/evaluation/result-files/openhands/JacksonXml-5f/ToXmlGenerator/20261008T042236Z/workspace"
+}

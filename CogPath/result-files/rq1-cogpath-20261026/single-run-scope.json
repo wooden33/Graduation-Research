@@ -1,0 +1,8 @@
+{
+  "requested_at": 1793070438.709151,
+  "classes": 56,
+  "repetitions": 1,
+  "expected_runs": 56,
+  "reason": "User requested one run per class at next checkpoint",
+  "prior_plan_runs": 168
+}

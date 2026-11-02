@@ -1,0 +1,55 @@
+{
+  "agent_command": [
+    "docker",
+    "run",
+    "<isolated runtime>",
+    "maven:3.9.9-eclipse-temurin-8",
+    "OpenHands SDK worker",
+    "max_iterations=16"
+  ],
+  "agent_elapsed_seconds": 103.64,
+  "agent_error": null,
+  "agent_exit_code": 1,
+  "agent_usage": {
+    "cache_read_tokens": 317440,
+    "completion_tokens": 3129,
+    "cost_available": false,
+    "execution_status": "ConversationExecutionStatus.ERROR",
+    "prompt_tokens": 334734,
+    "reasoning_tokens": 0,
+    "reported_cost": null,
+    "request_count": 16
+  },
+  "base_run_dir": "/mnt/data1/ljh/code/Graduation-Research/CogPath/evaluation/result-files/openhands/JacksonXml-5f/ToXmlGenerator/20261009-cogpath-agent-r2",
+  "class": "ToXmlGenerator",
+  "created_utc": "20261009T134242Z",
+  "final_maven_command": [
+    "mvn",
+    "clean",
+    "package",
+    "-Dtest=ToXmlGeneratorTest"
+  ],
+  "final_maven_error": null,
+  "final_maven_exit_code": 1,
+  "maven_timeout_seconds": 900,
+  "metrics": {
+    "found": false,
+    "jacoco_csv": "/mnt/data1/ljh/code/Graduation-Research/CogPath/evaluation/result-files/openhands/JacksonXml-5f/ToXmlGenerator/20261009-cogpath-agent-r2/workspace/target/jacoco/jacoco.csv",
+    "tests": {
+      "report_found": false
+    }
+  },
+  "model_id": "openai/deepseek-flash",
+  "model_profile": "deepseek-v4.1-flash",
+  "openhands_max_iterations": 16,
+  "openhands_python": "/tmp/cogpath-uv-tools/openhands/bin/python",
+  "openhands_timeout_seconds": 900,
+  "phase": "repair",
+  "project": "JacksonXml-5f",
+  "runtime_image": "maven:3.9.9-eclipse-temurin-8",
+  "source": "src/main/java/com/fasterxml/jackson/dataformat/xml/ser/ToXmlGenerator.java",
+  "status": "completed",
+  "test_file": "src/test/java/com/fasterxml/jackson/dataformat/xml/ser/ToXmlGeneratorTest.java",
+  "workflow": "cogpath",
+  "workspace": "/mnt/data1/ljh/code/Graduation-Research/CogPath/evaluation/result-files/openhands/JacksonXml-5f/ToXmlGenerator/20261009-cogpath-agent-r2/workspace"
+}

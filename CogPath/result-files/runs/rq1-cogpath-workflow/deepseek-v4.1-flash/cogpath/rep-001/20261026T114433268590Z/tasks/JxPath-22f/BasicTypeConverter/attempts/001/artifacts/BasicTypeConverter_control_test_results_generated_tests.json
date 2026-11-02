@@ -1,0 +1,14 @@
+{
+  "created_at": "2026-10-26T15:35:15+00:00",
+  "junit_version": 4,
+  "project_directory": "/mnt/data1/ljh/code/Graduation-Research/CogPath/result-files/runs/rq1-cogpath-workflow/deepseek-v4.1-flash/cogpath/rep-001/20261026T114433268590Z/workspaces/JxPath-22f",
+  "schema_version": 1,
+  "scope": "final_test_class_including_existing_methods",
+  "source_relative_path": "src/java/org/apache/commons/jxpath/util/BasicTypeConverter.java",
+  "source_sha256": "890afb0120787f880b515ac92ca2d35aaccd84fe9cb6908b330c800c4eda01c0",
+  "target_class": "org.apache.commons.jxpath.util.BasicTypeConverter",
+  "test_class": "org.apache.commons.jxpath.util.BasicTypeConverterTest",
+  "test_file": "BasicTypeConverter_control_test_results_generated_tests/BasicTypeConverterTest.java",
+  "test_relative_path": "src/test/org/apache/commons/jxpath/util/BasicTypeConverterTest.java",
+  "test_sha256": "11f066c8b998ea2c2dcac9783d0efecd492aad1ae620838b7eb2bb64097d073b"
+}

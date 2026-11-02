@@ -1,0 +1,38 @@
+{
+  "artifacts": "/mnt/data1/ljh/code/Graduation-Research/CogPath/result-files/runs/rq1-cogpath-workflow/deepseek-v4.1-flash/cogpath/rep-001/20261026T114433268590Z/tasks/JxPath-22f/JDOMNodePointer/attempts/001/artifacts",
+  "attempt": 1,
+  "class": "JDOMNodePointer",
+  "config": "/mnt/data1/ljh/code/Graduation-Research/CogPath/result-files/runs/rq1-cogpath-workflow/deepseek-v4.1-flash/cogpath/rep-001/20261026T114433268590Z/tasks/JxPath-22f/JDOMNodePointer/attempts/001/config.ini",
+  "duration_s": 9481.19,
+  "exit_code": 0,
+  "finished_at": "2026-10-26T20:56:52Z",
+  "metrics": {
+    "cogpath_run_summary_version": 1,
+    "coverage": {
+      "branch": 76.77,
+      "line": 86.28
+    },
+    "extra": {
+      "generated_test_manifest": "/mnt/data1/ljh/code/Graduation-Research/CogPath/result-files/runs/rq1-cogpath-workflow/deepseek-v4.1-flash/cogpath/rep-001/20261026T114433268590Z/tasks/JxPath-22f/JDOMNodePointer/attempts/001/artifacts/JDOMNodePointer_control_test_results_generated_tests.json"
+    },
+    "failures_by_reason": {
+      "Test failure: assertion": 47,
+      "Test failure: compile": 228,
+      "Test failure: runtime": 385
+    },
+    "generated_at": "2026-10-26T20:56:52+00:00",
+    "iterations": 14,
+    "report": "JDOMNodePointer_control_test_results",
+    "tests_failed": 660,
+    "tests_info": 29,
+    "tests_passed": 185,
+    "tests_total": 845,
+    "tokens_total": 17130848
+  },
+  "project": "JxPath-22f",
+  "report_exists": true,
+  "report_file": "JDOMNodePointer_control_test_results.html",
+  "report_path": "/mnt/data1/ljh/code/Graduation-Research/CogPath/result-files/runs/rq1-cogpath-workflow/deepseek-v4.1-flash/cogpath/rep-001/20261026T114433268590Z/tasks/JxPath-22f/JDOMNodePointer/attempts/001/artifacts/JDOMNodePointer_control_test_results.html",
+  "started_at": "2026-10-26T18:18:51Z",
+  "status": "completed"
+}

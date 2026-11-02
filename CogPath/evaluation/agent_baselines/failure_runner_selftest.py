@@ -24,7 +24,7 @@ class Checks(unittest.TestCase):
                 if command[0]=='mvn': kwargs['stdout'].write('COMPILATION ERROR\n')
                 return SimpleNamespace(returncode=0 if command[0]=='docker' else 1)
             common=['runner','--project','Dummy','--class','Example','--workflow','cogpath',
-                '--openhands-python','/tmp/cogpath-uv-tools/openhands/bin/python']
+                '--openhands-python',sys.executable]
             with patch.object(runner,'_find_class',return_value={}), \
                  patch.object(runner,'_subject_paths',return_value=(subject,source,test)), \
                  patch.object(runner,'_model_profile',return_value=profile), \

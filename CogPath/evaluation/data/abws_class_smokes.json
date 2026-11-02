@@ -1,0 +1,302 @@
+{
+  "date": "2026-10-19",
+  "scope": "Eight individual handwritten tests; no model evaluation",
+  "classes": [
+    {
+      "project": "commons-configuration-2.15.1",
+      "source_revision": "51f8140ab63e2904c6a5c46fecf841fd5e34c492",
+      "workspace": "/mnt/data1/ljh/code/Graduation-Research/CogPath/result-files/candidate-adaptation/final-commons-configuration-2.15.1/workspace",
+      "config": "/mnt/data1/ljh/code/Graduation-Research/CogPath/result-files/candidate-adaptation/final-commons-configuration-2.15.1/config.ini",
+      "status": "verified",
+      "model_called": false,
+      "exit_code": 0,
+      "tests": {
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "modified_production_files": [],
+      "elapsed_seconds": 7.2,
+      "target_coverage_counts": [
+        {
+          "GROUP": "Apache Commons Configuration",
+          "PACKAGE": "org.apache.commons.configuration2",
+          "CLASS": "CombinedConfiguration",
+          "INSTRUCTION_MISSED": "603",
+          "INSTRUCTION_COVERED": "63",
+          "BRANCH_MISSED": "58",
+          "BRANCH_COVERED": "2",
+          "LINE_MISSED": "161",
+          "LINE_COVERED": "20",
+          "COMPLEXITY_MISSED": "63",
+          "COMPLEXITY_COVERED": "7",
+          "METHOD_MISSED": "33",
+          "METHOD_COVERED": "7"
+        }
+      ],
+      "scope": "hand-written adapter smoke, not generated-test evaluation",
+      "class": "CombinedConfiguration",
+      "run_directory": "result-files/candidate-adaptation/final-commons-configuration-2.15.1"
+    },
+    {
+      "project": "json-schema-validator-2.0.4",
+      "source_revision": "2ad25293fe9f28a43867b2e57fabb0a01f68317f",
+      "workspace": "/mnt/data1/ljh/code/Graduation-Research/CogPath/result-files/candidate-adaptation/final-json-schema-validator-2.0.4/workspace",
+      "config": "/mnt/data1/ljh/code/Graduation-Research/CogPath/result-files/candidate-adaptation/final-json-schema-validator-2.0.4/config.ini",
+      "status": "verified",
+      "model_called": false,
+      "exit_code": 0,
+      "tests": {
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "modified_production_files": [],
+      "elapsed_seconds": 5.75,
+      "target_coverage_counts": [
+        {
+          "GROUP": "JsonSchemaValidator",
+          "PACKAGE": "com.networknt.schema.keyword",
+          "CLASS": "AnyOfValidator",
+          "INSTRUCTION_MISSED": "220",
+          "INSTRUCTION_COVERED": "142",
+          "BRANCH_MISSED": "46",
+          "BRANCH_COVERED": "12",
+          "LINE_MISSED": "47",
+          "LINE_COVERED": "38",
+          "COMPLEXITY_MISSED": "29",
+          "COMPLEXITY_COVERED": "6",
+          "METHOD_MISSED": "1",
+          "METHOD_COVERED": "5"
+        }
+      ],
+      "scope": "hand-written adapter smoke, not generated-test evaluation",
+      "class": "AnyOfValidator",
+      "run_directory": "result-files/candidate-adaptation/final-json-schema-validator-2.0.4"
+    },
+    {
+      "project": "java-diff-utils-4.17",
+      "source_revision": "1bec0a63397d694105c6793d5cdde5d460b75b9e",
+      "workspace": "/mnt/data1/ljh/code/Graduation-Research/CogPath/result-files/candidate-adaptation/final-java-diff-utils-4.17/workspace/java-diff-utils",
+      "config": "/mnt/data1/ljh/code/Graduation-Research/CogPath/result-files/candidate-adaptation/final-java-diff-utils-4.17/config.ini",
+      "status": "verified",
+      "model_called": false,
+      "exit_code": 0,
+      "tests": {
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "modified_production_files": [],
+      "elapsed_seconds": 5.23,
+      "target_coverage_counts": [
+        {
+          "GROUP": "java-diff-utils",
+          "PACKAGE": "com.github.difflib.patch",
+          "CLASS": "Patch",
+          "INSTRUCTION_MISSED": "527",
+          "INSTRUCTION_COVERED": "52",
+          "BRANCH_MISSED": "59",
+          "BRANCH_COVERED": "1",
+          "LINE_MISSED": "110",
+          "LINE_COVERED": "16",
+          "COMPLEXITY_MISSED": "47",
+          "COMPLEXITY_COVERED": "6",
+          "METHOD_MISSED": "16",
+          "METHOD_COVERED": "6"
+        }
+      ],
+      "scope": "hand-written adapter smoke, not generated-test evaluation",
+      "class": "Patch",
+      "run_directory": "result-files/candidate-adaptation/final-java-diff-utils-4.17"
+    },
+    {
+      "project": "snakeyaml-2.7",
+      "source_revision": "4a5fe6a077a65904460664c71406d97e7e0ebde6",
+      "workspace": "/mnt/data1/ljh/code/Graduation-Research/CogPath/result-files/candidate-adaptation/final-snakeyaml-2.7/workspace",
+      "config": "/mnt/data1/ljh/code/Graduation-Research/CogPath/result-files/candidate-adaptation/final-snakeyaml-2.7/config.ini",
+      "status": "verified",
+      "model_called": false,
+      "exit_code": 0,
+      "tests": {
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "modified_production_files": [],
+      "elapsed_seconds": 4.78,
+      "target_coverage_counts": [
+        {
+          "GROUP": "SnakeYAML",
+          "PACKAGE": "org.yaml.snakeyaml.composer",
+          "CLASS": "Composer",
+          "INSTRUCTION_MISSED": "478",
+          "INSTRUCTION_COVERED": "384",
+          "BRANCH_MISSED": "73",
+          "BRANCH_COVERED": "27",
+          "LINE_MISSED": "94",
+          "LINE_COVERED": "95",
+          "COMPLEXITY_MISSED": "50",
+          "COMPLEXITY_COVERED": "14",
+          "METHOD_MISSED": "3",
+          "METHOD_COVERED": "11"
+        }
+      ],
+      "scope": "hand-written adapter smoke, not generated-test evaluation",
+      "class": "Composer",
+      "run_directory": "result-files/candidate-adaptation/final-snakeyaml-2.7"
+    },
+    {
+      "project": "json-schema-validator-2.0.4",
+      "source_revision": "2ad25293fe9f28a43867b2e57fabb0a01f68317f",
+      "workspace": "/mnt/data1/ljh/code/Graduation-Research/CogPath/result-files/candidate-adaptation/dataset-UnevaluatedPropertiesValidator/workspace",
+      "config": "/mnt/data1/ljh/code/Graduation-Research/CogPath/result-files/candidate-adaptation/dataset-UnevaluatedPropertiesValidator/config.ini",
+      "status": "verified",
+      "model_called": false,
+      "exit_code": 0,
+      "tests": {
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "modified_production_files": [],
+      "elapsed_seconds": 5.91,
+      "target_coverage_counts": [
+        {
+          "GROUP": "JsonSchemaValidator",
+          "PACKAGE": "com.networknt.schema.keyword",
+          "CLASS": "UnevaluatedPropertiesValidator",
+          "INSTRUCTION_MISSED": "115",
+          "INSTRUCTION_COVERED": "205",
+          "BRANCH_MISSED": "18",
+          "BRANCH_COVERED": "12",
+          "LINE_MISSED": "21",
+          "LINE_COVERED": "43",
+          "COMPLEXITY_MISSED": "20",
+          "COMPLEXITY_COVERED": "3",
+          "METHOD_MISSED": "6",
+          "METHOD_COVERED": "2"
+        }
+      ],
+      "scope": "hand-written adapter smoke, not generated-test evaluation",
+      "class": "UnevaluatedPropertiesValidator",
+      "run_directory": "result-files/candidate-adaptation/dataset-UnevaluatedPropertiesValidator"
+    },
+    {
+      "project": "java-diff-utils-4.17",
+      "source_revision": "1bec0a63397d694105c6793d5cdde5d460b75b9e",
+      "workspace": "/mnt/data1/ljh/code/Graduation-Research/CogPath/result-files/candidate-adaptation/dataset-MyersDiff/workspace/java-diff-utils",
+      "config": "/mnt/data1/ljh/code/Graduation-Research/CogPath/result-files/candidate-adaptation/dataset-MyersDiff/config.ini",
+      "status": "verified",
+      "model_called": false,
+      "exit_code": 0,
+      "tests": {
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "modified_production_files": [],
+      "elapsed_seconds": 5.43,
+      "target_coverage_counts": [
+        {
+          "GROUP": "java-diff-utils",
+          "PACKAGE": "com.github.difflib.algorithm.myers",
+          "CLASS": "MyersDiff",
+          "INSTRUCTION_MISSED": "77",
+          "INSTRUCTION_COVERED": "277",
+          "BRANCH_MISSED": "17",
+          "BRANCH_COVERED": "31",
+          "LINE_MISSED": "17",
+          "LINE_COVERED": "58",
+          "COMPLEXITY_MISSED": "18",
+          "COMPLEXITY_COVERED": "12",
+          "METHOD_MISSED": "2",
+          "METHOD_COVERED": "4"
+        }
+      ],
+      "scope": "hand-written adapter smoke, not generated-test evaluation",
+      "class": "MyersDiff",
+      "run_directory": "result-files/candidate-adaptation/dataset-MyersDiff"
+    },
+    {
+      "project": "snakeyaml-2.7",
+      "source_revision": "4a5fe6a077a65904460664c71406d97e7e0ebde6",
+      "workspace": "/mnt/data1/ljh/code/Graduation-Research/CogPath/result-files/candidate-adaptation/dataset-ScannerImpl/workspace",
+      "config": "/mnt/data1/ljh/code/Graduation-Research/CogPath/result-files/candidate-adaptation/dataset-ScannerImpl/config.ini",
+      "status": "verified",
+      "model_called": false,
+      "exit_code": 0,
+      "tests": {
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "modified_production_files": [],
+      "elapsed_seconds": 5.49,
+      "target_coverage_counts": [
+        {
+          "GROUP": "SnakeYAML",
+          "PACKAGE": "org.yaml.snakeyaml.scanner",
+          "CLASS": "ScannerImpl",
+          "INSTRUCTION_MISSED": "3371",
+          "INSTRUCTION_COVERED": "787",
+          "BRANCH_MISSED": "463",
+          "BRANCH_COVERED": "74",
+          "LINE_MISSED": "748",
+          "LINE_COVERED": "191",
+          "COMPLEXITY_MISSED": "315",
+          "COMPLEXITY_COVERED": "43",
+          "METHOD_MISSED": "57",
+          "METHOD_COVERED": "24"
+        }
+      ],
+      "scope": "hand-written adapter smoke, not generated-test evaluation",
+      "class": "ScannerImpl",
+      "run_directory": "result-files/candidate-adaptation/dataset-ScannerImpl"
+    },
+    {
+      "project": "snakeyaml-2.7",
+      "source_revision": "4a5fe6a077a65904460664c71406d97e7e0ebde6",
+      "workspace": "/mnt/data1/ljh/code/Graduation-Research/CogPath/result-files/candidate-adaptation/dataset-ParserImpl/workspace",
+      "config": "/mnt/data1/ljh/code/Graduation-Research/CogPath/result-files/candidate-adaptation/dataset-ParserImpl/config.ini",
+      "status": "verified",
+      "model_called": false,
+      "exit_code": 0,
+      "tests": {
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "modified_production_files": [],
+      "elapsed_seconds": 5.08,
+      "target_coverage_counts": [
+        {
+          "GROUP": "SnakeYAML",
+          "PACKAGE": "org.yaml.snakeyaml.parser",
+          "CLASS": "ParserImpl",
+          "INSTRUCTION_MISSED": "558",
+          "INSTRUCTION_COVERED": "237",
+          "BRANCH_MISSED": "61",
+          "BRANCH_COVERED": "23",
+          "LINE_MISSED": "97",
+          "LINE_COVERED": "54",
+          "COMPLEXITY_MISSED": "43",
+          "COMPLEXITY_COVERED": "11",
+          "METHOD_MISSED": "5",
+          "METHOD_COVERED": "7"
+        }
+      ],
+      "scope": "hand-written adapter smoke, not generated-test evaluation",
+      "class": "ParserImpl",
+      "run_directory": "result-files/candidate-adaptation/dataset-ParserImpl"
+    }
+  ]
+}

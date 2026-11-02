@@ -1,0 +1,36 @@
+{
+  "artifacts": "/mnt/data1/ljh/code/Graduation-Research/CogPath/result-files/runs/rq1-cogpath-workflow/deepseek-v4.1-flash/cogpath/rep-001/20261026T114433268590Z/tasks/Time-13f/Days/attempts/001/artifacts",
+  "attempt": 1,
+  "class": "Days",
+  "config": "/mnt/data1/ljh/code/Graduation-Research/CogPath/result-files/runs/rq1-cogpath-workflow/deepseek-v4.1-flash/cogpath/rep-001/20261026T114433268590Z/tasks/Time-13f/Days/attempts/001/config.ini",
+  "duration_s": 722.05,
+  "exit_code": 0,
+  "finished_at": "2026-10-27T06:08:01Z",
+  "metrics": {
+    "cogpath_run_summary_version": 1,
+    "coverage": {
+      "branch": 100.0,
+      "line": 100.0
+    },
+    "extra": {
+      "generated_test_manifest": "/mnt/data1/ljh/code/Graduation-Research/CogPath/result-files/runs/rq1-cogpath-workflow/deepseek-v4.1-flash/cogpath/rep-001/20261026T114433268590Z/tasks/Time-13f/Days/attempts/001/artifacts/Days_control_test_results_generated_tests.json"
+    },
+    "failures_by_reason": {
+      "Test failure: runtime": 1
+    },
+    "generated_at": "2026-10-27T06:08:00+00:00",
+    "iterations": 4,
+    "report": "Days_control_test_results",
+    "tests_failed": 1,
+    "tests_info": 9,
+    "tests_passed": 28,
+    "tests_total": 29,
+    "tokens_total": 78367
+  },
+  "project": "Time-13f",
+  "report_exists": true,
+  "report_file": "Days_control_test_results.html",
+  "report_path": "/mnt/data1/ljh/code/Graduation-Research/CogPath/result-files/runs/rq1-cogpath-workflow/deepseek-v4.1-flash/cogpath/rep-001/20261026T114433268590Z/tasks/Time-13f/Days/attempts/001/artifacts/Days_control_test_results.html",
+  "started_at": "2026-10-27T05:55:59Z",
+  "status": "completed"
+}

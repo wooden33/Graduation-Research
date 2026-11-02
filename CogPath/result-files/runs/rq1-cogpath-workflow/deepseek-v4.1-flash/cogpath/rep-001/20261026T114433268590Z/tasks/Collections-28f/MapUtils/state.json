@@ -1,0 +1,37 @@
+{
+  "artifacts": "/mnt/data1/ljh/code/Graduation-Research/CogPath/result-files/runs/rq1-cogpath-workflow/deepseek-v4.1-flash/cogpath/rep-001/20261026T114433268590Z/tasks/Collections-28f/MapUtils/attempts/001/artifacts",
+  "attempt": 1,
+  "class": "MapUtils",
+  "config": "/mnt/data1/ljh/code/Graduation-Research/CogPath/result-files/runs/rq1-cogpath-workflow/deepseek-v4.1-flash/cogpath/rep-001/20261026T114433268590Z/tasks/Collections-28f/MapUtils/attempts/001/config.ini",
+  "duration_s": 834.99,
+  "exit_code": 0,
+  "finished_at": "2026-10-26T14:50:59Z",
+  "metrics": {
+    "cogpath_run_summary_version": 1,
+    "coverage": {
+      "branch": 97.34,
+      "line": 100.0
+    },
+    "extra": {
+      "generated_test_manifest": "/mnt/data1/ljh/code/Graduation-Research/CogPath/result-files/runs/rq1-cogpath-workflow/deepseek-v4.1-flash/cogpath/rep-001/20261026T114433268590Z/tasks/Collections-28f/MapUtils/attempts/001/artifacts/MapUtils_control_test_results_generated_tests.json"
+    },
+    "failures_by_reason": {
+      "Test failure: compile": 11,
+      "Test failure: runtime": 2
+    },
+    "generated_at": "2026-10-26T14:50:59+00:00",
+    "iterations": 5,
+    "report": "MapUtils_control_test_results",
+    "tests_failed": 13,
+    "tests_info": 11,
+    "tests_passed": 51,
+    "tests_total": 64,
+    "tokens_total": 625818
+  },
+  "project": "Collections-28f",
+  "report_exists": true,
+  "report_file": "MapUtils_control_test_results.html",
+  "report_path": "/mnt/data1/ljh/code/Graduation-Research/CogPath/result-files/runs/rq1-cogpath-workflow/deepseek-v4.1-flash/cogpath/rep-001/20261026T114433268590Z/tasks/Collections-28f/MapUtils/attempts/001/artifacts/MapUtils_control_test_results.html",
+  "started_at": "2026-10-26T14:37:04Z",
+  "status": "completed"
+}

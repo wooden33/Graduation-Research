@@ -1,0 +1,27 @@
+[
+  {
+    "project": "Collections-28f",
+    "class": "IteratorUtils",
+    "status": "completed",
+    "exit_code": 0,
+    "coverage": {
+      "branch": 94.37,
+      "line": 96.0
+    },
+    "duration_s": 3388.44,
+    "suite_archived": true,
+    "suite_sha256_matches": true,
+    "report_exists": true,
+    "model_call_events": 171,
+    "request_errors": 0,
+    "provider_usage_events": 171,
+    "calls_by_component": {
+      "test_generator": 124,
+      "constraint_solver": 47
+    },
+    "decision_calls": 17,
+    "actual_bs_batches": 0,
+    "all_requests_bound_to_class": true,
+    "scope": "Completed individual class run; not a full RQ1 aggregate"
+  }
+]

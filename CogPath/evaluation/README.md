@@ -1,5 +1,15 @@
 # Evaluation: runs → CSVs
 
+The four new candidate projects now have isolated Maven/JUnit/JaCoCo adapters.
+See [candidate setup and verified smoke scope](candidate_projects/README.md).
+`experiments/studies/abws_candidates.yaml` previews eleven exploratory tasks;
+the original dataset remains unchanged. No candidate LLM evaluation has run.
+
+The ABWS study now uses [a revised 18-project/134-class list](data/README_ABWS.md):
+four historical classes with repeated CFG path timeouts are quarantined and eight
+individually smoke-checked new classes are added. Both `fixed` and `abws` use
+`data/abws_class_list.csv`; other studies retain the historical list.
+
 This directory turns CogPath result trees into the two CSVs that everything
 downstream (tables, figures) is built from.
 
@@ -23,6 +33,13 @@ PostgreSQL database and tagged with the workflow and run ID.
 ---
 
 ## The two outputs
+
+Mutation evaluation is available separately through `mutation_score.py`, which
+uses a saved final Java test class and an isolated Maven/PIT workspace. It writes
+`mutation_summary.json` and `mutation_summary.csv`, preserving the existing two
+coverage CSV schemas below. See [mutation evaluation](../docs/mutation_score.md)
+for `run`, `report`, score definitions, failure handling and the model-free
+`mutation_selftest.py` checks.
 
 **Class level** — one row per class:
 

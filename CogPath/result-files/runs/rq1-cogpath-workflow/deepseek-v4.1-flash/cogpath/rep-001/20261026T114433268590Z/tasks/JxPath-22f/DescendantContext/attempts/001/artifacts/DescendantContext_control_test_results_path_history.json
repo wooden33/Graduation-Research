@@ -1,0 +1,234 @@
+{
+  "final_line_coverage": 91.07,
+  "final_branch_coverage": 81.58,
+  "final_lines_missed": [
+    147,
+    148,
+    149,
+    150,
+    152,
+    116,
+    124,
+    146
+  ],
+  "final_branches_missed": [
+    149,
+    116,
+    124,
+    146
+  ],
+  "detailed_path_history": [
+    {
+      "iteration": 0,
+      "line_coverage": 78.57,
+      "branch_coverage": 63.16,
+      "path_history": {},
+      "lines_missed": [
+        76,
+        106,
+        107,
+        118,
+        119,
+        133,
+        135,
+        147,
+        148,
+        149,
+        150,
+        152,
+        63,
+        75,
+        80,
+        88,
+        105,
+        114,
+        116,
+        117,
+        124,
+        146
+      ],
+      "branches_missed": [
+        149,
+        63,
+        75,
+        80,
+        88,
+        105,
+        114,
+        116,
+        117,
+        124,
+        146
+      ],
+      "timestamp": 1793055925.0202174
+    },
+    {
+      "iteration": 1,
+      "line_coverage": 83.93,
+      "branch_coverage": 73.68,
+      "path_history": {
+        "nextNode_274_10": 1,
+        "nextNode_274_7": 1,
+        "setPosition_234_3": 1,
+        "setPosition_234_1": 1,
+        "getCurrentNodePointer_197_1": 1
+      },
+      "lines_missed": [
+        106,
+        107,
+        118,
+        119,
+        147,
+        148,
+        149,
+        150,
+        152,
+        63,
+        105,
+        116,
+        117,
+        124,
+        146
+      ],
+      "branches_missed": [
+        149,
+        63,
+        105,
+        116,
+        117,
+        124,
+        146
+      ],
+      "timestamp": 1793056512.5635288
+    },
+    {
+      "iteration": 2,
+      "line_coverage": 91.07,
+      "branch_coverage": 81.58,
+      "path_history": {
+        "nextNode_274_10": 2,
+        "nextNode_274_7": 1,
+        "setPosition_234_3": 1,
+        "setPosition_234_1": 1,
+        "getCurrentNodePointer_197_1": 1,
+        "nextNode_274_6": 1,
+        "getCurrentNodePointer_197_0": 1
+      },
+      "lines_missed": [
+        147,
+        148,
+        149,
+        150,
+        152,
+        116,
+        124,
+        146
+      ],
+      "branches_missed": [
+        149,
+        116,
+        124,
+        146
+      ],
+      "timestamp": 1793056913.2707074
+    },
+    {
+      "iteration": 3,
+      "line_coverage": 91.07,
+      "branch_coverage": 81.58,
+      "path_history": {
+        "nextNode_274_10": 3,
+        "nextNode_274_7": 1,
+        "setPosition_234_3": 1,
+        "setPosition_234_1": 1,
+        "getCurrentNodePointer_197_1": 1,
+        "nextNode_274_6": 1,
+        "getCurrentNodePointer_197_0": 1,
+        "nextNode_274_4": 1
+      },
+      "lines_missed": [
+        147,
+        148,
+        149,
+        150,
+        152,
+        116,
+        124,
+        146
+      ],
+      "branches_missed": [
+        149,
+        116,
+        124,
+        146
+      ],
+      "timestamp": 1793057116.7444172
+    },
+    {
+      "iteration": 4,
+      "line_coverage": 91.07,
+      "branch_coverage": 81.58,
+      "path_history": {
+        "nextNode_274_10": 3,
+        "nextNode_274_7": 2,
+        "setPosition_234_3": 1,
+        "setPosition_234_1": 1,
+        "getCurrentNodePointer_197_1": 1,
+        "nextNode_274_6": 1,
+        "getCurrentNodePointer_197_0": 1,
+        "nextNode_274_4": 1,
+        "nextNode_274_8": 1
+      },
+      "lines_missed": [
+        147,
+        148,
+        149,
+        150,
+        152,
+        116,
+        124,
+        146
+      ],
+      "branches_missed": [
+        149,
+        116,
+        124,
+        146
+      ],
+      "timestamp": 1793057367.4107218
+    },
+    {
+      "iteration": 5,
+      "line_coverage": 91.07,
+      "branch_coverage": 81.58,
+      "path_history": {
+        "nextNode_274_10": 3,
+        "nextNode_274_7": 2,
+        "setPosition_234_3": 1,
+        "setPosition_234_1": 1,
+        "getCurrentNodePointer_197_1": 1,
+        "nextNode_274_6": 1,
+        "getCurrentNodePointer_197_0": 1,
+        "nextNode_274_4": 1,
+        "nextNode_274_8": 2
+      },
+      "lines_missed": [
+        147,
+        148,
+        149,
+        150,
+        152,
+        116,
+        124,
+        146
+      ],
+      "branches_missed": [
+        149,
+        116,
+        124,
+        146
+      ],
+      "timestamp": 1793057581.211478
+    }
+  ]
+}

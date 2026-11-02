@@ -1,0 +1,8 @@
+{"event": "launched", "properties": {}, "user_id": "71a2bf27-c961-49bf-a3e2-965bb55525d1", "time": 1791438347}
+{"event": "no-repo", "properties": {}, "user_id": "71a2bf27-c961-49bf-a3e2-965bb55525d1", "time": 1791438354}
+{"event": "auto_commits", "properties": {"enabled": false}, "user_id": "71a2bf27-c961-49bf-a3e2-965bb55525d1", "time": 1791438354}
+{"event": "message_send_starting", "properties": {}, "user_id": "71a2bf27-c961-49bf-a3e2-965bb55525d1", "time": 1791438354}
+{"event": "message_send", "properties": {"main_model": "openai/REDACTED", "weak_model": "openai/REDACTED", "editor_model": "openai/REDACTED", "edit_format": "diff", "prompt_tokens": 11896, "completion_tokens": 2662, "total_tokens": 14558, "cost": 0, "total_cost": 0.0}, "user_id": "71a2bf27-c961-49bf-a3e2-965bb55525d1", "time": 1791438363}
+{"event": "message_send_starting", "properties": {}, "user_id": "71a2bf27-c961-49bf-a3e2-965bb55525d1", "time": 1791438364}
+{"event": "message_send", "properties": {"main_model": "openai/REDACTED", "weak_model": "openai/REDACTED", "editor_model": "openai/REDACTED", "edit_format": "diff", "prompt_tokens": 17319, "completion_tokens": 162, "total_tokens": 17481, "cost": 0.0, "total_cost": 0.0}, "user_id": "71a2bf27-c961-49bf-a3e2-965bb55525d1", "time": 1791438367}
+{"event": "exit", "properties": {"reason": "Completed --message-file"}, "user_id": "71a2bf27-c961-49bf-a3e2-965bb55525d1", "time": 1791438367}

@@ -1,0 +1,176 @@
+{
+  "final_line_coverage": 98.79,
+  "final_branch_coverage": 97.12,
+  "final_lines_missed": [
+    536,
+    575,
+    576,
+    535,
+    571,
+    818
+  ],
+  "final_branches_missed": [
+    535,
+    571,
+    818
+  ],
+  "detailed_path_history": [
+    {
+      "iteration": 0,
+      "line_coverage": 98.79,
+      "branch_coverage": 92.31,
+      "path_history": {},
+      "lines_missed": [
+        536,
+        575,
+        576,
+        535,
+        546,
+        552,
+        555,
+        558,
+        561,
+        571,
+        818
+      ],
+      "branches_missed": [
+        535,
+        546,
+        552,
+        555,
+        558,
+        561,
+        571,
+        818
+      ],
+      "timestamp": 1793095661.5616343
+    },
+    {
+      "iteration": 1,
+      "line_coverage": 98.79,
+      "branch_coverage": 96.15,
+      "path_history": {
+        "forFields_1298_15": 1,
+        "forFields_1298_10": 1
+      },
+      "lines_missed": [
+        536,
+        575,
+        576,
+        535,
+        552,
+        571,
+        818
+      ],
+      "branches_missed": [
+        535,
+        552,
+        571,
+        818
+      ],
+      "timestamp": 1793095727.092875
+    },
+    {
+      "iteration": 2,
+      "line_coverage": 98.79,
+      "branch_coverage": 97.12,
+      "path_history": {
+        "forFields_1298_15": 2,
+        "forFields_1298_10": 1,
+        "forFields_1298_5": 1
+      },
+      "lines_missed": [
+        536,
+        575,
+        576,
+        535,
+        571,
+        818
+      ],
+      "branches_missed": [
+        535,
+        571,
+        818
+      ],
+      "timestamp": 1793095802.6182723
+    },
+    {
+      "iteration": 3,
+      "line_coverage": 98.79,
+      "branch_coverage": 97.12,
+      "path_history": {
+        "forFields_1298_15": 3,
+        "forFields_1298_10": 1,
+        "forFields_1298_5": 1,
+        "forFields_1298_11": 1
+      },
+      "lines_missed": [
+        536,
+        575,
+        576,
+        535,
+        571,
+        818
+      ],
+      "branches_missed": [
+        535,
+        571,
+        818
+      ],
+      "timestamp": 1793095875.9709144
+    },
+    {
+      "iteration": 4,
+      "line_coverage": 98.79,
+      "branch_coverage": 97.12,
+      "path_history": {
+        "forFields_1298_15": 4,
+        "forFields_1298_10": 1,
+        "forFields_1298_5": 1,
+        "forFields_1298_11": 1,
+        "forFields_1298_12": 1
+      },
+      "lines_missed": [
+        536,
+        575,
+        576,
+        535,
+        571,
+        818
+      ],
+      "branches_missed": [
+        535,
+        571,
+        818
+      ],
+      "timestamp": 1793095941.6431925
+    },
+    {
+      "iteration": 5,
+      "line_coverage": 98.79,
+      "branch_coverage": 97.12,
+      "path_history": {
+        "forFields_1298_15": 5,
+        "forFields_1298_10": 1,
+        "forFields_1298_5": 1,
+        "forFields_1298_11": 1,
+        "forFields_1298_12": 1,
+        "forFields_1298_7": 1
+      },
+      "lines_missed": [
+        536,
+        575,
+        576,
+        535,
+        571,
+        818
+      ],
+      "branches_missed": [
+        535,
+        571,
+        818
+      ],
+      "timestamp": 1793096008.911616
+    }
+  ]
+}

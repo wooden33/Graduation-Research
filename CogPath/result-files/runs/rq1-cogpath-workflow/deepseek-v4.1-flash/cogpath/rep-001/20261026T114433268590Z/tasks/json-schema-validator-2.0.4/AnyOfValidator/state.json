@@ -1,0 +1,39 @@
+{
+  "artifacts": "/mnt/data1/ljh/code/Graduation-Research/CogPath/result-files/runs/rq1-cogpath-workflow/deepseek-v4.1-flash/cogpath/rep-001/20261026T114433268590Z/tasks/json-schema-validator-2.0.4/AnyOfValidator/attempts/001/artifacts",
+  "attempt": 1,
+  "class": "AnyOfValidator",
+  "config": "/mnt/data1/ljh/code/Graduation-Research/CogPath/result-files/runs/rq1-cogpath-workflow/deepseek-v4.1-flash/cogpath/rep-001/20261026T114433268590Z/tasks/json-schema-validator-2.0.4/AnyOfValidator/attempts/001/config.ini",
+  "duration_s": 2426.62,
+  "exit_code": 0,
+  "finished_at": "2026-10-27T06:39:52Z",
+  "metrics": {
+    "cogpath_run_summary_version": 1,
+    "coverage": {
+      "branch": 63.79,
+      "line": 81.18
+    },
+    "extra": {
+      "generated_test_manifest": "/mnt/data1/ljh/code/Graduation-Research/CogPath/result-files/runs/rq1-cogpath-workflow/deepseek-v4.1-flash/cogpath/rep-001/20261026T114433268590Z/tasks/json-schema-validator-2.0.4/AnyOfValidator/attempts/001/artifacts/AnyOfValidator_control_test_results_generated_tests.json"
+    },
+    "failures_by_reason": {
+      "Test failure: assertion": 22,
+      "Test failure: compile": 83,
+      "Test failure: runtime": 7,
+      "Test failure: unknown": 2
+    },
+    "generated_at": "2026-10-27T06:39:51+00:00",
+    "iterations": 7,
+    "report": "AnyOfValidator_control_test_results",
+    "tests_failed": 114,
+    "tests_info": 15,
+    "tests_passed": 45,
+    "tests_total": 159,
+    "tokens_total": 1076382
+  },
+  "project": "json-schema-validator-2.0.4",
+  "report_exists": true,
+  "report_file": "AnyOfValidator_control_test_results.html",
+  "report_path": "/mnt/data1/ljh/code/Graduation-Research/CogPath/result-files/runs/rq1-cogpath-workflow/deepseek-v4.1-flash/cogpath/rep-001/20261026T114433268590Z/tasks/json-schema-validator-2.0.4/AnyOfValidator/attempts/001/artifacts/AnyOfValidator_control_test_results.html",
+  "started_at": "2026-10-27T05:59:25Z",
+  "status": "completed"
+}

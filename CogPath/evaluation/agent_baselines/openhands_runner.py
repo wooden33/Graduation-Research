@@ -29,7 +29,11 @@ REPO_DIR = EVAL_DIR.parent
 SUBJECTS_DIR = REPO_DIR / "defects4j-subjects-notests"
 CODEFILES_DIR = EVAL_DIR / "defects4j-codefiles"
 sys.path.insert(0, str(REPO_DIR / "src"))
+sys.path.insert(0, str(EVAL_DIR))
+from candidate_projects.adapter import projects as candidate_projects, source_item, prepare as prepare_candidate, config as candidate_config, write_toolchains
 from cogpath.failure_classification import FailureClassifier, failure_evidence
+from cogpath.evidence_graph import EvidenceGraph
+from cogpath.multi_agent import Collaboration
 
 PROFILE_FILE = REPO_DIR / "src" / "cogpath" / "model_profiles.ini"
 LOCAL_PROFILE_FILE = REPO_DIR / "src" / "cogpath" / "model_profiles.local.ini"
@@ -67,6 +71,8 @@ def _model_profile(alias: str) -> Dict[str, str]:
 
 
 def _find_class(project: str, class_name: str) -> Dict[str, Any]:
+    if project in candidate_projects():
+        return source_item(project, class_name)
     index = CODEFILES_DIR / "{}-codefiles.json".format(project)
     if not index.is_file():
         raise ValueError("No source index for project {}: {}".format(project, index))
@@ -79,6 +85,11 @@ def _find_class(project: str, class_name: str) -> Dict[str, Any]:
 
 
 def _subject_paths(project: str, item: Dict[str, Any]) -> Tuple[Path, Path, Path]:
+    if project in candidate_projects():
+        record = candidate_projects()[project]
+        cfg = candidate_config(project, REPO_DIR/record["source_directory"], item["src_name"],
+                               "<model>", Path("/usr/lib/jvm/java-17-openjdk-amd64"))
+        return tuple(Path(cfg[key]) for key in ("project_directory", "source_code_file", "test_code_file"))
     project_dir = SUBJECTS_DIR / project
     if project == "Gson-16f":
         project_dir = project_dir / "gson"
@@ -106,6 +117,8 @@ def _task_text(
     source_rel: Path,
     test_rel: Path,
     workflow: str = "baseline",
+    junit_version: int = 4,
+    test_command: Optional[str] = None,
 ) -> str:
     test_class = test_rel.stem
     task = """Create a JUnit 4 test suite for the Java class under test.
@@ -173,7 +186,8 @@ the returned slice/prerequisites to construct tests. Never infer coverage from
 the tool's reasoning. It is not a CFG selector; you must choose source targets
 using code and JaCoCo evidence. Report tool decisions and actual slice calls.
 """
-    return task
+    return task.replace("JUnit 4", "JUnit {}".format(junit_version)).replace(
+        "mvn clean package -Dtest="+test_class, test_command or "mvn clean package -Dtest="+test_class)
 
 
 def _jacoco_metrics(report: Path, class_name: str) -> Dict[str, Any]:
@@ -247,7 +261,19 @@ def _agent_usage(run_dir: Path) -> Optional[Dict[str, Any]]:
         return None
     try:
         summary = json.loads(summary_path.read_text(encoding="utf-8"))
-        metrics = summary.get("stats", {}).get("usage_to_metrics", {}).get("openhands-agent", {})
+        all_metrics = summary.get("stats", {}).get("usage_to_metrics", {})
+        metrics = all_metrics.get("openhands-agent", {})
+        if summary.get("multi_agent"):
+            keys = ("prompt_tokens", "completion_tokens", "cache_read_tokens", "reasoning_tokens")
+            totals = {}
+            for key in keys:
+                values = [(m.get("accumulated_token_usage") or {}).get(key) for m in all_metrics.values()]
+                totals[key] = sum(v for v in values if isinstance(v, (int, float))) if any(v is not None for v in values) else None
+            cost_available = any(m.get("costs") for m in all_metrics.values())
+            return dict(execution_status=summary["execution_status"],
+                request_count=summary["multi_agent"]["calls"], roles=summary["multi_agent"]["roles"],
+                reported_cost=sum(m.get("accumulated_cost", 0) for m in all_metrics.values()) if cost_available else None,
+                cost_available=cost_available, **totals)
         usage = metrics.get("accumulated_token_usage", {})
         costs = metrics.get("costs") or []
         return {
@@ -284,8 +310,8 @@ def _python_from_openhands_cli() -> str:
     return first_line[2:].split()[0]
 
 
-def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
+def main(argv=None, *, study_context=None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--project", required=True, help="Defects4J id, e.g. JacksonXml-5f")
     parser.add_argument("--class", dest="class_name", required=True, help="Focal Java class")
     parser.add_argument("--model-profile", default="deepseek-v4.1-flash")
@@ -295,7 +321,7 @@ def main() -> int:
     )
     parser.add_argument("--openhands-python", default=os.environ.get("OPENHANDS_PYTHON"),
                         help="Python executable in the OpenHands uv tool environment")
-    parser.add_argument("--runtime-image", default="maven:3.9.9-eclipse-temurin-8")
+    parser.add_argument("--runtime-image", default=None)
     parser.add_argument("--max-iterations", type=int, default=24)
     parser.add_argument("--timeout-seconds", type=int, default=600)
     parser.add_argument("--maven-timeout-seconds", type=int, default=900)
@@ -304,6 +330,11 @@ def main() -> int:
     parser.add_argument("--repair-run-dir", type=Path,
                         help="Continue a prior failed case in its existing isolated workspace")
     parser.add_argument("--failure-classification-policy", choices=("rules", "jev"), default="rules")
+    parser.add_argument("--evidence-mode", choices=("off", "observe", "gate"), default="off",
+                        help="Versioned Evidence Graph and optional repair/finish obligations")
+    parser.add_argument("--agent-architecture", choices=("single", "multi"), default="single")
+    parser.add_argument("--collaboration-max-validations", type=int, default=12)
+    parser.add_argument("--collaboration-max-challenges", type=int, default=3)
     parser.add_argument("--failure-classification-endpoint", default="http://127.0.0.1:8008")
     parser.add_argument("--failure-classification-model", default="kev-latest")
     parser.add_argument("--failure-classification-timeout-seconds", type=int, default=30)
@@ -311,7 +342,10 @@ def main() -> int:
     parser.add_argument("--slicing-decision-model", default="kev-latest")
     parser.add_argument("--slicing-decision-threshold-percent", type=int, default=50)
     parser.add_argument("--slicing-decision-timeout-seconds", type=int, default=30)
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
+    candidate = candidate_projects().get(args.project)
+    if args.runtime_image is None:
+        args.runtime_image = "maven:3.9.9-eclipse-temurin-17" if candidate else "maven:3.9.9-eclipse-temurin-8"
     if not 0 <= args.slicing_decision_threshold_percent <= 100 or args.slicing_decision_timeout_seconds <= 0:
         raise SystemExit("Invalid ABWS decision threshold or timeout")
 
@@ -338,8 +372,14 @@ def main() -> int:
         if not base_metadata_path.is_file():
             raise SystemExit("Cannot repair run without run.json: {}".format(base_metadata_path))
         base_metadata = json.loads(base_metadata_path.read_text(encoding="utf-8"))
+        study_context = base_metadata.get("experiment", study_context)
         # Continuations inherit the original workflow instead of silently relabeling it.
         args.workflow = base_metadata.get("workflow", args.workflow)
+        args.evidence_mode = base_metadata.get("evidence_graph", {}).get("mode", "off")
+        args.agent_architecture = base_metadata.get("agent_architecture", "single")
+        previous_collaboration = base_metadata.get("multi_agent_config", {})
+        args.collaboration_max_validations = previous_collaboration.get("max_validations", args.collaboration_max_validations)
+        args.collaboration_max_challenges = previous_collaboration.get("max_challenges", args.collaboration_max_challenges)
         previous_failure = base_metadata.get("failure_classification", {})
         for key in ("policy", "endpoint", "model", "timeout_seconds"):
             if key in previous_failure:
@@ -355,6 +395,8 @@ def main() -> int:
         if base_metadata.get("model_profile") != args.model_profile:
             raise SystemExit("Repair model profile must match the prior run")
         workspace = base_run_dir / "workspace"
+        if candidate:
+            workspace = workspace / candidate["module"]
         if not workspace.is_dir() or not (workspace / test_rel).is_file():
             raise SystemExit("Prior run workspace or generated test is missing")
         run_dir = base_run_dir / "repairs" / stamp
@@ -428,9 +470,31 @@ target/jacoco/jacoco.csv. Do not add tests.
         run_dir = run_dir.resolve()
         workspace = run_dir / "workspace"
         repair_task = None
+    if args.agent_architecture == "multi":
+        if args.evidence_mode != "gate" or args.workflow == "abws" or args.failure_classification_policy != "rules":
+            raise SystemExit("Multi-agent mode requires evidence gate, rules classification, and baseline/cogpath workflow")
+        if min(args.collaboration_max_validations, args.collaboration_max_challenges, args.max_iterations, args.timeout_seconds) <= 0:
+            raise SystemExit("Multi-agent budgets must be positive")
     run_dir.mkdir(parents=True, exist_ok=False)
     if not args.repair_run_dir:
-        _copy_subject(project_dir, workspace)
+        if candidate:
+            workspace = prepare_candidate(args.project, workspace)
+        else:
+            _copy_subject(project_dir, workspace)
+    container_workspace = "/workspace"
+    mount_workspace = workspace
+    candidate_test_command = None
+    container_maven_command = ["mvn", "clean", "package", "-Dtest="+test_class]
+    if candidate:
+        mount_workspace = run_dir/"workspace" if not base_run_dir else base_run_dir/"workspace"
+        container_workspace = "/workspace" + ("/"+candidate["module"] if candidate["module"] != "." else "")
+        container_maven_command = ["mvn", "-B", "-ntp", "-t", ".abws-toolchains-container.xml",
+            "-Pabws-evaluation", "-Dtest="+test_class, "clean", "test"]
+        import shlex
+        candidate_test_command = shlex.join(container_maven_command)
+        write_toolchains(workspace, Path("/opt/java/openjdk"))
+        (workspace/".abws-toolchains.xml").rename(workspace/".abws-toolchains-container.xml")
+        write_toolchains(workspace, Path("/usr/lib/jvm/java-17-openjdk-amd64"))
     failure_policy = """
 
 Test failure classification policy:
@@ -443,10 +507,47 @@ exceptions, or copy actual into expected merely to pass. For environment blocker
 leave the failure unresolved and report it. A failed classifier is not a diagnosis.
 For repair continuations, call the tool first to obtain fresh failure evidence.
 """
+    evidence_enabled = args.evidence_mode != "off"
+    if evidence_enabled:
+        failure_policy += """
+
+Evidence Graph policy:
+Your available tools are evidence_graph and validate_and_classify_tests (plus
+adaptive_backward_slice if ABWS is enabled). There is no terminal or general
+file editor. Use evidence_graph list_files/read_source for bounded analysis,
+and edit_test to change only the required test. Create the initial test in one
+edit, then validate. Validate each edit before making another. On a failure,
+read relevant source, propose a hypothesis citing the latest validation ID and
+source evidence ID, state a concrete mechanism and why the focal suite should
+pass after the proposed repair, then assess the hypothesis before editing.
+Missing obligations require additional source inspection or a fresh validation.
+Record counterevidence with relate/contradicts, and retract rejected hypotheses.
+All dependency edges are inferences unless separately witnessed by execution.
+Do not delete tests, weaken assertions, swallow exceptions or change test intent.
+Before finishing, call evidence_graph finish and report its actual result.
+Operational sufficiency is not proof of root cause or semantic correctness.
+"""
+    if args.agent_architecture == "multi":
+        failure_policy = """
+
+Multi-agent execution policy:
+The controller schedules independent analyst, implementer and challenger conversations.
+Agents use only their role-constrained collaboration tool. The controller executes
+the stated Maven command, collects actual failures, and owns validation and budgets.
+The analyst freezes documented behavior/assertion obligations, diagnoses failures and
+maps obligations to actual Java AST assertions. The implementer alone edits the focal
+test. The challenger proposes a targeted production mutation executed only in a copied
+workspace. A passing suite alone is insufficient: each critical obligation requires
+a current review and an executed challenge detected by its target assertion.
+Missing normative basis, skipped probes, invalid mutations and unassignable failures
+remain unresolved. Never change expected values from actual output alone.
+"""
     (run_dir / "task.md").write_text(
         (repair_task or _task_text(
-            args.project, args.class_name, source_rel, test_rel, args.workflow
-        )) + failure_policy,
+            args.project, args.class_name, source_rel, test_rel, args.workflow,
+            candidate["junit_major"] if candidate else 4, candidate_test_command
+        )).replace("mvn clean package -Dtest="+test_class,
+                   candidate_test_command or "mvn clean package -Dtest="+test_class) + failure_policy,
         encoding="utf-8",
     )
     metadata: Dict[str, Any] = {
@@ -460,10 +561,18 @@ For repair continuations, call the tool first to obtain fresh failure evidence.
         "workspace": str(workspace),
         "phase": "repair" if args.repair_run_dir else "initial",
         "workflow": args.workflow,
+        "agent_architecture": args.agent_architecture,
         "base_run_dir": str(base_run_dir) if base_run_dir else None,
         "openhands_timeout_seconds": args.timeout_seconds,
         "maven_timeout_seconds": args.maven_timeout_seconds,
     }
+    if candidate:
+        metadata["candidate"] = dict(commit=candidate["commit"], module=candidate["module"],
+            junit_version=candidate["junit_major"], runtime_image=args.runtime_image,
+            container_workspace=container_workspace, maven_command=container_maven_command)
+    if study_context is not None:
+        metadata["experiment"] = study_context
+        (run_dir / "study-resolved.json").write_text(json.dumps(study_context, indent=2) + "\n")
     metadata["failure_classification"] = dict(policy=args.failure_classification_policy,
         endpoint=args.failure_classification_endpoint, model=args.failure_classification_model,
         timeout_seconds=args.failure_classification_timeout_seconds,
@@ -474,6 +583,28 @@ For repair continuations, call the tool first to obtain fresh failure evidence.
             threshold_percent=args.slicing_decision_threshold_percent,
             timeout_seconds=args.slicing_decision_timeout_seconds,
             network_mode="host", repair_only=bool(args.repair_run_dir))
+    if evidence_enabled:
+        if base_run_dir:
+            previous_run = Path(base_metadata.get("latest_repair_run", str(base_run_dir)))
+            previous_graph = previous_run / "evidence-graph.json"
+            if not previous_graph.is_file():
+                raise SystemExit("Prior evidence graph is missing: {}".format(previous_graph))
+            shutil.copyfile(previous_graph, run_dir / "evidence-graph.json")
+            if (previous_run / "evidence-artifacts").is_dir():
+                shutil.copytree(previous_run / "evidence-artifacts", run_dir / "evidence-artifacts")
+            if args.agent_architecture == "multi" and (previous_run / "challenges").is_dir():
+                shutil.copytree(previous_run / "challenges", run_dir / "challenges",
+                                ignore=shutil.ignore_patterns("workspace"))
+        graph = EvidenceGraph(workspace=workspace, test_file=test_rel.as_posix(),
+                              graph_path=run_dir / "evidence-graph.json", mode=args.evidence_mode)
+        metadata["evidence_graph"] = dict(mode=args.evidence_mode, schema_version=1,
+            graph_file="evidence-graph.json", tools="constrained source reads/test edits/fixed validation",
+            inherited_from=str(previous_run) if base_run_dir else None)
+    if args.agent_architecture == "multi":
+        settings = dict(source=source_rel.as_posix(), timeout_seconds=args.timeout_seconds,
+            max_validations=args.collaboration_max_validations, max_challenges=args.collaboration_max_challenges)
+        metadata["multi_agent_config"] = settings
+        (run_dir / "multi-agent-config.json").write_text(json.dumps(settings, indent=2) + "\n")
     if args.prepare_only:
         metadata["status"] = "prepared_only"
         (run_dir / "run.json").write_text(json.dumps(metadata, indent=2) + "\n", encoding="utf-8")
@@ -495,16 +626,24 @@ For repair continuations, call the tool first to obtain fresh failure evidence.
     worker_path = run_dir / "openhands_sdk_worker.py"
     shutil.copyfile(Path(__file__).with_name("openhands_sdk_worker.py"), worker_path)
     shutil.copyfile(Path(__file__).with_name("failure_tool.py"), run_dir / "failure_tool.py")
+    if args.agent_architecture == "multi":
+        for filename in ("multi_agent_worker.py", "multi_agent_prompts.py"):
+            shutil.copyfile(Path(__file__).with_name(filename), run_dir / filename)
+    if evidence_enabled:
+        shutil.copyfile(Path(__file__).with_name("evidence_tool.py"), run_dir / "evidence_tool.py")
+        (run_dir / "evidence-config.json").write_text(json.dumps(dict(
+            workspace=container_workspace, test_file=test_rel.as_posix(),
+            graph_path="/run-data/evidence-graph.json", mode=args.evidence_mode), indent=2) + "\n")
     (run_dir / "failure-config.json").write_text(json.dumps(dict(
-        workspace="/workspace", test_class=test_class, policy=args.failure_classification_policy,
+        workspace=container_workspace, test_class=test_class, policy=args.failure_classification_policy,
         endpoint=args.failure_classification_endpoint, model=args.failure_classification_model,
         timeout_seconds=args.failure_classification_timeout_seconds,
         maven_timeout_seconds=args.maven_timeout_seconds,
-        log_path="/run-data/repair-decisions.jsonl"), indent=2) + "\n")
+        log_path="/run-data/repair-decisions.jsonl", maven_command=container_maven_command), indent=2) + "\n")
     if args.workflow == "abws":
         shutil.copyfile(Path(__file__).with_name("abws_tool.py"), run_dir / "abws_tool.py")
         (run_dir / "abws-config.json").write_text(json.dumps(dict(
-            workspace="/workspace", source=source_rel.as_posix(), class_name=args.class_name,
+            workspace=container_workspace, source=source_rel.as_posix(), class_name=args.class_name, test_class=test_class,
             endpoint=args.slicing_decision_endpoint, model=args.slicing_decision_model,
             threshold_percent=args.slicing_decision_threshold_percent,
             timeout_seconds=args.slicing_decision_timeout_seconds,
@@ -517,7 +656,10 @@ For repair continuations, call the tool first to obtain fresh failure evidence.
     if not python_site_packages.is_dir():
         raise SystemExit("OpenHands Python packages not found: {}".format(python_site_packages))
     proxy_metadata = {
-        "study": "rq1-agent-baselines", "variant": args.workflow,
+        "study": study_context["study"] if study_context else (
+            "openhands-evidence-graph" if evidence_enabled else "rq1-agent-baselines"),
+        "variant": study_context["variant"] if study_context else (
+            args.workflow + "-evidence-" + args.evidence_mode if evidence_enabled else args.workflow),
         "model": args.model_profile, "run_id": run_dir.name,
         "project": args.project, "class": args.class_name,
         "component": "openhands-agent",
@@ -536,11 +678,11 @@ For repair continuations, call the tool first to obtain fresh failure evidence.
         "--user", "{}:{}".format(uid, gid),
         "--network", "host" if args.workflow == "abws" or args.failure_classification_policy == "jev" else "cogpath-litellm-proxy",
         "--add-host", "host.docker.internal:172.20.0.1",
-        "--mount", "type=bind,src={},dst=/workspace".format(workspace),
+        "--mount", "type=bind,src={},dst=/workspace".format(mount_workspace),
         "--mount", "type=bind,src={},dst=/run-data".format(run_dir),
         "--mount", "type=bind,src={},dst={},readonly".format(python_venv, python_venv),
         "--mount", "type=bind,src={},dst={},readonly".format(python_runtime, python_runtime),
-        "--workdir", "/workspace",
+        "--workdir", container_workspace,
         "--env", "HOME=/workspace/.openhands-home",
         "--env", "MAVEN_CONFIG=/workspace/.m2",
         "--env", "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
@@ -551,7 +693,7 @@ For repair continuations, call the tool first to obtain fresh failure evidence.
         "--env", "LLM_BASE_URL={}".format(profile_for_worker["base_url"]),
         args.runtime_image,
         container_python, "/run-data/openhands_sdk_worker.py",
-        "--workspace", "/workspace",
+        "--workspace", container_workspace,
         "--task", "/run-data/task.md",
         "--profile", "/run-data/model-profile.json",
         "--event-log", "/run-data/openhands.jsonl",
@@ -562,6 +704,10 @@ For repair continuations, call the tool first to obtain fresh failure evidence.
     command[image_position:image_position] = ["--mount",
         "type=bind,src={},dst=/cogpath-src,readonly".format(REPO_DIR / "src")]
     command.extend(["--failure-config", "/run-data/failure-config.json"])
+    if evidence_enabled:
+        command.extend(["--evidence-config", "/run-data/evidence-config.json"])
+    if args.agent_architecture == "multi":
+        command.extend(["--multi-agent-config", "/run-data/multi-agent-config.json"])
     if args.workflow == "abws":
         # Jev binds only host loopback. Host networking makes it reachable without
         # changing the service bind address; filesystem mounts stay restricted.
@@ -596,9 +742,18 @@ For repair continuations, call the tool first to obtain fresh failure evidence.
     agent_elapsed = round(time.monotonic() - started, 2)
 
     maven_command = ["mvn", "clean", "package", "-Dtest={}".format(test_class)]
+    if candidate:
+        from candidate_projects.adapter import maven_command as candidate_maven_command
+        import shlex
+        maven_command = shlex.split(candidate_maven_command(test_class, Path("/usr/lib/jvm/java-17-openjdk-amd64")))
     maven_exit: Optional[int] = None
     maven_error: Optional[str] = None
     final_started_ms = int(time.time() * 1000)
+    graph = None
+    if evidence_enabled:
+        graph = EvidenceGraph(workspace=workspace, test_file=test_rel.as_posix(),
+                              graph_path=run_dir / "evidence-graph.json", mode=args.evidence_mode)
+        final_before = graph.snapshot()
     try:
         with (run_dir / "final-maven.log").open("w", encoding="utf-8") as log:
             completed = subprocess.run(
@@ -652,6 +807,25 @@ For repair continuations, call the tool first to obtain fresh failure evidence.
         metadata["failure_classification_usage"] = json.loads(summary_path.read_text()).get("failure_classification")
     if args.workflow == "abws" and summary_path.is_file():
         metadata["abws_usage"] = json.loads(summary_path.read_text()).get("abws")
+    evidence_ok = True
+    if graph is not None:
+        final_output = (run_dir / "final-maven.log").read_text(errors="replace")
+        final_evidence = failure_evidence(stdout=final_output, stderr=maven_error,
+            exit_code=maven_exit, timed_out=isinstance(maven_error, str) and "timeout" in maven_error.lower(),
+            workspace=workspace, test_class=test_class, started_ms=final_started_ms)
+        graph.record_validation(payload=dict(exit_code=maven_exit, evidence=final_evidence,
+            classification=final_classification, classification_error=classification_error),
+            command=maven_command, started_ms=final_started_ms, before=final_before,
+            stdout=final_output, stderr=maven_error or "", test_class=test_class,
+            authority="host_final")
+        metadata["evidence_graph"].update(graph.summary())
+        evidence_ok = args.evidence_mode != "gate" or metadata["evidence_graph"]["finish"]["sufficient"]
+        if args.agent_architecture == "multi":
+            metadata["collaboration_assessment"] = Collaboration.inspect(graph)
+            metadata["multi_agent"] = json.loads(summary_path.read_text()).get("multi_agent") if summary_path.is_file() else None
+            evidence_ok = (evidence_ok and metadata["collaboration_assessment"]["sufficient"]
+                           and agent_exit == 0 and bool(metadata["multi_agent"])
+                           and metadata["multi_agent"]["status"] == "completed")
     (run_dir / "run.json").write_text(json.dumps(metadata, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     if base_run_dir:
         base_metadata.setdefault("initial_metrics", base_metadata.get("metrics"))
@@ -665,8 +839,15 @@ For repair continuations, call the tool first to obtain fresh failure evidence.
             "final_maven_exit_code": maven_exit,
             "final_maven_error": maven_error,
             "metrics": metrics,
+            "evidence_graph": metadata.get("evidence_graph"),
         })
         base_metadata["latest_repair_run"] = str(run_dir)
+        if evidence_enabled:
+            base_metadata["latest_evidence_graph"] = str(run_dir / "evidence-graph.json")
+            base_metadata["evidence_graph"] = metadata["evidence_graph"]
+        if args.agent_architecture == "multi":
+            base_metadata["collaboration_assessment"] = metadata["collaboration_assessment"]
+            base_metadata["multi_agent"] = metadata["multi_agent"]
         base_metadata["metrics"] = metrics
         base_metadata["latest_metrics"] = metrics
         base_metadata["latest_repair_agent_exit_code"] = agent_exit
@@ -674,6 +855,7 @@ For repair continuations, call the tool first to obtain fresh failure evidence.
         tests = metrics.get("tests", {})
         passed = (
             maven_exit == 0
+            and evidence_ok
             and tests.get("report_found")
             and tests.get("failures", 0) == 0
             and tests.get("errors", 0) == 0
@@ -683,7 +865,7 @@ For repair continuations, call the tool first to obtain fresh failure evidence.
             json.dumps(base_metadata, indent=2, sort_keys=True) + "\n", encoding="utf-8"
         )
     print(json.dumps(metadata, indent=2, sort_keys=True))
-    return 0 if agent_exit == 0 and maven_exit == 0 else 1
+    return 0 if agent_exit == 0 and maven_exit == 0 and evidence_ok else 1
 
 
 if __name__ == "__main__":

@@ -1,0 +1,25 @@
+{
+  "final_line_coverage": 100.0,
+  "final_branch_coverage": 96.67,
+  "final_lines_missed": [
+    83
+  ],
+  "final_branches_missed": [
+    83
+  ],
+  "detailed_path_history": [
+    {
+      "iteration": 0,
+      "line_coverage": 100.0,
+      "branch_coverage": 96.67,
+      "path_history": {},
+      "lines_missed": [
+        83
+      ],
+      "branches_missed": [
+        83
+      ],
+      "timestamp": 1793065014.7763815
+    }
+  ]
+}

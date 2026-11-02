@@ -2,6 +2,8 @@ import time
 import random
 import os
 import json
+from pathlib import Path
+import uuid
 import tiktoken
 import litellm
 import ollama
@@ -13,6 +15,23 @@ class LLMInvocation:
     def __init__(self, model: str, component: str = "unspecified"):
         self.model = model
         self.component = component
+
+    def _record_usage(self, event):
+        """Append request-level observations without prompts or credentials."""
+        destination = os.environ.get("COGPATH_USAGE_LOG_PATH")
+        if not destination:
+            return
+        event.update(component=self.component, model_alias=self.model,
+                     recorded_at=time.time())
+        try:
+            event["task"] = json.loads(os.environ.get("COGPATH_PROXY_METADATA", "{}"))
+            path = Path(destination)
+            path.parent.mkdir(parents=True, exist_ok=True)
+            with path.open("a", encoding="utf-8") as handle:
+                handle.write(json.dumps(event, default=str) + "\n")
+        except (OSError, ValueError) as exc:
+            # Accounting failures must be visible without changing generation.
+            print("Usage ledger unavailable: " + type(exc).__name__, flush=True)
 
     def _completion_params(self, messages, max_tokens, temperature, **kwargs):
         """Build one LiteLLM request from the model profile and call options."""
@@ -66,28 +85,45 @@ class LLMInvocation:
         completion_params = self._completion_params(
             messages, max_tokens, temperature, stream=True
         )
+        completion_params.setdefault("stream_options", {"include_usage": True})
 
         max_retries = int(os.environ.get("COGPATH_LLM_MAX_RETRIES", "5"))
         base_delay = 2  # base delay in seconds
 
         for attempt in range(max_retries):
+            started = time.monotonic()
+            request_id = str(uuid.uuid4())
+            provider_usage = None
+            provider_request_id = None
             try:
                 response = litellm.completion(**completion_params)
                 chunks = []
                 for chunk in response:
-                    print(
-                        chunk.choices[0].delta.content or "", end="", flush=True)
+                    provider_request_id = getattr(chunk, "id", None) or provider_request_id
+                    usage = getattr(chunk, "usage", None)
+                    if usage is not None:
+                        provider_usage = usage.model_dump() if hasattr(usage, "model_dump") else dict(usage)
+                    # Providers may end a stream with a usage-only chunk.
+                    content = chunk.choices[0].delta.content if chunk.choices else None
+                    print(content or "", end="", flush=True)
                     chunks.append(chunk)
                     time.sleep(0.01)
                 print("\n")
                 model_response = litellm.stream_chunk_builder(
                     chunks, messages=messages)
+                self._record_usage(dict(request_id=request_id, provider_request_id=provider_request_id,
+                    attempt=attempt + 1, status="completed", elapsed_seconds=time.monotonic()-started,
+                    provider_usage=provider_usage, client_usage=dict(model_response["usage"]),
+                    usage_source="upstream_stream" if provider_usage is not None else "client_estimate_only"))
                 return (
                     model_response["choices"][0]["message"]["content"],
                     int(model_response["usage"]["prompt_tokens"]),
                     int(model_response["usage"]["completion_tokens"]),
                 )
             except Exception as e:
+                self._record_usage(dict(request_id=request_id, provider_request_id=provider_request_id,
+                    attempt=attempt + 1, status="error", elapsed_seconds=time.monotonic()-started,
+                    provider_usage=provider_usage, error_type=type(e).__name__))
                 delay = base_delay * (2 ** attempt) + random.uniform(0, 1)
                 print(f"Rate limit exceeded. "
                       f"Retrying in {delay:.2f} seconds... "

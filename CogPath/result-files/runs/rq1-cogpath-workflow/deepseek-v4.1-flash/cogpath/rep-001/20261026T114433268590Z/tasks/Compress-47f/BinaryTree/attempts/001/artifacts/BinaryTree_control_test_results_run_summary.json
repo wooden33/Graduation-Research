@@ -1,0 +1,23 @@
+{
+  "cogpath_run_summary_version": 1,
+  "coverage": {
+    "branch": 100.0,
+    "line": 100.0
+  },
+  "extra": {
+    "generated_test_manifest": "/mnt/data1/ljh/code/Graduation-Research/CogPath/result-files/runs/rq1-cogpath-workflow/deepseek-v4.1-flash/cogpath/rep-001/20261026T114433268590Z/tasks/Compress-47f/BinaryTree/attempts/001/artifacts/BinaryTree_control_test_results_generated_tests.json"
+  },
+  "failures_by_reason": {
+    "Test failure: assertion": 13,
+    "Test failure: compile": 9,
+    "Test failure: runtime": 24
+  },
+  "generated_at": "2026-10-27T02:47:37+00:00",
+  "iterations": 3,
+  "report": "BinaryTree_control_test_results",
+  "tests_failed": 46,
+  "tests_info": 7,
+  "tests_passed": 12,
+  "tests_total": 58,
+  "tokens_total": 379185
+}

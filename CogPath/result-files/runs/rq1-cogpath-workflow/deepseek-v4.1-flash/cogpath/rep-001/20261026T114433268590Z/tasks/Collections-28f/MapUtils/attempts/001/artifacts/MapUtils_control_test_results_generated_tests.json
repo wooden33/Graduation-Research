@@ -1,0 +1,14 @@
+{
+  "created_at": "2026-10-26T14:50:58+00:00",
+  "junit_version": 4,
+  "project_directory": "/mnt/data1/ljh/code/Graduation-Research/CogPath/result-files/runs/rq1-cogpath-workflow/deepseek-v4.1-flash/cogpath/rep-001/20261026T114433268590Z/workspaces/Collections-28f",
+  "schema_version": 1,
+  "scope": "final_test_class_including_existing_methods",
+  "source_relative_path": "src/main/java/org/apache/commons/collections4/MapUtils.java",
+  "source_sha256": "32f46fd7ef9da13c6591d4cb657c55367beca5e6559cc6f3216faeb12e04ed62",
+  "target_class": "org.apache.commons.collections4.MapUtils",
+  "test_class": "org.apache.commons.collections4.MapUtilsTest",
+  "test_file": "MapUtils_control_test_results_generated_tests/MapUtilsTest.java",
+  "test_relative_path": "src/test/java/org/apache/commons/collections4/MapUtilsTest.java",
+  "test_sha256": "9acaa188d7b2e7bf93b081523725e759c1e44e96db594740ed77ca2f49a8e89f"
+}

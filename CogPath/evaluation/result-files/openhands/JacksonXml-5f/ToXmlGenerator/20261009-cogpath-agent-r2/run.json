@@ -1,0 +1,190 @@
+{
+  "agent_command": [
+    "docker",
+    "run",
+    "<isolated runtime>",
+    "maven:3.9.9-eclipse-temurin-8",
+    "OpenHands SDK worker",
+    "max_iterations=24"
+  ],
+  "agent_elapsed_seconds": 107.29,
+  "agent_error": null,
+  "agent_exit_code": 1,
+  "agent_usage": {
+    "cache_read_tokens": 788864,
+    "completion_tokens": 28458,
+    "cost_available": false,
+    "execution_status": "ConversationExecutionStatus.ERROR",
+    "prompt_tokens": 838736,
+    "reasoning_tokens": 0,
+    "reported_cost": null,
+    "request_count": 24
+  },
+  "base_run_dir": null,
+  "class": "ToXmlGenerator",
+  "created_utc": "20261009T134018Z",
+  "final_maven_command": [
+    "mvn",
+    "clean",
+    "package",
+    "-Dtest=ToXmlGeneratorTest"
+  ],
+  "final_maven_error": null,
+  "final_maven_exit_code": 1,
+  "initial_agent_usage": {
+    "cache_read_tokens": 788864,
+    "completion_tokens": 28458,
+    "cost_available": false,
+    "execution_status": "ConversationExecutionStatus.ERROR",
+    "prompt_tokens": 838736,
+    "reasoning_tokens": 0,
+    "reported_cost": null,
+    "request_count": 24
+  },
+  "initial_metrics": {
+    "found": false,
+    "jacoco_csv": "/mnt/data1/ljh/code/Graduation-Research/CogPath/evaluation/result-files/openhands/JacksonXml-5f/ToXmlGenerator/20261009-cogpath-agent-r2/workspace/target/jacoco/jacoco.csv",
+    "tests": {
+      "report_found": false
+    }
+  },
+  "latest_metrics": {
+    "BRANCH_COVERED": 71,
+    "BRANCH_MISSED": 145,
+    "LINE_COVERED": 181,
+    "LINE_MISSED": 287,
+    "branch_coverage": 32.870370370370374,
+    "found": true,
+    "jacoco_csv": "/mnt/data1/ljh/code/Graduation-Research/CogPath/evaluation/result-files/openhands/JacksonXml-5f/ToXmlGenerator/20261009-cogpath-agent-r2/workspace/target/jacoco/jacoco.csv",
+    "line_coverage": 38.675213675213676,
+    "tests": {
+      "errors": 0,
+      "failures": 0,
+      "report_found": true,
+      "skipped": 0,
+      "tests": 22
+    }
+  },
+  "latest_repair_agent_exit_code": 1,
+  "latest_repair_maven_exit_code": 0,
+  "latest_repair_run": "/mnt/data1/ljh/code/Graduation-Research/CogPath/evaluation/result-files/openhands/JacksonXml-5f/ToXmlGenerator/20261009-cogpath-agent-r2/repairs/20261009T134642Z",
+  "maven_timeout_seconds": 1200,
+  "metrics": {
+    "BRANCH_COVERED": 71,
+    "BRANCH_MISSED": 145,
+    "LINE_COVERED": 181,
+    "LINE_MISSED": 287,
+    "branch_coverage": 32.870370370370374,
+    "found": true,
+    "jacoco_csv": "/mnt/data1/ljh/code/Graduation-Research/CogPath/evaluation/result-files/openhands/JacksonXml-5f/ToXmlGenerator/20261009-cogpath-agent-r2/workspace/target/jacoco/jacoco.csv",
+    "line_coverage": 38.675213675213676,
+    "tests": {
+      "errors": 0,
+      "failures": 0,
+      "report_found": true,
+      "skipped": 0,
+      "tests": 22
+    }
+  },
+  "model_id": "openai/deepseek-flash",
+  "model_profile": "deepseek-v4.1-flash",
+  "openhands_max_iterations": 24,
+  "openhands_python": "/tmp/cogpath-uv-tools/openhands/bin/python",
+  "openhands_timeout_seconds": 1200,
+  "phase": "initial",
+  "project": "JacksonXml-5f",
+  "repairs": [
+    {
+      "agent_error": null,
+      "agent_exit_code": 1,
+      "agent_usage": {
+        "cache_read_tokens": 317440,
+        "completion_tokens": 3129,
+        "cost_available": false,
+        "execution_status": "ConversationExecutionStatus.ERROR",
+        "prompt_tokens": 334734,
+        "reasoning_tokens": 0,
+        "reported_cost": null,
+        "request_count": 16
+      },
+      "final_maven_error": null,
+      "final_maven_exit_code": 1,
+      "metrics": {
+        "found": false,
+        "jacoco_csv": "/mnt/data1/ljh/code/Graduation-Research/CogPath/evaluation/result-files/openhands/JacksonXml-5f/ToXmlGenerator/20261009-cogpath-agent-r2/workspace/target/jacoco/jacoco.csv",
+        "tests": {
+          "report_found": false
+        }
+      },
+      "run_dir": "/mnt/data1/ljh/code/Graduation-Research/CogPath/evaluation/result-files/openhands/JacksonXml-5f/ToXmlGenerator/20261009-cogpath-agent-r2/repairs/20261009T134242Z"
+    },
+    {
+      "agent_error": null,
+      "agent_exit_code": 1,
+      "agent_usage": {
+        "cache_read_tokens": 222336,
+        "completion_tokens": 2293,
+        "cost_available": false,
+        "execution_status": "ConversationExecutionStatus.ERROR",
+        "prompt_tokens": 247310,
+        "reasoning_tokens": 0,
+        "reported_cost": null,
+        "request_count": 12
+      },
+      "final_maven_error": null,
+      "final_maven_exit_code": 1,
+      "metrics": {
+        "found": false,
+        "jacoco_csv": "/mnt/data1/ljh/code/Graduation-Research/CogPath/evaluation/result-files/openhands/JacksonXml-5f/ToXmlGenerator/20261009-cogpath-agent-r2/workspace/target/jacoco/jacoco.csv",
+        "tests": {
+          "errors": 50,
+          "failures": 0,
+          "report_found": true,
+          "skipped": 0,
+          "tests": 72
+        }
+      },
+      "run_dir": "/mnt/data1/ljh/code/Graduation-Research/CogPath/evaluation/result-files/openhands/JacksonXml-5f/ToXmlGenerator/20261009-cogpath-agent-r2/repairs/20261009T134546Z"
+    },
+    {
+      "agent_error": null,
+      "agent_exit_code": 1,
+      "agent_usage": {
+        "cache_read_tokens": 540544,
+        "completion_tokens": 4090,
+        "cost_available": false,
+        "execution_status": "ConversationExecutionStatus.ERROR",
+        "prompt_tokens": 566224,
+        "reasoning_tokens": 0,
+        "reported_cost": null,
+        "request_count": 24
+      },
+      "final_maven_error": null,
+      "final_maven_exit_code": 0,
+      "metrics": {
+        "BRANCH_COVERED": 71,
+        "BRANCH_MISSED": 145,
+        "LINE_COVERED": 181,
+        "LINE_MISSED": 287,
+        "branch_coverage": 32.870370370370374,
+        "found": true,
+        "jacoco_csv": "/mnt/data1/ljh/code/Graduation-Research/CogPath/evaluation/result-files/openhands/JacksonXml-5f/ToXmlGenerator/20261009-cogpath-agent-r2/workspace/target/jacoco/jacoco.csv",
+        "line_coverage": 38.675213675213676,
+        "tests": {
+          "errors": 0,
+          "failures": 0,
+          "report_found": true,
+          "skipped": 0,
+          "tests": 22
+        }
+      },
+      "run_dir": "/mnt/data1/ljh/code/Graduation-Research/CogPath/evaluation/result-files/openhands/JacksonXml-5f/ToXmlGenerator/20261009-cogpath-agent-r2/repairs/20261009T134642Z"
+    }
+  ],
+  "runtime_image": "maven:3.9.9-eclipse-temurin-8",
+  "source": "src/main/java/com/fasterxml/jackson/dataformat/xml/ser/ToXmlGenerator.java",
+  "status": "repaired",
+  "test_file": "src/test/java/com/fasterxml/jackson/dataformat/xml/ser/ToXmlGeneratorTest.java",
+  "workflow": "cogpath",
+  "workspace": "/mnt/data1/ljh/code/Graduation-Research/CogPath/evaluation/result-files/openhands/JacksonXml-5f/ToXmlGenerator/20261009-cogpath-agent-r2/workspace"
+}

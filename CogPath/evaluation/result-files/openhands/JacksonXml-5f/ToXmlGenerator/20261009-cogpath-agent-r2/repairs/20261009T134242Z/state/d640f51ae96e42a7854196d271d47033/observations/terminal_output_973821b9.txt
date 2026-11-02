@@ -1,0 +1,988 @@
+[?2004l1192 src/test/java/com/fasterxml/jackson/dataformat/xml/ser/ToXmlGeneratorTest.java
+package com.fasterxml.jackson.dataformat.xml.ser;
+
+import java.io.*;
+import java.math.BigDecimal;
+import java.math.BigInteger;
+
+import javax.xml.namespace.QName;
+
+import org.junit.Test;
+
+import com.fasterxml.jackson.core.*;
+import com.fasterxml.jackson.dataformat.xml.XmlFactory;
+import com.fasterxml.jackson.dataformat.xml.util.DefaultXmlPrettyPrinter;
+
+import static org.junit.Assert.*;
+
+/**
+ * Direct tests for {@link ToXmlGenerator} exercising its output paths
+ * (attribute, unwrapped, pretty-printed, plain element, raw), lifecycle
+ * and configuration methods.
+ */
+public class ToXmlGeneratorTest
+{
+    private final QName NAME = new QName("", "value");
+    private final QName WRAPPER = new QName("", "Wrapper");
+
+    private ToXmlGenerator gen(Writer w) throws IOException {
+        return new XmlFactory().createGenerator(w);
+    }
+
+    private ToXmlGenerator prettyGen(Writer w) throws IOException {
+        XmlFactory f = new XmlFactory();
+        f.setPrettyPrinter(new DefaultXmlPrettyPrinter());
+        return f.createGenerator(w);
+    }
+
+    /*
+    /**********************************************************
+    /* Life-cycle: initGenerator
+    /**********************************************************
+     */
+
+    @Test
+    public void testInitGeneratorNoDeclaration() throws Exception {
+        StringWriter sw = new StringWriter();
+        ToXmlGenerator g = gen(sw);
+        g.initGenerator();
+        g.initGenerator(); // no-op: covers _initialized short-circuit
+        g.setNextName(NAME);
+        g.writeString("x");
+        g.close();
+        assertTrue(sw.toString().contains("x"));
+    }
+
+    @Test
+    public void testInitGeneratorWithDeclaration() throws Exception {
+        StringWriter sw = new StringWriter();
+        XmlFactory f = new XmlFactory();
+        f.enable(ToXmlGenerator.Feature.WRITE_XML_DECLARATION);
+        ToXmlGenerator g = f.createGenerator(sw);
+        g.initGenerator();
+        g.close();
+        assertTrue(sw.toString().contains("1.0"));
+    }
+
+    @Test
+    public void testInitGeneratorWith11Declaration() throws Exception {
+        StringWriter sw = new StringWriter();
+        XmlFactory f = new XmlFactory();
+        f.enable(ToXmlGenerator.Feature.WRITE_XML_1_1);
+        ToXmlGenerator g = f.createGenerator(sw);
+        g.initGenerator();
+        g.close();
+        assertTrue(sw.toString().contains("1.1"));
+    }
+
+    @Test
+    public void testInitGeneratorWithPrettyPrinter() throws Exception {
+        StringWriter sw = new StringWriter();
+        XmlFactory f = new XmlFactory();
+        f.enable(ToXmlGenerator.Feature.WRITE_XML_DECLARATION);
+        f.setPrettyPrinter(new DefaultXmlPrettyPrinter());
+        ToXmlGenerator g = f.createGenerator(sw);
+        g.initGenerator();
+        g.close();
+        assertTrue(sw.toString().contains("1.0"));
+    }
+
+    /*
+    /**********************************************************
+    /* Configuration accessors
+    /**********************************************************
+     */
+
+    @Test
+    public void testFeatureAccessorsAndConfigure() throws Exception {
+        ToXmlGenerator g = gen(new StringWriter());
+        assertFalse(g.isEnabled(ToXmlGenerator.Feature.WRITE_XML_DECLARATION));
+        assertSame(g, g.enable(ToXmlGenerator.Feature.WRITE_XML_DECLARATION));
+        assertTrue(g.isEnabled(ToXmlGenerator.Feature.WRITE_XML_DECLARATION));
+        assertSame(g, g.disable(ToXmlGenerator.Feature.WRITE_XML_DECLARATION));
+        assertFalse(g.isEnabled(ToXmlGenerator.Feature.WRITE_XML_DECLARATION));
+        assertSame(g, g.configure(ToXmlGenerator.Feature.WRITE_XML_DECLARATION, true));
+        assertTrue(g.isEnabled(ToXmlGenerator.Feature.WRITE_XML_DECLARATION));
+        assertSame(g, g.configure(ToXmlGenerator.Feature.WRITE_XML_DECLARATION, false));
+        assertFalse(g.isEnabled(ToXmlGenerator.Feature.WRITE_XML_DECLARATION));
+        assertTrue(g.canWriteFormattedNumbers());
+        assertEquals(-1, g.getOutputBuffered());
+        assertNotNull(g.getOutputTarget());
+        assertNotNull(g.getStaxWriter());
+        g.close();
+    }
+
+    @Test
+    public void testOverrideFormatFeatures() throws Exception {
+        ToXmlGenerator g = gen(new StringWriter());
+        int mask = ToXmlGenerator.Feature.WRITE_XML_DECLARATION.getMask();
+        JsonGenerator g2 = g.overrideFormatFeatures(mask, mask);
+        assertSame(g, g2);
+        assertTrue(g.isEnabled(ToXmlGenerator.Feature.WRITE_XML_DECLARATION));
+        assertTrue((g.getFormatFeatures() & mask) != 0);
+        g.overrideFormatFeatures(mask, mask); // no-op, old == new
+        assertTrue(g.isEnabled(ToXmlGenerator.Feature.WRITE_XML_DECLARATION));
+        g.overrideFormatFeatures(0, mask);
+        assertFalse(g.isEnabled(ToXmlGenerator.Feature.WRITE_XML_DECLARATION));
+        g.close();
+    }
+
+    @Test
+    public void testInRoot() throws Exception {
+        ToXmlGenerator g = gen(new StringWriter());
+        assertTrue(g.inRoot());
+        g.close();
+    }
+
+    @Test
+    public void testSetNextNameIfMissing() throws Exception {
+        ToXmlGenerator g = gen(new StringWriter());
+        assertTrue(g.setNextNameIfMissing(NAME));
+        assertFalse(g.setNextNameIfMissing(new QName("other")));
+        g.close();
+    }
+
+    /*
+    /**********************************************************
+    /* Wrapped values
+    /**********************************************************
+     */
+
+    @Test
+    public void testStartFinishWrappedValue() throws Exception {
+        StringWriter sw = new StringWriter();
+        ToXmlGenerator g = gen(sw);
+        g.startWrappedValue(WRAPPER, NAME);
+        g.writeString("abc");
+        g.finishWrappedValue(WRAPPER, NAME);
+        g.close();
+        assertTrue(sw.toString().contains("Wrapper"));
+    }
+
+    @Test
+    public void testStartFinishWrappedValueNoWrapper() throws Exception {
+        StringWriter sw = new StringWriter();
+        ToXmlGenerator g = gen(sw);
+        g.startWrappedValue(null, NAME);
+        g.writeString("abc");
+        g.finishWrappedValue(null, NAME);
+        g.close();
+        assertTrue(sw.toString().contains("abc"));
+    }
+
+    @Test
+    public void testStartFinishWrappedValuePretty() throws Exception {
+        StringWriter sw = new StringWriter();
+        ToXmlGenerator g = prettyGen(sw);
+        g.startWrappedValue(WRAPPER, NAME);
+        g.writeString("abc");
+        g.finishWrappedValue(WRAPPER, NAME);
+        g.close();
+        assertTrue(sw.toString().contains("Wrapper"));
+    }
+
+    @Test
+    public void testWriteRepeatedFieldName() throws Exception {
+        StringWriter sw = new StringWriter();
+        ToXmlGenerator g = gen(sw);
+        g.setNextName(NAME);
+        g.writeRepeatedFieldName();
+        g.writeString("a");
+        g.close();
+        assertTrue(sw.toString().contains("value"));
+    }
+
+    @Test
+    public void testWriteRepeatedFieldNameError() throws Exception {
+        ToXmlGenerator g = gen(new StringWriter());
+        g.setNextName(NAME);
+        g.writeFieldName("field");
+        try {
+            g.writeRepeatedFieldName();
+            fail("Should have thrown");
+        } catch (JsonGenerationException e) {
+            // expected
+        }
+        g.close();
+    }
+
+    /*
+    /**********************************************************
+    /* Field names
+    /**********************************************************
+     */
+
+    @Test
+    public void testWriteFieldNameNullNextName() throws Exception {
+        StringWriter sw = new StringWriter();
+        ToXmlGenerator g = gen(sw);
+        g.writeStartObject();
+        g.writeFieldName("a");
+        g.writeString("b");
+        g.writeEndObject();
+        g.close();
+        assertTrue(sw.toString().contains("a"));
+    }
+
+    @Test
+    public void testWriteFieldNameWithNextName() throws Exception {
+        ToXmlGenerator g = gen(new StringWriter());
+        g.setNextName(new QName("urn:x", "root"));
+        g.writeFieldName("a");
+        g.close();
+    }
+
+    @Test
+    public void testWriteFieldNameExpectedValue() throws Exception {
+        ToXmlGenerator g = gen(new StringWriter());
+        g.writeFieldName("a");
+        try {
+            g.writeFieldName("b");
+            fail("Should have thrown");
+        } catch (JsonGenerationException e) {
+            // expected
+        }
+        g.close();
+    }
+
+    @Test
+    public void testWriteStringField() throws Exception {
+        StringWriter sw = new StringWriter();
+        ToXmlGenerator g = gen(sw);
+        g.writeStringField("field", "text");
+        g.close();
+        assertTrue(sw.toString().contains("text"));
+    }
+
+    @Test
+    public void testWriteFieldNameSerializableString() throws Exception {
+        ToXmlGenerator g = gen(new StringWriter());
+        g.writeFieldName(new SerializedString("abc"));
+        g.close();
+    }
+
+    /*
+    /**********************************************************
+    /* Structural output
+    /**********************************************************
+     */
+
+    @Test
+    public void testWriteStartEndArrayPlain() throws Exception {
+        StringWriter sw = new StringWriter();
+        ToXmlGenerator g = gen(sw);
+        g.setNextName(new QName("array"));
+        g.writeStartArray();
+        g.writeString("x");
+        g.writeEndArray();
+        g.close();
+    }
+
+    @Test
+    public void testWriteStartEndArrayPretty() throws Exception {
+        StringWriter sw = new StringWriter();
+        ToXmlGenerator g = prettyGen(sw);
+        g.setNextName(new QName("root"));
+        g.writeStartObject();
+        g.setNextName(new QName("array"));
+        g.writeStartArray();
+        g.setNextName(NAME);
+        g.writeString("x");
+        g.writeEndArray();
+        g.writeEndObject();
+        g.close();
+    }
+
+    @Test
+    public void testWriteEndArrayError() throws Exception {
+        ToXmlGenerator g = gen(new StringWriter());
+        try {
+            g.writeEndArray();
+            fail("Should have thrown");
+        } catch (JsonGenerationException e) {
+            // expected
+        }
+        g.close();
+    }
+
+    @Test
+    public void testWriteStartEndObjectPlain() throws Exception {
+        StringWriter sw = new StringWriter();
+        ToXmlGenerator g = gen(sw);
+        g.setNextName(new QName("root"));
+        g.writeStartObject();
+        g.writeStringField("a", "b");
+        g.writeEndObject();
+        g.close();
+        assertTrue(sw.toString().contains("root"));
+    }
+
+    @Test
+    public void testWriteStartEndObjectPretty() throws Exception {
+        StringWriter sw = new StringWriter();
+        ToXmlGenerator g = prettyGen(sw);
+        g.setNextName(new QName("root"));
+        g.writeStartObject();
+        g.setNextName(NAME);
+        g.writeString("b");
+        g.writeEndObject();
+        g.close();
+        assertTrue(sw.toString().contains("root"));
+    }
+
+    @Test
+    public void testWriteEndObjectPrettyWithAttribute() throws Exception {
+        StringWriter sw = new StringWriter();
+        ToXmlGenerator g = prettyGen(sw);
+        g.setNextName(new QName("root"));
+        g.writeStartObject();
+        g.setNextName(new QName("attr"));
+        g.setNextIsAttribute(true);
+        g.writeString("v");
+        g.writeEndObject();
+        g.close();
+        assertTrue(sw.toString().contains("attr=\"v\""));
+    }
+
+    @Test
+    public void testHandleStartObjectMissingName() throws Exception {
+        ToXmlGenerator g = gen(new StringWriter());
+        try {
+            g.writeStartObject();
+            fail("Should have thrown");
+        } catch (IllegalStateException e) {
+            // expected
+        }
+        g.close();
+    }
+
+    @Test
+    public void testWriteEndObjectError() throws Exception {
+        ToXmlGenerator g = gen(new StringWriter());
+        try {
+            g.writeEndObject();
+            fail("Should have thrown");
+        } catch (JsonGenerationException e) {
+            // expected
+        }
+        g.close();
+    }
+
+    @Test
+    public void testHandleEndObjectEmptyStack() throws Exception {
+        ToXmlGenerator g = gen(new StringWriter());
+        try {
+            g._handleEndObject();
+            fail("Should have thrown");
+        } catch (JsonGenerationException e) {
+            // expected
+        }
+        g.close();
+    }
+
+    /*
+    /**********************************************************
+    /* Text value output variants
+    /**********************************************************
+     */
+
+    @Test
+    public void testWriteStringAttribute() throws Exception {
+        StringWriter sw = new StringWriter();
+        ToXmlGenerator g = gen(sw);
+        g.setNextName(new QName("attr"));
+        g.setNextIsAttribute(true);
+        g.writeString("v");
+        g.close();
+        assertTrue(sw.toString().contains("attr=\"v\""));
+    }
+
+    @Test
+    public void testWriteStringUnwrappedCData() throws Exception {
+        StringWriter sw = new StringWriter();
+        ToXmlGenerator g = gen(sw);
+        g.setNextName(NAME);
+        g.setNextIsUnwrapped(true);
+        g.setNextIsCData(true);
+        g.writeString("v");
+        g.close();
+        assertTrue(sw.toString().contains("CDATA"));
+    }
+
+    @Test
+    public void testWriteStringUnwrappedPlain() throws Exception {
+        StringWriter sw = new StringWriter();
+        ToXmlGenerator g = gen(sw);
+        g.setNextName(NAME);
+        g.setNextIsUnwrapped(true);
+        g.writeString("v");
+        g.close();
+        assertTrue(sw.toString().contains("v"));
+    }
+
+    @Test
+    public void testWriteStringPretty() throws Exception {
+        StringWriter sw = new StringWriter();
+        ToXmlGenerator g = prettyGen(sw);
+        g.setNextName(NAME);
+        g.writeString("v");
+        g.close();
+        assertTrue(sw.toString().contains("v"));
+    }
+
+    @Test
+    public void testWriteStringElementCData() throws Exception {
+        StringWriter sw = new StringWriter();
+        ToXmlGenerator g = gen(sw);
+        g.setNextName(NAME);
+        g.setNextIsCData(true);
+        g.writeString("v");
+        g.close();
+        assertTrue(sw.toString().contains("CDATA"));
+    }
+
+    @Test
+    public void testWriteStringElementPlain() throws Exception {
+        StringWriter sw = new StringWriter();
+        ToXmlGenerator g = gen(sw);
+        g.setNextName(NAME);
+        g.writeString("v");
+        g.close();
+        assertTrue(sw.toString().contains(">v<"));
+    }
+
+    @Test
+    public void testWriteStringMissingName() throws Exception {
+        ToXmlGenerator g = gen(new StringWriter());
+        try {
+            g.writeString("v");
+            fail("Should have thrown");
+        } catch (IllegalStateException e) {
+            // expected
+        }
+        g.close();
+    }
+
+    @Test
+    public void testWriteStringCharArrayVariants() throws Exception {
+        char[] buf = new char[] {'h', 'e', 'l', 'l', 'o'};
+
+        StringWriter sw = new <response clipped><NOTE>Due to the max output limit, only part of the full response has been shown to you.</NOTE>skips arraycopy
+        StringWriter sw = new StringWriter();
+        ToXmlGenerator g = gen(sw);
+        g.setNextName(new QName("attr"));
+        g.setNextIsAttribute(true);
+        g.writeBinary(Base64Variants.getDefaultVariant(), new byte[] {9}, 1, 0);
+        g.close();
+        assertTrue(sw.toString().contains("attr="));
+    }
+
+    @Test
+    public void testWriteBinaryUnwrapped() throws Exception {
+        StringWriter sw = new StringWriter();
+        ToXmlGenerator g = gen(sw);
+        g.setNextName(NAME);
+        g.setNextIsUnwrapped(true);
+        g.writeBinary(Base64Variants.getDefaultVariant(), new byte[] {1, 2}, 0, 2);
+        g.close();
+        assertTrue(sw.toString().length() > 0);
+    }
+
+    @Test
+    public void testWriteBinaryPretty() throws Exception {
+        StringWriter sw = new StringWriter();
+        ToXmlGenerator g = prettyGen(sw);
+        g.setNextName(NAME);
+        g.writeBinary(Base64Variants.getDefaultVariant(), new byte[] {1, 2, 3}, 0, 3);
+        g.close();
+        assertTrue(sw.toString().length() > 0);
+    }
+
+    @Test
+    public void testWriteBinaryPlain() throws Exception {
+        StringWriter sw = new StringWriter();
+        ToXmlGenerator g = gen(sw);
+        g.setNextName(NAME);
+        g.writeBinary(Base64Variants.getDefaultVariant(), new byte[] {1, 2, 3}, 0, 3);
+        g.close();
+        assertTrue(sw.toString().contains("value"));
+    }
+
+    @Test
+    public void testWriteBinaryMissingName() throws Exception {
+        ToXmlGenerator g = gen(new StringWriter());
+        try {
+            g.writeBinary(Base64Variants.getDefaultVariant(), new byte[] {1}, 0, 1);
+            fail("Should have thrown");
+        } catch (IllegalStateException e) {
+            // expected
+        }
+        g.close();
+    }
+
+    /*
+    /**********************************************************
+    /* Booleans, null
+    /**********************************************************
+     */
+
+    @Test
+    public void testWriteBooleanAttribute() throws Exception {
+        StringWriter sw = new StringWriter();
+        ToXmlGenerator g = gen(sw);
+        g.setNextName(new QName("attr"));
+        g.setNextIsAttribute(true);
+        g.writeBoolean(true);
+        g.close();
+        assertTrue(sw.toString().contains("attr=\"true\""));
+    }
+
+    @Test
+    public void testWriteBooleanUnwrapped() throws Exception {
+        StringWriter sw = new StringWriter();
+        ToXmlGenerator g = gen(sw);
+        g.setNextName(NAME);
+        g.setNextIsUnwrapped(true);
+        g.writeBoolean(true);
+        g.close();
+        assertTrue(sw.toString().contains("true"));
+    }
+
+    @Test
+    public void testWriteBooleanPretty() throws Exception {
+        StringWriter sw = new StringWriter();
+        ToXmlGenerator g = prettyGen(sw);
+        g.setNextName(NAME);
+        g.writeBoolean(true);
+        g.close();
+        assertTrue(sw.toString().contains("true"));
+    }
+
+    @Test
+    public void testWriteBooleanPlain() throws Exception {
+        StringWriter sw = new StringWriter();
+        ToXmlGenerator g = gen(sw);
+        g.setNextName(NAME);
+        g.writeBoolean(false);
+        g.close();
+        assertTrue(sw.toString().contains("false"));
+    }
+
+    @Test
+    public void testWriteBooleanMissingName() throws Exception {
+        ToXmlGenerator g = gen(new StringWriter());
+        try {
+            g.writeBoolean(true);
+            fail("Should have thrown");
+        } catch (IllegalStateException e) {
+            // expected
+        }
+        g.close();
+    }
+
+    @Test
+    public void testWriteNullVariants() throws Exception {
+        // attribute
+        StringWriter sw = new StringWriter();
+        ToXmlGenerator g = gen(sw);
+        g.setNextName(new QName("attr"));
+        g.setNextIsAttribute(true);
+        g.writeNull();
+        g.close();
+
+        // unwrapped
+        sw = new StringWriter();
+        g = gen(sw);
+        g.setNextName(NAME);
+        g.setNextIsUnwrapped(true);
+        g.writeNull();
+        g.close();
+
+        // pretty
+        sw = new StringWriter();
+        g = prettyGen(sw);
+        g.setNextName(NAME);
+        g.writeNull();
+        g.close();
+        assertTrue(sw.toString().contains("value"));
+
+        // plain
+        sw = new StringWriter();
+        g = gen(sw);
+        g.setNextName(NAME);
+        g.writeNull();
+        g.close();
+        assertTrue(sw.toString().contains("value"));
+
+        // missing name
+        g = gen(new StringWriter());
+        try {
+            g.writeNull();
+            fail("Should have thrown");
+        } catch (IllegalStateException e) {
+            // expected
+        }
+        g.close();
+    }
+
+    /*
+    /**********************************************************
+    /* Numbers
+    /**********************************************************
+     */
+
+    @Test
+    public void testWriteIntVariants() throws Exception {
+        StringWriter sw = new StringWriter();
+        ToXmlGenerator g = gen(sw);
+        g.setNextName(new QName("attr"));
+        g.setNextIsAttribute(true);
+        g.writeNumber(42);
+        g.close();
+        assertTrue(sw.toString().contains("attr=\"42\""));
+
+        sw = new StringWriter();
+        g = gen(sw);
+        g.setNextName(NAME);
+        g.setNextIsUnwrapped(true);
+        g.writeNumber(42);
+        g.close();
+        assertTrue(sw.toString().contains("42"));
+
+        sw = new StringWriter();
+        g = prettyGen(sw);
+        g.setNextName(NAME);
+        g.writeNumber(42);
+        g.close();
+        assertTrue(sw.toString().contains("42"));
+
+        sw = new StringWriter();
+        g = gen(sw);
+        g.setNextName(NAME);
+        g.writeNumber(42);
+        g.close();
+        assertTrue(sw.toString().contains("42"));
+
+        g = gen(new StringWriter());
+        try { g.writeNumber(1); fail(); } catch (IllegalStateException e) {}
+        g.close();
+    }
+
+    @Test
+    public void testWriteLongVariants() throws Exception {
+        StringWriter sw = new StringWriter();
+        ToXmlGenerator g = gen(sw);
+        g.setNextName(new QName("attr"));
+        g.setNextIsAttribute(true);
+        g.writeNumber(42L);
+        g.close();
+        assertTrue(sw.toString().contains("42"));
+
+        sw = new StringWriter();
+        g = gen(sw);
+        g.setNextName(NAME);
+        g.setNextIsUnwrapped(true);
+        g.writeNumber(42L);
+        g.close();
+
+        sw = new StringWriter();
+        g = prettyGen(sw);
+        g.setNextName(NAME);
+        g.writeNumber(42L);
+        g.close();
+
+        sw = new StringWriter();
+        g = gen(sw);
+        g.setNextName(NAME);
+        g.writeNumber(42L);
+        g.close();
+        assertTrue(sw.toString().contains("42"));
+
+        g = gen(new StringWriter());
+        try { g.writeNumber(1L); fail(); } catch (IllegalStateException e) {}
+        g.close();
+    }
+
+    @Test
+    public void testWriteDoubleVariants() throws Exception {
+        StringWriter sw = new StringWriter();
+        ToXmlGenerator g = gen(sw);
+        g.setNextName(new QName("attr"));
+        g.setNextIsAttribute(true);
+        g.writeNumber(1.5d);
+        g.close();
+        assertTrue(sw.toString().contains("1.5"));
+
+        sw = new StringWriter();
+        g = gen(sw);
+        g.setNextName(NAME);
+        g.setNextIsUnwrapped(true);
+        g.writeNumber(1.5d);
+        g.close();
+
+        sw = new StringWriter();
+        g = prettyGen(sw);
+        g.setNextName(NAME);
+        g.writeNumber(1.5d);
+        g.close();
+
+        sw = new StringWriter();
+        g = gen(sw);
+        g.setNextName(NAME);
+        g.writeNumber(1.5d);
+        g.close();
+        assertTrue(sw.toString().contains("1.5"));
+
+        g = gen(new StringWriter());
+        try { g.writeNumber(1.5d); fail(); } catch (IllegalStateException e) {}
+        g.close();
+    }
+
+    @Test
+    public void testWriteFloatVariants() throws Exception {
+        StringWriter sw = new StringWriter();
+        ToXmlGenerator g = gen(sw);
+        g.setNextName(new QName("attr"));
+        g.setNextIsAttribute(true);
+        g.writeNumber(2.5f);
+        g.close();
+        assertTrue(sw.toString().contains("2.5"));
+
+        sw = new StringWriter();
+        g = gen(sw);
+        g.setNextName(NAME);
+        g.setNextIsUnwrapped(true);
+        g.writeNumber(2.5f);
+        g.close();
+
+        sw = new StringWriter();
+        g = prettyGen(sw);
+        g.setNextName(NAME);
+        g.writeNumber(2.5f);
+        g.close();
+
+        sw = new StringWriter();
+        g = gen(sw);
+        g.setNextName(NAME);
+        g.writeNumber(2.5f);
+        g.close();
+        assertTrue(sw.toString().contains("2.5"));
+
+        g = gen(new StringWriter());
+        try { g.writeNumber(2.5f); fail(); } catch (IllegalStateException e) {}
+        g.close();
+    }
+
+    @Test
+    public void testWriteBigDecimalNull() throws Exception {
+        StringWriter sw = new StringWriter();
+        ToXmlGenerator g = gen(sw);
+        g.setNextName(NAME);
+        g.writeNumber((BigDecimal) null);
+        g.close();
+    }
+
+    @Test
+    public void testWriteBigDecimalVariants() throws Exception {
+        BigDecimal dec = new BigDecimal("123.45");
+
+        // attribute, usePlain=true
+        StringWriter sw = new StringWriter();
+        ToXmlGenerator g = gen(sw);
+        g.enable(JsonGenerator.Feature.WRITE_BIGDECIMAL_AS_PLAIN);
+        g.setNextName(new QName("attr"));
+        g.setNextIsAttribute(true);
+        g.writeNumber(dec);
+        g.close();
+        assertTrue(sw.toString().contains("123.45"));
+
+        // attribute, usePlain=false
+        sw = new StringWriter();
+        g = gen(sw);
+        g.setNextName(new QName("attr"));
+        g.setNextIsAttribute(true);
+        g.writeNumber(dec);
+        g.close();
+        assertTrue(sw.toString().contains("123.45"));
+
+        // unwrapped, usePlain=true
+        sw = new StringWriter();
+        g = gen(sw);
+        g.enable(JsonGenerator.Feature.WRITE_BIGDECIMAL_AS_PLAIN);
+        g.setNextName(NAME);
+        g.setNextIsUnwrapped(true);
+        g.writeNumber(dec);
+        g.close();
+        assertTrue(sw.toString().contains("123.45"));
+
+        // unwrapped, usePlain=false
+        sw = new StringWriter();
+        g = gen(sw);
+        g.setNextName(NAME);
+        g.setNextIsUnwrapped(true);
+        g.writeNumber(dec);
+        g.close();
+        assertTrue(sw.toString().contains("123.45"));
+
+        // pretty
+        sw = new StringWriter();
+        g = prettyGen(sw);
+        g.setNextName(NAME);
+        g.writeNumber(dec);
+        g.close();
+        assertTrue(sw.toString().contains("123.45"));
+
+        // plain, usePlain=true
+        sw = new StringWriter();
+        g = gen(sw);
+        g.enable(JsonGenerator.Feature.WRITE_BIGDECIMAL_AS_PLAIN);
+        g.setNextName(NAME);
+        g.writeNumber(dec);
+        g.close();
+        assertTrue(sw.toString().contains("123.45"));
+
+        // plain, usePlain=false
+        sw = new StringWriter();
+        g = gen(sw);
+        g.setNextName(NAME);
+        g.writeNumber(dec);
+        g.close();
+        assertTrue(sw.toString().contains("123.45"));
+
+        // missing name
+        g = gen(new StringWriter());
+        try { g.writeNumber(dec); fail(); } catch (IllegalStateException e) {}
+        g.close();
+    }
+
+    @Test
+    public void testWriteBigIntegerVariants() throws Exception {
+        BigInteger big = new BigInteger("12345678901234567890");
+
+        // null
+        ToXmlGenerator g = gen(new StringWriter());
+        g.setNextName(NAME);
+        g.writeNumber((BigInteger) null);
+        g.close();
+
+        // attribute
+        StringWriter sw = new StringWriter();
+        g = gen(sw);
+        g.setNextName(new QName("attr"));
+        g.setNextIsAttribute(true);
+        g.writeNumber(big);
+        g.close();
+        assertTrue(sw.toString().contains("12345678901234567890"));
+
+        // unwrapped
+        sw = new StringWriter();
+        g = gen(sw);
+        g.setNextName(NAME);
+        g.setNextIsUnwrapped(true);
+        g.writeNumber(big);
+        g.close();
+        assertTrue(sw.toString().contains("12345678901234567890"));
+
+        // pretty
+        sw = new StringWriter();
+        g = prettyGen(sw);
+        g.setNextName(NAME);
+        g.writeNumber(big);
+        g.close();
+        assertTrue(sw.toString().contains("12345678901234567890"));
+
+        // plain
+        sw = new StringWriter();
+        g = gen(sw);
+        g.setNextName(NAME);
+        g.writeNumber(big);
+        g.close();
+        assertTrue(sw.toString().contains("12345678901234567890"));
+
+        // missing name
+        g = gen(new StringWriter());
+        try { g.writeNumber(big); fail(); } catch (IllegalStateException e) {}
+        g.close();
+    }
+
+    @Test
+    public void testWriteNumberString() throws Exception {
+        StringWriter sw = new StringWriter();
+        ToXmlGenerator g = gen(sw);
+        g.setNextName(NAME);
+        g.writeNumber("123");
+        g.close();
+        assertTrue(sw.toString().contains("123"));
+    }
+
+    @Test
+    public void testVerifyValueWriteExpectName() throws Exception {
+        ToXmlGenerator g = gen(new StringWriter());
+        g.setNextName(new QName("root"));
+        g.writeStartObject();
+        try {
+            // object context expects a field name; a value write is illegal
+            g.writeString("v");
+            fail("Should have thrown");
+        } catch (JsonGenerationException e) {
+            // expected
+        }
+        g.close();
+    }
+
+    /*
+    /**********************************************************
+    /* flush / close
+    /**********************************************************
+     */
+
+    @Test
+    public void testFlush() throws Exception {
+        StringWriter sw = new StringWriter();
+        ToXmlGenerator g = gen(sw);
+        g.setNextName(NAME);
+        g.writeString("v");
+        g.flush();
+        // disable then flush is a no-op
+        g.disable(JsonGenerator.Feature.FLUSH_PASSED_TO_STREAM);
+        g.flush();
+        g.close();
+        assertTrue(sw.toString().contains("v"));
+    }
+
+    @Test
+    public void testCloseWithOpenArray() throws Exception {
+        StringWriter sw = new StringWriter();
+        ToXmlGenerator g = gen(sw);
+        g.setNextName(new QName("array"));
+        g.writeStartArray();
+        g.close();
+    }
+
+    @Test
+    public void testCloseWithOpenObject() throws Exception {
+        StringWriter sw = new StringWriter();
+        ToXmlGenerator g = gen(sw);
+        g.setNextName(new QName("root"));
+        g.writeStartObject();
+        g.setNextName(NAME);
+        g.writeString("v");
+        g.close();
+    }
+
+    @Test
+    public void testCloseWithoutAutoCloseJsonContent() throws Exception {
+        StringWriter sw = new StringWriter();
+        ToXmlGenerator g = gen(sw);
+        g.disable(JsonGenerator.Feature.AUTO_CLOSE_JSON_CONTENT);
+        g.setNextName(new QName("root"));
+        g.writeStartObject();
+        g.setNextName(NAME);
+        g.writeString("v");
+        g.close();
+    }
+}
+[?2004h
+[The command completed with exit code 0.]
+[Current working directory: /workspace]
+[Command finished with exit code 0]

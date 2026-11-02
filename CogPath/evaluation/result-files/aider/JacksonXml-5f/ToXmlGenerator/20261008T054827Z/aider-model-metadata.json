@@ -1,0 +1,9 @@
+{
+  "openai/deepseek-flash": {
+    "litellm_provider": "openai",
+    "max_input_tokens": 1048576,
+    "max_output_tokens": 8192,
+    "max_tokens": 8192,
+    "mode": "chat"
+  }
+}

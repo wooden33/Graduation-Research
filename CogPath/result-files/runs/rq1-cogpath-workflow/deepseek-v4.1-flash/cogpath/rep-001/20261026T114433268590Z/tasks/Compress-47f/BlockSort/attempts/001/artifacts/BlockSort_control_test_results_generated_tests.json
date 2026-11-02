@@ -1,0 +1,14 @@
+{
+  "created_at": "2026-10-27T02:36:17+00:00",
+  "junit_version": 4,
+  "project_directory": "/mnt/data1/ljh/code/Graduation-Research/CogPath/result-files/runs/rq1-cogpath-workflow/deepseek-v4.1-flash/cogpath/rep-001/20261026T114433268590Z/workspaces/Compress-47f",
+  "schema_version": 1,
+  "scope": "final_test_class_including_existing_methods",
+  "source_relative_path": "src/main/java/org/apache/commons/compress/compressors/bzip2/BlockSort.java",
+  "source_sha256": "371cefec365975de1063fb5798a2f3cd719e7207bcf9e5836a7b39f251c95c28",
+  "target_class": "org.apache.commons.compress.compressors.bzip2.BlockSort",
+  "test_class": "org.apache.commons.compress.compressors.bzip2.BlockSortTest",
+  "test_file": "BlockSort_control_test_results_generated_tests/BlockSortTest.java",
+  "test_relative_path": "src/test/java/org/apache/commons/compress/compressors/bzip2/BlockSortTest.java",
+  "test_sha256": "84f3a5b4cbbb22b7763d04fd7de85affb76402a7d7428e2b891dda9718f7f759"
+}

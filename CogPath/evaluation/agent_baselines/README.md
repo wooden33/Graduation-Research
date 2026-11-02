@@ -7,6 +7,22 @@ the original subject tree.
 
 ## Agent architecture
 
+The optional [multi-agent prototype](../../docs/evidence_multi_agent_runtime.md) uses
+`--agent-architecture multi --evidence-mode gate`. Three independent SDK conversations
+analyze intent/assertions, implement tests and propose isolated mutation challenges.
+A code controller owns validation, version checks and one global LLM-call budget.
+Install `requirements-multi-agent.txt` in the separate Python 3.12+ SDK environment.
+The `evidence_multi_agent.json` study is a pilot; its variants have different completion
+obligations and do not replace the planned controlled ablations.
+
+The optional [Evidence Graph experiment](../../docs/evidence_graph.md) is enabled
+with `--evidence-mode observe|gate`. Its manifest-backed entrypoint is
+`evidence_study.py --variant baseline|observe|gate --project ... --class ...`.
+Use `--resolve-only` to inspect study factors or `--prepare-only` to copy one
+subject without calling a model. Observe and gate use the same constrained source
+reading, test editing, and fixed validation tools; gate enforces repair/finish
+obligations. The default `off` retains the original CLI agent.
+
 For the current component diagram, execution flow, isolation boundaries, artifact
 layout, and CogPath integration limits, see
 [ABWS architecture](../../docs/abws_architecture.md). The earlier

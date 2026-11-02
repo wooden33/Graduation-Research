@@ -1,0 +1,24 @@
+{
+  "supervisor_pid": 3384805,
+  "runner_pid": 3384804,
+  "command": [
+    "/mnt/data1/ljh/miniconda3/envs/panta-env/bin/python",
+    "-u",
+    "evaluation/experiment.py",
+    "run",
+    "--study",
+    "evaluation/experiments/studies/rq1_cogpath_workflow.yaml",
+    "--variant",
+    "cogpath",
+    "--model",
+    "deepseek-v4.1-flash",
+    "--solver-model",
+    "deepseek-v4.1-flash",
+    "--repeat",
+    "3",
+    "--quiet"
+  ],
+  "cwd": "/mnt/data1/ljh/code/Graduation-Research/CogPath",
+  "started_at": 1793181026.0713983,
+  "status": "running"
+}

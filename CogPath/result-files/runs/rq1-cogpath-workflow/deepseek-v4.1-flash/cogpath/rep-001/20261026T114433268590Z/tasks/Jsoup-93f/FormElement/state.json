@@ -1,0 +1,36 @@
+{
+  "artifacts": "/mnt/data1/ljh/code/Graduation-Research/CogPath/result-files/runs/rq1-cogpath-workflow/deepseek-v4.1-flash/cogpath/rep-001/20261026T114433268590Z/tasks/Jsoup-93f/FormElement/attempts/001/artifacts",
+  "attempt": 1,
+  "class": "FormElement",
+  "config": "/mnt/data1/ljh/code/Graduation-Research/CogPath/result-files/runs/rq1-cogpath-workflow/deepseek-v4.1-flash/cogpath/rep-001/20261026T114433268590Z/tasks/Jsoup-93f/FormElement/attempts/001/config.ini",
+  "duration_s": 100.81,
+  "exit_code": 0,
+  "finished_at": "2026-10-27T01:36:55Z",
+  "metrics": {
+    "cogpath_run_summary_version": 1,
+    "coverage": {
+      "branch": 96.67,
+      "line": 100.0
+    },
+    "extra": {
+      "generated_test_manifest": "/mnt/data1/ljh/code/Graduation-Research/CogPath/result-files/runs/rq1-cogpath-workflow/deepseek-v4.1-flash/cogpath/rep-001/20261026T114433268590Z/tasks/Jsoup-93f/FormElement/attempts/001/artifacts/FormElement_control_test_results_generated_tests.json"
+    },
+    "failures_by_reason": {
+      "Test failure: compile": 2
+    },
+    "generated_at": "2026-10-27T01:36:55+00:00",
+    "iterations": 1,
+    "report": "FormElement_control_test_results",
+    "tests_failed": 2,
+    "tests_info": 3,
+    "tests_passed": 8,
+    "tests_total": 10,
+    "tokens_total": 21759
+  },
+  "project": "Jsoup-93f",
+  "report_exists": true,
+  "report_file": "FormElement_control_test_results.html",
+  "report_path": "/mnt/data1/ljh/code/Graduation-Research/CogPath/result-files/runs/rq1-cogpath-workflow/deepseek-v4.1-flash/cogpath/rep-001/20261026T114433268590Z/tasks/Jsoup-93f/FormElement/attempts/001/artifacts/FormElement_control_test_results.html",
+  "started_at": "2026-10-27T01:35:14Z",
+  "status": "completed"
+}

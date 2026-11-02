@@ -51,6 +51,8 @@ import shutil
 import subprocess
 import sys
 import time
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from threading import Event
 from pathlib import Path
 from typing import Any, Dict, Iterable, Iterator, List, Mapping, Optional, Sequence, Tuple
 
@@ -275,6 +277,11 @@ def iter_subject_files(dataset: Sequence[Mapping[str, str]]) -> Iterator[Tuple[s
         by_project.setdefault(row["project"], {})[row["class"]] = row["complexity"]
 
     for project, classmap in by_project.items():
+        from candidate_projects.adapter import projects as candidate_projects, source_item
+        if project in candidate_projects():
+            for name, complexity in classmap.items():
+                yield project, source_item(project, name), complexity
+            continue
         index = EVAL_DIR / "defects4j-codefiles" / "{}-codefiles.json".format(project)
         if not index.exists():
             print("  ! missing index {}, skipping {} classes".format(index.name, len(classmap)))
@@ -405,6 +412,12 @@ def _atomic_json(path: Path, payload: Mapping[str, Any]) -> None:
 def _copy_workspace_project(project: str, project_dir: str, run_dir: Path) -> Path:
     """Create one clean, run-local copy of a Defects4J project."""
     workspace = run_dir / "workspaces" / _safe_slug(project)
+    from candidate_projects.adapter import projects as candidate_projects, prepare
+    candidates = candidate_projects()
+    if project in candidates:
+        if workspace.exists():
+            return workspace / candidates[project]["module"]
+        return prepare(project, workspace)
     if workspace.exists():
         return workspace
     source = (REPO_ROOT / project_dir).resolve()
@@ -448,6 +461,12 @@ def _prepare_task_snapshot(test_path: Path, task_dir: Path) -> Dict[str, Any]:
 
 
 def cmd_run(args: argparse.Namespace) -> int:
+    if args.start_repetition < 1:
+        print("--start-repetition must be at least 1", file=sys.stderr)
+        return 2
+    if args.jobs < 1:
+        print("--jobs must be at least 1", file=sys.stderr)
+        return 2
     study = load_study(Path(args.study))
     dataset_path = dataset_path_for(study, args.dataset)
     dataset = read_classes(dataset_path)
@@ -473,7 +492,7 @@ def cmd_run(args: argparse.Namespace) -> int:
         (variant, model, repetition)
         for variant in variants
         for model in models
-        for repetition in range(repetitions)
+        for repetition in range(args.start_repetition - 1, args.start_repetition - 1 + repetitions)
     ]
 
     if (args.resume or args.run_dir) and len(planned) != 1:
@@ -589,12 +608,18 @@ def cmd_run(args: argparse.Namespace) -> int:
         run_metadata["last_started_at"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
         _atomic_json(run_dir / "run.json", run_metadata)
 
-        for task_index, (project, src_file, max_cc) in enumerate(selected_tasks, start=1):
+        # A project owns its mutable Maven workspace. Different projects may run
+        # concurrently; classes sharing a project are always executed serially.
+        def run_task(task_index, project, src_file, max_cc):
             class_name = src_file["src_name"]
             class_cfg = subject_config(
                 src_file, project, max_cc, prompt_type,
             )
-            class_cfg.update(validated)
+            class_cfg.update({key:value for key,value in validated.items()
+                              if key not in SUBJECT_KEYS or key == "maximum_iterations"})
+            if src_file.get("candidate_id"):
+                class_cfg["additional_instructions"] = (class_cfg.get("additional_instructions", "") +
+                    "\nUse JUnit {} and the existing test skeleton imports; do not mix JUnit major versions.".format(class_cfg["junit_version"]))
             if "maximum_iterations" not in raw_cfg:
                 # Historical behaviour: each class's iteration budget was its own
                 # cyclomatic complexity, not a uniform value.  A manifest that sets
@@ -627,17 +652,15 @@ def cmd_run(args: argparse.Namespace) -> int:
                 and previous_report.is_file()
                 and not args.force
             ):
-                skipped += 1
                 print("  [{}/{}] skip {} ({})".format(task_index, len(selected_tasks), class_name, project))
-                continue
+                return "skipped"
 
             try:
                 full_cfg, _ = normalise_and_validate(class_cfg)
             except ConfigError as exc:
                 print("  ! {} has an invalid config:".format(class_name), file=sys.stderr)
                 print(str(exc), file=sys.stderr)
-                failed += 1
-                continue
+                return "failed"
 
             attempt_number = int(state.get("attempt", 0)) + 1
             attempt_dir = task_dir / "attempts" / "{:03d}".format(attempt_number)
@@ -674,6 +697,7 @@ def cmd_run(args: argparse.Namespace) -> int:
                     "class": class_name,
                     "attempt": attempt_number,
                 }, sort_keys=True)
+                child_env["COGPATH_USAGE_LOG_PATH"] = str(artifacts_dir / "llm_usage.jsonl")
                 with open(attempt_dir / "stdout.log", "w", encoding="utf-8") as stdout_log, open(
                     attempt_dir / "stderr.log", "w", encoding="utf-8"
                 ) as stderr_log:
@@ -694,7 +718,7 @@ def cmd_run(args: argparse.Namespace) -> int:
                 })
                 _atomic_json(run_dir / "run.json", run_metadata)
                 print("\nInterrupted. Resume with --resume {}".format(run_dir), file=sys.stderr)
-                return 130
+                return "interrupted"
 
             if not args.quiet:
                 stdout_text = (attempt_dir / "stdout.log").read_text(encoding="utf-8")
@@ -721,13 +745,51 @@ def cmd_run(args: argparse.Namespace) -> int:
                     pass
             _atomic_json(state_path, task_state)
             if not success:
-                failed += 1
                 print("  -> FAILED (exit {}, report {})".format(proc.returncode, report_path.is_file()))
-            else:
+            return "completed" if success else "failed"
+
+        interrupted = Event()
+
+        def run_project(tasks):
+            for task_index, (project, src_file, max_cc) in tasks:
+                if interrupted.is_set() or (run_dir / "checkpoint.request").exists():
+                    return
+                outcome = run_task(task_index, project, src_file, max_cc)
+                if outcome == "interrupted":
+                    interrupted.set()
+                    return
+
+        groups = {}
+        for indexed in enumerate(selected_tasks, start=1):
+            groups.setdefault(indexed[1][0], []).append(indexed)
+        if args.jobs == 1:
+            # Preserve dataset order in the default sequential mode.
+            run_project(list(enumerate(selected_tasks, start=1)))
+        else:
+            with ThreadPoolExecutor(max_workers=args.jobs) as pool:
+                futures = [pool.submit(run_project, tasks) for tasks in groups.values()]
+                for future in as_completed(futures):
+                    future.result()
+
+        # Only the coordinator writes run metadata, avoiding concurrent atomic
+        # writes to the same temporary file. Per-task states remain authoritative.
+        for project, src_file, _ in selected_tasks:
+            state_path = run_dir / "tasks" / _safe_slug(project) / _safe_slug(src_file["src_name"]) / "state.json"
+            if not state_path.is_file():
+                continue
+            state = json.loads(state_path.read_text(encoding="utf-8"))
+            if state.get("status") == "completed":
                 done += 1
-            run_metadata["completed_count"] = done + skipped
-            run_metadata["failed_count"] = failed
+            elif state.get("status") == "failed":
+                failed += 1
+        if (run_dir / "checkpoint.request").exists():
+            run_metadata.update(status="checkpoint", completed_count=done, failed_count=failed)
             _atomic_json(run_dir / "run.json", run_metadata)
+            print("Checkpoint reached. Remove checkpoint.request and resume {}".format(run_dir), flush=True)
+            return 75
+
+        if interrupted.is_set():
+            return 130
 
         total_ran += done
         any_failed = any_failed or bool(failed)
@@ -945,6 +1007,8 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--resume", default=None, help="Resume an existing run directory after identity validation")
     sp.add_argument("--prompt-type", default=None, help="Override the manifest prompt type")
     sp.add_argument("--solver-model", default=None, help="Override the Constraint-Hints model")
+    sp.add_argument("--start-repetition", type=int, default=1, help="First repetition number (one-based); preserves identity when resuming later repetitions")
+    sp.add_argument("--jobs", type=int, default=1, help="Concurrent project workspaces; classes within each project stay serial")
     sp.add_argument("--quiet", action="store_true", help="Capture the tool's stdout/stderr")
     sp.set_defaults(func=cmd_run)
 

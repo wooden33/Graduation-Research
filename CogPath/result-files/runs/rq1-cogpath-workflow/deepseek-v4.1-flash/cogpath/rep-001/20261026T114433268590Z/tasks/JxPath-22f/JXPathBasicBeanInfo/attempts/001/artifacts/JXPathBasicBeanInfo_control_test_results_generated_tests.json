@@ -1,0 +1,14 @@
+{
+  "created_at": "2026-10-26T15:40:25+00:00",
+  "junit_version": 4,
+  "project_directory": "/mnt/data1/ljh/code/Graduation-Research/CogPath/result-files/runs/rq1-cogpath-workflow/deepseek-v4.1-flash/cogpath/rep-001/20261026T114433268590Z/workspaces/JxPath-22f",
+  "schema_version": 1,
+  "scope": "final_test_class_including_existing_methods",
+  "source_relative_path": "src/java/org/apache/commons/jxpath/JXPathBasicBeanInfo.java",
+  "source_sha256": "e395fd7fa63f52943366c0985582abf1fd82b636663f422d3617ee85cda1e7c8",
+  "target_class": "org.apache.commons.jxpath.JXPathBasicBeanInfo",
+  "test_class": "org.apache.commons.jxpath.JXPathBasicBeanInfoTest",
+  "test_file": "JXPathBasicBeanInfo_control_test_results_generated_tests/JXPathBasicBeanInfoTest.java",
+  "test_relative_path": "src/test/org/apache/commons/jxpath/JXPathBasicBeanInfoTest.java",
+  "test_sha256": "5db8e6a971c6682b6d3dda930d9fe3d4c09e88d6db7d2362a1fad3f217c49f02"
+}

@@ -1,0 +1,14 @@
+{
+  "created_at": "2026-10-27T03:20:07+00:00",
+  "junit_version": 4,
+  "project_directory": "/mnt/data1/ljh/code/Graduation-Research/CogPath/result-files/runs/rq1-cogpath-workflow/deepseek-v4.1-flash/cogpath/rep-001/20261026T114433268590Z/workspaces/Compress-47f",
+  "schema_version": 1,
+  "scope": "final_test_class_including_existing_methods",
+  "source_relative_path": "src/main/java/org/apache/commons/compress/archivers/zip/ZipArchiveInputStream.java",
+  "source_sha256": "d97514146887b891ca1094125c14b5f52aeb62e09c0798cad799c3d7fcd86e99",
+  "target_class": "org.apache.commons.compress.archivers.zip.ZipArchiveInputStream",
+  "test_class": "org.apache.commons.compress.archivers.zip.ZipArchiveInputStreamTest",
+  "test_file": "ZipArchiveInputStream_control_test_results_generated_tests/ZipArchiveInputStreamTest.java",
+  "test_relative_path": "src/test/java/org/apache/commons/compress/archivers/zip/ZipArchiveInputStreamTest.java",
+  "test_sha256": "bd18c7e6063d9f2f05ad4f17613d07e9489b86041b80f9534c35ee9c666afc6e"
+}

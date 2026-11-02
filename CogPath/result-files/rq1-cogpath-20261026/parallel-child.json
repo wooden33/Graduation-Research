@@ -1,0 +1,27 @@
+{
+  "pid": 1283501,
+  "repetition": 1,
+  "command": [
+    "/mnt/data1/ljh/miniconda3/envs/panta-env/bin/python",
+    "-u",
+    "evaluation/experiment.py",
+    "run",
+    "--study",
+    "evaluation/experiments/studies/rq1_cogpath_workflow.yaml",
+    "--variant",
+    "cogpath",
+    "--model",
+    "deepseek-v4.1-flash",
+    "--solver-model",
+    "deepseek-v4.1-flash",
+    "--jobs",
+    "4",
+    "--quiet",
+    "--repeat",
+    "1",
+    "--start-repetition",
+    "1",
+    "--resume",
+    "/mnt/data1/ljh/code/Graduation-Research/CogPath/result-files/runs/rq1-cogpath-workflow/deepseek-v4.1-flash/cogpath/rep-001/20261026T114433268590Z"
+  ]
+}

@@ -1,6 +1,7 @@
 # Stage one: only the BS trigger changes. No evaluation is started by this file.
 study: abws
 extends: ../base.yaml
+dataset: data/abws_class_list.csv
 description: Adaptive Backward Slicing versus the original fixed workflow.
 fixed:
   slicing_decision_endpoint: http://127.0.0.1:8008

@@ -1,0 +1,21 @@
+{
+  "cogpath_run_summary_version": 1,
+  "coverage": {
+    "branch": 78.79,
+    "line": 100.0
+  },
+  "extra": {
+    "generated_test_manifest": "/mnt/data1/ljh/code/Graduation-Research/CogPath/result-files/runs/rq1-cogpath-workflow/deepseek-v4.1-flash/cogpath/rep-001/20261026T114433268590Z/tasks/Jsoup-93f/Tag/attempts/001/artifacts/Tag_control_test_results_generated_tests.json"
+  },
+  "failures_by_reason": {
+    "Test failure: assertion": 3
+  },
+  "generated_at": "2026-10-27T01:39:41+00:00",
+  "iterations": 1,
+  "report": "Tag_control_test_results",
+  "tests_failed": 3,
+  "tests_info": 3,
+  "tests_passed": 19,
+  "tests_total": 22,
+  "tokens_total": 41922
+}

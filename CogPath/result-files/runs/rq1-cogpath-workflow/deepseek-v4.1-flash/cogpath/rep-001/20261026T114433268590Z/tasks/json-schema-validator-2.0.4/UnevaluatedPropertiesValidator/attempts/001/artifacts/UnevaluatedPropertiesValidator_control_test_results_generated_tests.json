@@ -1,0 +1,14 @@
+{
+  "created_at": "2026-10-27T07:03:02+00:00",
+  "junit_version": 5,
+  "project_directory": "/mnt/data1/ljh/code/Graduation-Research/CogPath/result-files/runs/rq1-cogpath-workflow/deepseek-v4.1-flash/cogpath/rep-001/20261026T114433268590Z/workspaces/json-schema-validator-2.0.4",
+  "schema_version": 1,
+  "scope": "final_test_class_including_existing_methods",
+  "source_relative_path": "src/main/java/com/networknt/schema/keyword/UnevaluatedPropertiesValidator.java",
+  "source_sha256": "b08e6cf578d864e25d0c188ffe57a675a000290c6d17422d7ca9141174561337",
+  "target_class": "com.networknt.schema.keyword.UnevaluatedPropertiesValidator",
+  "test_class": "com.networknt.schema.keyword.UnevaluatedPropertiesValidatorABWSTest",
+  "test_file": "UnevaluatedPropertiesValidator_control_test_results_generated_tests/UnevaluatedPropertiesValidatorABWSTest.java",
+  "test_relative_path": ".abws-tests/com/networknt/schema/keyword/UnevaluatedPropertiesValidatorABWSTest.java",
+  "test_sha256": "248a1454c01d6b4ddbb31b5b84ceb63ed67e839980dc0cf1d99ef8ab1ebc719f"
+}

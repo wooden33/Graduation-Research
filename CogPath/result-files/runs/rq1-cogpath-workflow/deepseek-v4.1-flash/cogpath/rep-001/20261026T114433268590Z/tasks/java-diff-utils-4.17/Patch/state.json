@@ -1,0 +1,37 @@
+{
+  "artifacts": "/mnt/data1/ljh/code/Graduation-Research/CogPath/result-files/runs/rq1-cogpath-workflow/deepseek-v4.1-flash/cogpath/rep-001/20261026T114433268590Z/tasks/java-diff-utils-4.17/Patch/attempts/001/artifacts",
+  "attempt": 1,
+  "class": "Patch",
+  "config": "/mnt/data1/ljh/code/Graduation-Research/CogPath/result-files/runs/rq1-cogpath-workflow/deepseek-v4.1-flash/cogpath/rep-001/20261026T114433268590Z/tasks/java-diff-utils-4.17/Patch/attempts/001/config.ini",
+  "duration_s": 3255.82,
+  "exit_code": 0,
+  "finished_at": "2026-10-27T07:57:20Z",
+  "metrics": {
+    "cogpath_run_summary_version": 1,
+    "coverage": {
+      "branch": 85.0,
+      "line": 96.83
+    },
+    "extra": {
+      "generated_test_manifest": "/mnt/data1/ljh/code/Graduation-Research/CogPath/result-files/runs/rq1-cogpath-workflow/deepseek-v4.1-flash/cogpath/rep-001/20261026T114433268590Z/tasks/java-diff-utils-4.17/Patch/attempts/001/artifacts/Patch_control_test_results_generated_tests.json"
+    },
+    "failures_by_reason": {
+      "Test failure: assertion": 4,
+      "Test failure: compile": 214
+    },
+    "generated_at": "2026-10-27T07:57:20+00:00",
+    "iterations": 11,
+    "report": "Patch_control_test_results",
+    "tests_failed": 218,
+    "tests_info": 23,
+    "tests_passed": 39,
+    "tests_total": 257,
+    "tokens_total": 2182334
+  },
+  "project": "java-diff-utils-4.17",
+  "report_exists": true,
+  "report_file": "Patch_control_test_results.html",
+  "report_path": "/mnt/data1/ljh/code/Graduation-Research/CogPath/result-files/runs/rq1-cogpath-workflow/deepseek-v4.1-flash/cogpath/rep-001/20261026T114433268590Z/tasks/java-diff-utils-4.17/Patch/attempts/001/artifacts/Patch_control_test_results.html",
+  "started_at": "2026-10-27T07:03:04Z",
+  "status": "completed"
+}

@@ -1,0 +1,23 @@
+{
+  "cogpath_run_summary_version": 1,
+  "coverage": {
+    "branch": 80.95,
+    "line": 91.43
+  },
+  "extra": {
+    "generated_test_manifest": "/mnt/data1/ljh/code/Graduation-Research/CogPath/result-files/runs/rq1-cogpath-workflow/deepseek-v4.1-flash/cogpath/rep-001/20261026T114433268590Z/tasks/Jsoup-93f/HtmlTreeBuilder/attempts/001/artifacts/HtmlTreeBuilder_control_test_results_generated_tests.json"
+  },
+  "failures_by_reason": {
+    "Test failure: assertion": 10,
+    "Test failure: compile": 367,
+    "Test failure: runtime": 5
+  },
+  "generated_at": "2026-10-27T01:11:51+00:00",
+  "iterations": 19,
+  "report": "HtmlTreeBuilder_control_test_results",
+  "tests_failed": 382,
+  "tests_info": 39,
+  "tests_passed": 256,
+  "tests_total": 638,
+  "tokens_total": 11303044
+}

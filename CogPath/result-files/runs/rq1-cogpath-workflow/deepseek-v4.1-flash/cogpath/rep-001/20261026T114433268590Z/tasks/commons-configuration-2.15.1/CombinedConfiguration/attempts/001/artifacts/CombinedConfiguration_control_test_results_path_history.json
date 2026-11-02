@@ -1,0 +1,223 @@
+{
+  "final_line_coverage": 96.13,
+  "final_branch_coverage": 88.33,
+  "final_lines_missed": [
+    413,
+    473,
+    517,
+    527,
+    528,
+    529,
+    530,
+    412,
+    472,
+    516,
+    526,
+    821,
+    921,
+    931
+  ],
+  "final_branches_missed": [
+    412,
+    472,
+    516,
+    526,
+    821,
+    921,
+    931
+  ],
+  "detailed_path_history": [
+    {
+      "iteration": 0,
+      "line_coverage": 96.13,
+      "branch_coverage": 86.67,
+      "path_history": {},
+      "lines_missed": [
+        413,
+        473,
+        517,
+        527,
+        528,
+        529,
+        530,
+        412,
+        472,
+        516,
+        526,
+        821,
+        865,
+        921,
+        931
+      ],
+      "branches_missed": [
+        412,
+        472,
+        516,
+        526,
+        821,
+        865,
+        921,
+        931
+      ],
+      "timestamp": 1793080249.9877272
+    },
+    {
+      "iteration": 1,
+      "line_coverage": 96.13,
+      "branch_coverage": 88.33,
+      "path_history": {
+        "addConfiguration_843_3": 1,
+        "addConfiguration_843_2": 1,
+        "beginWrite_1031_3": 1,
+        "beginWrite_1031_4": 1,
+        "removeConfigurationAt_2029_0": 1
+      },
+      "lines_missed": [
+        413,
+        473,
+        517,
+        527,
+        528,
+        529,
+        530,
+        412,
+        472,
+        516,
+        526,
+        821,
+        921,
+        931
+      ],
+      "branches_missed": [
+        412,
+        472,
+        516,
+        526,
+        821,
+        921,
+        931
+      ],
+      "timestamp": 1793080426.7229402
+    },
+    {
+      "iteration": 2,
+      "line_coverage": 96.13,
+      "branch_coverage": 88.33,
+      "path_history": {
+        "addConfiguration_843_3": 2,
+        "addConfiguration_843_2": 1,
+        "beginWrite_1031_3": 2,
+        "beginWrite_1031_4": 1,
+        "removeConfigurationAt_2029_0": 1,
+        "addConfiguration_843_4": 1,
+        "beginWrite_1031_2": 1
+      },
+      "lines_missed": [
+        413,
+        473,
+        517,
+        527,
+        528,
+        529,
+        530,
+        412,
+        472,
+        516,
+        526,
+        821,
+        921,
+        931
+      ],
+      "branches_missed": [
+        412,
+        472,
+        516,
+        526,
+        821,
+        921,
+        931
+      ],
+      "timestamp": 1793080542.3081744
+    },
+    {
+      "iteration": 3,
+      "line_coverage": 96.13,
+      "branch_coverage": 88.33,
+      "path_history": {
+        "addConfiguration_843_3": 3,
+        "addConfiguration_843_2": 1,
+        "beginWrite_1031_3": 3,
+        "beginWrite_1031_4": 1,
+        "removeConfigurationAt_2029_0": 1,
+        "addConfiguration_843_4": 2,
+        "beginWrite_1031_2": 2
+      },
+      "lines_missed": [
+        413,
+        473,
+        517,
+        527,
+        528,
+        529,
+        530,
+        412,
+        472,
+        516,
+        526,
+        821,
+        921,
+        931
+      ],
+      "branches_missed": [
+        412,
+        472,
+        516,
+        526,
+        821,
+        921,
+        931
+      ],
+      "timestamp": 1793080641.6807134
+    },
+    {
+      "iteration": 4,
+      "line_coverage": 96.13,
+      "branch_coverage": 88.33,
+      "path_history": {
+        "addConfiguration_843_3": 4,
+        "addConfiguration_843_2": 2,
+        "beginWrite_1031_3": 4,
+        "beginWrite_1031_4": 2,
+        "removeConfigurationAt_2029_0": 1,
+        "addConfiguration_843_4": 2,
+        "beginWrite_1031_2": 2
+      },
+      "lines_missed": [
+        413,
+        473,
+        517,
+        527,
+        528,
+        529,
+        530,
+        412,
+        472,
+        516,
+        526,
+        821,
+        921,
+        931
+      ],
+      "branches_missed": [
+        412,
+        472,
+        516,
+        526,
+        821,
+        921,
+        931
+      ],
+      "timestamp": 1793080763.7123575
+    }
+  ]
+}

@@ -37,3 +37,8 @@ poetry.lock
 
 # Ignore Excel temporary files
 ~$*.xlsx
+
+# Downloaded candidate benchmark repositories; revisions live in the manifest.
+/benchmark-subjects/
+/.local-tools/
+/result-files/candidate-adaptation/

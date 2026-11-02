@@ -1,0 +1,24 @@
+{
+  "pid": 53609,
+  "command": [
+    "/mnt/data1/ljh/miniconda3/envs/panta-env/bin/python",
+    "-u",
+    "evaluation/experiment.py",
+    "run",
+    "--study",
+    "evaluation/experiments/studies/abws_stage1_pilot.yaml",
+    "--variant",
+    "abws",
+    "--model",
+    "deepseek-v4.1-flash",
+    "--solver-model",
+    "deepseek-v4.1-flash",
+    "--dataset",
+    "/mnt/data1/ljh/code/Graduation-Research/CogPath/result-files/rq1-cogpath-20261021/preflight.csv",
+    "--repeat",
+    "1",
+    "--run-dir",
+    "/mnt/data1/ljh/code/Graduation-Research/CogPath/result-files/rq1-cogpath-20261021/preflight",
+    "--quiet"
+  ]
+}

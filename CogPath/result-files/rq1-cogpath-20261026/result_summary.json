@@ -1,0 +1,19 @@
+{
+  "method": "CogPath (native workflow)",
+  "model_alias": "deepseek-v4.1-flash",
+  "updated_at": "2026-10-28T09:52:01Z",
+  "status": "incomplete",
+  "expected_runs": 56,
+  "expected_classes": 56,
+  "expected_projects": 10,
+  "status_counts": {
+    "completed": 55,
+    "failed": 1
+  },
+  "running_tasks": [],
+  "project_macro_line": null,
+  "project_macro_branch": null,
+  "class_macro_line": null,
+  "class_macro_branch": null,
+  "scope": "56 held-out classes; no external baseline comparison; single run per class; averages withheld until all 56 classes finish"
+}

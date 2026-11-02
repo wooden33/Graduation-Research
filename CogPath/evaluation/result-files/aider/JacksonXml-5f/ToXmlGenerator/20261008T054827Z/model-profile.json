@@ -1,0 +1,13 @@
+{
+  "alias": "deepseek-v4.1-flash",
+  "api_key_env": "DEEPSEEK_API_KEY",
+  "base_url": "https://api.deepseek.com",
+  "litellm_params": {
+    "extra_body": {
+      "thinking": {
+        "type": "disabled"
+      }
+    }
+  },
+  "model": "openai/deepseek-flash"
+}

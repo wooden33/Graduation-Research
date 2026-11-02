@@ -1,0 +1,57 @@
+{
+  "agent": "aider",
+  "agent_command": [
+    "docker",
+    "run",
+    "<isolated runtime>",
+    "maven:3.9.9-eclipse-temurin-8",
+    "aider"
+  ],
+  "agent_elapsed_seconds": 30.88,
+  "agent_error": null,
+  "agent_exit_code": 0,
+  "agent_usage": {
+    "analytics_found": true,
+    "completion_tokens": 1601,
+    "cost_available": false,
+    "prompt_tokens": 75517,
+    "reported_cost": null,
+    "request_count": 4,
+    "total_tokens": 77118
+  },
+  "agent_version": "aider 0.86.2",
+  "base_run_dir": "/mnt/data1/ljh/code/Graduation-Research/CogPath/evaluation/result-files/aider/JacksonXml-5f/ToXmlGenerator/20261008T054827Z",
+  "class": "ToXmlGenerator",
+  "created_utc": "20261008T055107Z",
+  "final_maven_command": [
+    "mvn",
+    "clean",
+    "package",
+    "-Dtest=ToXmlGeneratorTest"
+  ],
+  "final_maven_error": null,
+  "final_maven_exit_code": 1,
+  "maven_timeout_seconds": 900,
+  "max_chat_history_tokens": 32768,
+  "metrics": {
+    "found": false,
+    "jacoco_csv": "/mnt/data1/ljh/code/Graduation-Research/CogPath/evaluation/result-files/aider/JacksonXml-5f/ToXmlGenerator/20261008T054827Z/workspace/target/jacoco/jacoco.csv",
+    "tests": {
+      "errors": 1,
+      "failures": 0,
+      "report_found": true,
+      "skipped": 0,
+      "tests": 21
+    }
+  },
+  "model_id": "openai/deepseek-flash",
+  "model_profile": "deepseek-v4.1-flash",
+  "phase": "repair",
+  "project": "JacksonXml-5f",
+  "runtime_image": "maven:3.9.9-eclipse-temurin-8",
+  "source": "src/main/java/com/fasterxml/jackson/dataformat/xml/ser/ToXmlGenerator.java",
+  "status": "failed",
+  "test_file": "src/test/java/com/fasterxml/jackson/dataformat/xml/ser/ToXmlGeneratorTest.java",
+  "timeout_seconds": 600,
+  "workspace": "/mnt/data1/ljh/code/Graduation-Research/CogPath/evaluation/result-files/aider/JacksonXml-5f/ToXmlGenerator/20261008T054827Z/workspace"
+}

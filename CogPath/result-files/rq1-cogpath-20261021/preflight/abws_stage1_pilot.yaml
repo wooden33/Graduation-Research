@@ -1,0 +1,10 @@
+# Instrumentation/cost pilot only. Both variants inherited from abws.yaml.
+study: abws_stage1_pilot
+extends: abws.yaml
+dataset: data/abws_protocol/pilot.csv
+description: Twelve development-only classes; fixed versus frozen Jev policy.
+repetitions: 3
+fixed:
+  maximum_iterations: 5
+  enable_fixing: 1
+  no_coverage_increase_iterations: 3

@@ -1,0 +1,1 @@
+{"id":"8ef9535c-9ad2-4e21-aa08-30422ec5eef9","timestamp":"2026-10-08T04:23:38.673784","source":"agent","tool_name":"file_editor","tool_call_id":"call_00_r2SdmFtjq4DzvcQYfBVa9314","error":"Error validating tool 'file_editor': Unterminated string starting at: line 1 column 137 (char 136). Arguments: unparseable JSON","kind":"AgentErrorEvent"}

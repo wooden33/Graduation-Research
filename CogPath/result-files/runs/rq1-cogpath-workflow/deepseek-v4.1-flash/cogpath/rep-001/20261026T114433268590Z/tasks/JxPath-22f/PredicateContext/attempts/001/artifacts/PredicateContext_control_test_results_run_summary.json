@@ -1,0 +1,23 @@
+{
+  "cogpath_run_summary_version": 1,
+  "coverage": {
+    "branch": 94.23,
+    "line": 97.47
+  },
+  "extra": {
+    "generated_test_manifest": "/mnt/data1/ljh/code/Graduation-Research/CogPath/result-files/runs/rq1-cogpath-workflow/deepseek-v4.1-flash/cogpath/rep-001/20261026T114433268590Z/tasks/JxPath-22f/PredicateContext/attempts/001/artifacts/PredicateContext_control_test_results_generated_tests.json"
+  },
+  "failures_by_reason": {
+    "Test failure: assertion": 42,
+    "Test failure: compile": 56,
+    "Test failure: runtime": 6
+  },
+  "generated_at": "2026-10-26T22:57:06+00:00",
+  "iterations": 10,
+  "report": "PredicateContext_control_test_results",
+  "tests_failed": 104,
+  "tests_info": 21,
+  "tests_passed": 33,
+  "tests_total": 137,
+  "tokens_total": 1774249
+}

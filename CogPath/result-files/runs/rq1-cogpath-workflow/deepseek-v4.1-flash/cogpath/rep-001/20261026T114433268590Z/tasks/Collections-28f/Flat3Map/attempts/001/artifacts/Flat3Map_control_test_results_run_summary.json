@@ -1,0 +1,23 @@
+{
+  "cogpath_run_summary_version": 1,
+  "coverage": {
+    "branch": 85.52,
+    "line": 99.16
+  },
+  "extra": {
+    "generated_test_manifest": "/mnt/data1/ljh/code/Graduation-Research/CogPath/result-files/runs/rq1-cogpath-workflow/deepseek-v4.1-flash/cogpath/rep-001/20261026T114433268590Z/tasks/Collections-28f/Flat3Map/attempts/001/artifacts/Flat3Map_control_test_results_generated_tests.json"
+  },
+  "failures_by_reason": {
+    "Test failure: assertion": 1,
+    "Test failure: compile": 223,
+    "Test failure: runtime": 58
+  },
+  "generated_at": "2026-10-26T14:37:04+00:00",
+  "iterations": 20,
+  "report": "Flat3Map_control_test_results",
+  "tests_failed": 282,
+  "tests_info": 41,
+  "tests_passed": 279,
+  "tests_total": 561,
+  "tokens_total": 10235790
+}

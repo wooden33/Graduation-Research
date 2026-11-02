@@ -1,0 +1,23 @@
+{
+  "cogpath_run_summary_version": 1,
+  "coverage": {
+    "branch": 94.05,
+    "line": 99.26
+  },
+  "extra": {
+    "generated_test_manifest": "/mnt/data1/ljh/code/Graduation-Research/CogPath/result-files/runs/rq1-cogpath-workflow/deepseek-v4.1-flash/cogpath/rep-001/20261026T114433268590Z/tasks/Compress-47f/ArArchiveInputStream/attempts/001/artifacts/ArArchiveInputStream_control_test_results_generated_tests.json"
+  },
+  "failures_by_reason": {
+    "Test failure: assertion": 4,
+    "Test failure: compile": 12,
+    "Test failure: runtime": 15
+  },
+  "generated_at": "2026-10-27T06:05:06+00:00",
+  "iterations": 8,
+  "report": "ArArchiveInputStream_control_test_results",
+  "tests_failed": 31,
+  "tests_info": 17,
+  "tests_passed": 42,
+  "tests_total": 73,
+  "tokens_total": 564925
+}

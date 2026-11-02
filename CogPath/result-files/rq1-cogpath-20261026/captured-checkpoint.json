@@ -1,0 +1,10 @@
+{
+  "status": "captured",
+  "runner_pid": 2193475,
+  "run_dir": "/mnt/data1/ljh/code/Graduation-Research/CogPath/result-files/runs/rq1-cogpath-workflow/deepseek-v4.1-flash/cogpath/rep-001/20261026T114433268590Z",
+  "boundary_task": "/mnt/data1/ljh/code/Graduation-Research/CogPath/result-files/runs/rq1-cogpath-workflow/deepseek-v4.1-flash/cogpath/rep-001/20261026T114433268590Z/tasks/Compress-47f/ArchiveStreamFactory/state.json",
+  "boundary_status": "completed",
+  "captured_at": 1793079680.159235,
+  "live_children": [],
+  "next_action": "resume existing run with project concurrency"
+}

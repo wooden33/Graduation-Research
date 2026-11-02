@@ -23,7 +23,7 @@ this rename does not change analysis, prompts, or execution behavior. See the
 This repository also contains the **evaluation harness** used for the paper's tables and
 figures, plus re-implementations of two baselines (SymPrompt, HITS).
 
-> This directory is one of two sibling repositories. For the manuscript and the workspace
+> This directory is the implementation subtree of the combined research archive. For the manuscript and the workspace
 > overview, see [`../README.md`](../README.md). For working rules, see
 > [`AGENTS.md`](AGENTS.md) (and [`../AGENTS.md`](../AGENTS.md) for workspace-wide rules).
 
@@ -41,6 +41,7 @@ figures, plus re-implementations of two baselines (SymPrompt, HITS).
 - [OpenHands agent prototype](#openhands-agent-prototype)
 - [Prompts](#prompts)
 - [Outputs](#outputs)
+- [Mutation score](#mutation-score)
 - [Architecture](#architecture)
 - [Evaluation harness](#evaluation-harness)
 - [Replicating the paper's tables and figures](#replicating-the-papers-tables-and-figures)
@@ -60,7 +61,7 @@ CogPath/
 ├── docs/                         # design notes for BRG and BS
 ├── cogpath-env.yml               # conda environment snapshot
 ├── pyproject.toml                # Poetry project + `cogpath` console script
-└── config.ini → src/cogpath/config.ini   # single-subject configuration
+└── src/cogpath/config.ini        # single-subject configuration
 ```
 
 `src/cogpath/` in detail:
@@ -70,9 +71,8 @@ main.py                  CLI entry point (`python -m cogpath.main`)
 cogpath.py               orchestration: the iterative loop, report writing
 unit_test_generator.py   prompt dispatch, LLM call, test validation, repair
 prompt_builder.py        CFG path enumeration, path selection, prompt assembly
-llm_constraint_solver.py Branch Reachability Guidance (BRG)
-llm_backward_slicer.py   Backward Slicing (BS)
-symprompt.py, hits.py    baseline re-implementations
+analysis/                Branch Reachability Guidance (BRG) and Backward Slicing (BS)
+baselines/               SymPrompt and HITS re-implementations
 templates.py             JUnit 3/4/5 test-class skeletons
 error_message_parser.py  compiler/runtime error extraction for the repair prompt
 yaml_parser_utils.py     tolerant YAML parsing of LLM responses
@@ -87,6 +87,15 @@ model_invocation/        litellm-based LLM clients
 cfg/src/comex/           VENDORED third-party CFG/DFG parser (see below)
 prompt_templates/        ALL prompts as .toml files
 ```
+
+Core orchestration stays at the package root. Analysis implementations live in
+`analysis/`; baseline implementations live in `baselines/`. Add new analyses and
+baselines to those packages and use their package paths for internal imports.
+The four historical modules at the root only re-export the existing public classes
+and helpers for compatibility with external callers. Package initializers do not
+import implementations, so inspecting these packages does not load LLM or CFG dependencies.
+Prompts, configuration and vendored CFG paths are unchanged. See the
+[structure guide](docs/project_structure.md) for navigation and compatibility boundaries.
 
 ---
 
@@ -345,9 +354,10 @@ otherwise     → Cogpath.run()        # the CogPath loop
    - validate every candidate individually (`validate_test`), then
      `fix_failed_tests()` for up to `enable_fixing` rounds;
    - `run_coverage()` — re-run the test command and re-parse JaCoCo.
-3. Write the HTML report and `<report>_path_history.json` into the configured result
+3. Write the HTML report, `<report>_path_history.json`, and a saved final Java test
+   class with a `<report>_generated_tests.json` manifest into the configured result
    directory (the experiment runner assigns a per-attempt artifact directory), then
-   restore the test file state.
+   restore the test file state. Saving the suite does not run mutation testing.
 
 ### Running a single subject quickly
 
@@ -358,6 +368,17 @@ does not edit `src/cogpath/config.ini`.
 ---
 
 ## Experiments
+
+The ABWS study uses a revised **18-project/134-class** dataset: four historical
+classes fail repeated CFG path checks and eight new classes pass class-specific
+Maven smokes. See [selection rules and evidence](evaluation/data/README_ABWS.md).
+The historical 14-project/130-class list and paper results remain unchanged.
+
+Four additional release-pinned projects have an isolated JDK 17/Maven 3.9 adapter,
+with JUnit 4/5 and module-specific JaCoCo support. Each passed a one-test adapter
+smoke; generated-test performance remains unmeasured. See
+[candidate project setup](evaluation/candidate_projects/README.md) for commands,
+the eleven-task pilot, verification evidence, and OpenHands preparation.
 
 > **For any ablation or model sweep, use the manifest-driven runner — not hand-edited
 > `config.ini`.** Full documentation:
@@ -491,7 +512,22 @@ Java 8/Maven container, and performs a final Maven/JaCoCo measurement on the cop
 workspace. The API credential is provided to the model client and removed from the
 environment inherited by the agent's shell commands.
 
-The current worker is **one OpenHands CLI agent**, with terminal and file-editing tools.
+The optional `--evidence-mode observe|gate` adds a versioned Evidence Graph for
+test failures, source observations, hypotheses, counterevidence, and test edits.
+Both modes use the same constrained SDK tools; `gate` additionally checks repair
+and completion obligations. The three-variant study, offline checks, artifacts,
+and current correctness limits are documented in [Evidence Graph](docs/evidence_graph.md).
+The default is `off`. This extension still repairs generated tests, not production bugs.
+
+The [multi-agent testing and assertion-analysis design](docs/evidence_multi_agent_design.md)
+now has an optional [executable prototype](docs/evidence_multi_agent_runtime.md): three
+independent SDK conversations, frozen assertion obligations, Java AST mapping, isolated
+mutation challenges, and one shared model-call budget. Enable it with
+`--agent-architecture multi --evidence-mode gate`; the default remains `single`.
+The prototype has operational checks and explicit semantic limits, not measured efficacy claims.
+
+In the default single architecture, the worker uses one CLI agent, or one constrained
+SDK agent when Evidence Graph is enabled.
 The CogPath workflow is a set of explicit reasoning stages in that agent's task:
 identify target branch conditions (Branch Reachability Guidance role), trace relevant state and
 setup dependencies (Backward-Slicing role), generate tests, then use Surefire and
@@ -611,6 +647,23 @@ with `mcts` only when `fix_type=MCTS`, and `bs` only when `use_backward_slice`.
 
 ---
 
+## Mutation score
+
+Evaluate a saved final test class explicitly, without model calls:
+
+```bash
+python evaluation/mutation_score.py run \
+  --artifact /path/to/Foo_control_test_results_generated_tests.json \
+  --output-dir /path/to/mutation/Foo-run-001 --dry-run
+```
+
+Remove `--dry-run` to run baseline Maven tests and PIT in a fresh project copy.
+JSON/CSV include `KILLED / total_mutants` (uncovered mutants included), PIT's
+separate detected ratio, status counts and errors; unsuccessful measurements
+have null scores. Existing Java tests and agent outputs are also supported via
+explicit project/source/test paths. See [usage and scoring](docs/mutation_score.md)
+for settings, JUnit 5 support, report import and limitations.
+
 ## Architecture
 
 Implemented: [shared workflow/agent failure classification](docs/jev_failure_classification.md).
@@ -653,8 +706,8 @@ Key entry points, for orientation:
 | Prompt type dispatch | `unit_test_generator.py:214` → `UnitTestGenerator.build_prompt` |
 | CFG-guided prompt + path selection + BRG injection | `prompt_builder.py:444` → `build_prompt_cfa_guided` |
 | Path ranking | `prompt_builder.py:189` / `:214` → `pick_two_paths` / `pick_path` |
-| Branch Reachability Guidance | `llm_constraint_solver.py:116` → `generate_constraints` |
-| Backward slice analysis | `llm_backward_slicer.py:108` → `slice` |
+| Branch Reachability Guidance | `analysis/llm_constraint_solver.py` → `generate_constraints` |
+| Backward slice analysis | `analysis/llm_backward_slicer.py` → `slice` |
 | Test validation + insertion | `unit_test_generator.py:602` → `validate_test` |
 | Failure classification | `failure_classification.py` → `FailureClassifier.classify`; shared with agent validation tool |
 | Repair | `unit_test_generator.py:784` → `fix_failed_tests` |
@@ -933,8 +986,10 @@ worth checking before you rely on the behaviour.
 
 17. **Test-file cleanup restores the input state.** CogPath snapshots configured test paths
     before setup, restores pre-existing files byte-for-byte, and removes only files created
-    by that run. Generated test content remains available in the HTML report and
-    `_path_history.json` where applicable.
+    by that run. The final Java test class is preserved under
+    `<report>_generated_tests/`, with a hashed `_generated_tests.json` manifest for
+    later mutation evaluation. Historical runs without this artifact require an
+    independently saved final suite; HTML snippets are not treated as that suite.
 
 18. **Coverage parsing is strict about freshness.** `Coverage.verify_report_update` requires
     the coverage report's mtime (ms) to be **strictly newer** than the test-command start
@@ -980,3 +1035,22 @@ worth checking before you rely on the behaviour.
 ```
 
 Replication package: <https://doi.org/10.5281/zenodo.19249603>
+
+### Project concurrency and checkpoints
+
+The manifest runner accepts `--jobs N` (default `1`). It runs different project
+workspaces concurrently while keeping classes in each project serial. Model,
+variant, repetition, prompts and iteration budgets are unchanged. Do not run two
+runner processes against the same run directory. Parallel execution shares the
+model service and local Maven cache.
+
+Create `checkpoint.request` inside the run directory to stop scheduling new
+classes; active classes finish and archive their results before exit code `75`.
+Remove that file before using the original configuration with `--resume RUN_DIR`
+and the chosen `--jobs N`. Completed classes are retained; failed classes receive
+a new attempt directory. A checkpoint is not a completed evaluation. An already
+running older runner does not acquire this feature until restarted.
+
+Model test responses normalize a single `new_tests` object to a one-item list
+and reject non-object candidates before validation or repair. Iteration errors
+include their traceback in the run log.

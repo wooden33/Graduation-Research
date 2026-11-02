@@ -1,0 +1,138 @@
+{
+  "agent": "aider",
+  "agent_command": [
+    "docker",
+    "run",
+    "<isolated runtime>",
+    "maven:3.9.9-eclipse-temurin-8",
+    "aider"
+  ],
+  "agent_elapsed_seconds": 100.07,
+  "agent_error": null,
+  "agent_exit_code": 0,
+  "agent_usage": {
+    "analytics_found": true,
+    "completion_tokens": 5220,
+    "cost_available": false,
+    "prompt_tokens": 717751,
+    "reported_cost": null,
+    "request_count": 4,
+    "total_tokens": 722971
+  },
+  "agent_version": "aider 0.86.2",
+  "class": "ToXmlGenerator",
+  "created_utc": "20261008T054827Z",
+  "final_maven_command": [
+    "mvn",
+    "clean",
+    "package",
+    "-Dtest=ToXmlGeneratorTest"
+  ],
+  "final_maven_error": null,
+  "final_maven_exit_code": 1,
+  "latest_metrics": {
+    "BRANCH_COVERED": 95,
+    "BRANCH_MISSED": 121,
+    "LINE_COVERED": 229,
+    "LINE_MISSED": 239,
+    "branch_coverage": 43.98148148148148,
+    "found": true,
+    "jacoco_csv": "/mnt/data1/ljh/code/Graduation-Research/CogPath/evaluation/result-files/aider/JacksonXml-5f/ToXmlGenerator/20261008T054827Z/workspace/target/jacoco/jacoco.csv",
+    "line_coverage": 48.93162393162393,
+    "tests": {
+      "errors": 0,
+      "failures": 0,
+      "report_found": true,
+      "skipped": 0,
+      "tests": 21
+    }
+  },
+  "latest_repair_run": "/mnt/data1/ljh/code/Graduation-Research/CogPath/evaluation/result-files/aider/JacksonXml-5f/ToXmlGenerator/20261008T054827Z/repairs/20261008T055215Z",
+  "maven_timeout_seconds": 900,
+  "metrics": {
+    "BRANCH_COVERED": 95,
+    "BRANCH_MISSED": 121,
+    "LINE_COVERED": 229,
+    "LINE_MISSED": 239,
+    "branch_coverage": 43.98148148148148,
+    "found": true,
+    "jacoco_csv": "/mnt/data1/ljh/code/Graduation-Research/CogPath/evaluation/result-files/aider/JacksonXml-5f/ToXmlGenerator/20261008T054827Z/workspace/target/jacoco/jacoco.csv",
+    "line_coverage": 48.93162393162393,
+    "tests": {
+      "errors": 0,
+      "failures": 0,
+      "report_found": true,
+      "skipped": 0,
+      "tests": 21
+    }
+  },
+  "model_id": "openai/deepseek-flash",
+  "model_profile": "deepseek-v4.1-flash",
+  "project": "JacksonXml-5f",
+  "repair_agent_exit_code": 0,
+  "repair_final_maven_exit_code": 0,
+  "repairs": [
+    {
+      "agent_exit_code": 0,
+      "agent_usage": {
+        "analytics_found": true,
+        "completion_tokens": 1601,
+        "cost_available": false,
+        "prompt_tokens": 75517,
+        "reported_cost": null,
+        "request_count": 4,
+        "total_tokens": 77118
+      },
+      "final_maven_exit_code": 1,
+      "metrics": {
+        "found": false,
+        "jacoco_csv": "/mnt/data1/ljh/code/Graduation-Research/CogPath/evaluation/result-files/aider/JacksonXml-5f/ToXmlGenerator/20261008T054827Z/workspace/target/jacoco/jacoco.csv",
+        "tests": {
+          "errors": 1,
+          "failures": 0,
+          "report_found": true,
+          "skipped": 0,
+          "tests": 21
+        }
+      },
+      "run_dir": "/mnt/data1/ljh/code/Graduation-Research/CogPath/evaluation/result-files/aider/JacksonXml-5f/ToXmlGenerator/20261008T054827Z/repairs/20261008T055107Z"
+    },
+    {
+      "agent_exit_code": 0,
+      "agent_usage": {
+        "analytics_found": true,
+        "completion_tokens": 1231,
+        "cost_available": false,
+        "prompt_tokens": 72655,
+        "reported_cost": null,
+        "request_count": 4,
+        "total_tokens": 73886
+      },
+      "final_maven_exit_code": 0,
+      "metrics": {
+        "BRANCH_COVERED": 95,
+        "BRANCH_MISSED": 121,
+        "LINE_COVERED": 229,
+        "LINE_MISSED": 239,
+        "branch_coverage": 43.98148148148148,
+        "found": true,
+        "jacoco_csv": "/mnt/data1/ljh/code/Graduation-Research/CogPath/evaluation/result-files/aider/JacksonXml-5f/ToXmlGenerator/20261008T054827Z/workspace/target/jacoco/jacoco.csv",
+        "line_coverage": 48.93162393162393,
+        "tests": {
+          "errors": 0,
+          "failures": 0,
+          "report_found": true,
+          "skipped": 0,
+          "tests": 21
+        }
+      },
+      "run_dir": "/mnt/data1/ljh/code/Graduation-Research/CogPath/evaluation/result-files/aider/JacksonXml-5f/ToXmlGenerator/20261008T054827Z/repairs/20261008T055215Z"
+    }
+  ],
+  "runtime_image": "maven:3.9.9-eclipse-temurin-8",
+  "source": "src/main/java/com/fasterxml/jackson/dataformat/xml/ser/ToXmlGenerator.java",
+  "status": "repaired",
+  "test_file": "src/test/java/com/fasterxml/jackson/dataformat/xml/ser/ToXmlGeneratorTest.java",
+  "timeout_seconds": 900,
+  "workspace": "/mnt/data1/ljh/code/Graduation-Research/CogPath/evaluation/result-files/aider/JacksonXml-5f/ToXmlGenerator/20261008T054827Z/workspace"
+}

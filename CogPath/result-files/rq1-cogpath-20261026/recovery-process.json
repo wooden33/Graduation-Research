@@ -1,0 +1,31 @@
+{
+  "started_at": 1793181026.049334,
+  "runner_pid": 3384804,
+  "supervisor_pid": 3384805,
+  "command": [
+    "/mnt/data1/ljh/miniconda3/envs/panta-env/bin/python",
+    "-u",
+    "evaluation/experiment.py",
+    "run",
+    "--study",
+    "evaluation/experiments/studies/rq1_cogpath_workflow.yaml",
+    "--variant",
+    "cogpath",
+    "--model",
+    "deepseek-v4.1-flash",
+    "--solver-model",
+    "deepseek-v4.1-flash",
+    "--repeat",
+    "1",
+    "--jobs",
+    "1",
+    "--resume",
+    "/mnt/data1/ljh/code/Graduation-Research/CogPath/result-files/runs/rq1-cogpath-workflow/deepseek-v4.1-flash/cogpath/rep-001/20261026T114433268590Z",
+    "--quiet"
+  ],
+  "reason": "Recover one failed task; retain 55 completed tasks",
+  "source_sha256": {
+    "src/cogpath/unit_test_generator.py": "283bc20ea68422f6490a019781751d1a600b46700ccbb748b1d1e39f388890b6",
+    "src/cogpath/cogpath.py": "022cef3ef9df01b51609e763f51a32b3301bf9c4b609b6b348bbf45cb8ff02cc"
+  }
+}

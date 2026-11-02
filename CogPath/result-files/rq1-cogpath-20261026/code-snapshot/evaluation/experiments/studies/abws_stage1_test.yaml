@@ -1,0 +1,10 @@
+# Held-out confirmation. Do not tune using this dataset's results.
+study: abws_stage1_test
+extends: abws.yaml
+dataset: data/abws_protocol/test.csv
+description: Fifty-six classes in ten held-out projects; only the slicing trigger changes.
+repetitions: 3
+fixed:
+  maximum_iterations: 20
+  enable_fixing: 3
+  no_coverage_increase_iterations: 3

@@ -1,0 +1,38 @@
+{
+  "artifacts": "/mnt/data1/ljh/code/Graduation-Research/CogPath/result-files/runs/rq1-cogpath-workflow/deepseek-v4.1-flash/cogpath/rep-001/20261026T114433268590Z/tasks/Compress-47f/ZipArchiveInputStream/attempts/001/artifacts",
+  "attempt": 1,
+  "class": "ZipArchiveInputStream",
+  "config": "/mnt/data1/ljh/code/Graduation-Research/CogPath/result-files/runs/rq1-cogpath-workflow/deepseek-v4.1-flash/cogpath/rep-001/20261026T114433268590Z/tasks/Compress-47f/ZipArchiveInputStream/attempts/001/config.ini",
+  "duration_s": 1949.78,
+  "exit_code": 0,
+  "finished_at": "2026-10-27T03:20:08Z",
+  "metrics": {
+    "cogpath_run_summary_version": 1,
+    "coverage": {
+      "branch": 59.78,
+      "line": 73.45
+    },
+    "extra": {
+      "generated_test_manifest": "/mnt/data1/ljh/code/Graduation-Research/CogPath/result-files/runs/rq1-cogpath-workflow/deepseek-v4.1-flash/cogpath/rep-001/20261026T114433268590Z/tasks/Compress-47f/ZipArchiveInputStream/attempts/001/artifacts/ZipArchiveInputStream_control_test_results_generated_tests.json"
+    },
+    "failures_by_reason": {
+      "Test failure: assertion": 7,
+      "Test failure: compile": 21,
+      "Test failure: runtime": 4
+    },
+    "generated_at": "2026-10-27T03:20:07+00:00",
+    "iterations": 13,
+    "report": "ZipArchiveInputStream_control_test_results",
+    "tests_failed": 32,
+    "tests_info": 27,
+    "tests_passed": 92,
+    "tests_total": 124,
+    "tokens_total": 1593519
+  },
+  "project": "Compress-47f",
+  "report_exists": true,
+  "report_file": "ZipArchiveInputStream_control_test_results.html",
+  "report_path": "/mnt/data1/ljh/code/Graduation-Research/CogPath/result-files/runs/rq1-cogpath-workflow/deepseek-v4.1-flash/cogpath/rep-001/20261026T114433268590Z/tasks/Compress-47f/ZipArchiveInputStream/attempts/001/artifacts/ZipArchiveInputStream_control_test_results.html",
+  "started_at": "2026-10-27T02:47:38Z",
+  "status": "completed"
+}

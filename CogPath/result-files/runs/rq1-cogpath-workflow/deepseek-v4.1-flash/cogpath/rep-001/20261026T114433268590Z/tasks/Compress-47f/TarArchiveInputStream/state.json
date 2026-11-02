@@ -1,0 +1,36 @@
+{
+  "artifacts": "/mnt/data1/ljh/code/Graduation-Research/CogPath/result-files/runs/rq1-cogpath-workflow/deepseek-v4.1-flash/cogpath/rep-001/20261026T114433268590Z/tasks/Compress-47f/TarArchiveInputStream/attempts/002/artifacts",
+  "attempt": 2,
+  "class": "TarArchiveInputStream",
+  "config": "/mnt/data1/ljh/code/Graduation-Research/CogPath/result-files/runs/rq1-cogpath-workflow/deepseek-v4.1-flash/cogpath/rep-001/20261026T114433268590Z/tasks/Compress-47f/TarArchiveInputStream/attempts/002/config.ini",
+  "duration_s": 87.82,
+  "exit_code": 1,
+  "finished_at": "2026-10-28T09:51:53Z",
+  "metrics": {
+    "cogpath_run_summary_version": 1,
+    "coverage": {
+      "branch": 0.0,
+      "line": 0.0
+    },
+    "extra": {
+      "generated_test_manifest": "/mnt/data1/ljh/code/Graduation-Research/CogPath/result-files/runs/rq1-cogpath-workflow/deepseek-v4.1-flash/cogpath/rep-001/20261026T114433268590Z/tasks/Compress-47f/TarArchiveInputStream/attempts/002/artifacts/TarArchiveInputStream_control_test_results_generated_tests.json"
+    },
+    "failures_by_reason": {
+      "Iteration error: Max retries exceeded. Could not complete API call.": 1
+    },
+    "generated_at": "2026-10-28T09:51:53+00:00",
+    "iterations": 0,
+    "report": "TarArchiveInputStream_control_test_results",
+    "tests_failed": 1,
+    "tests_info": 0,
+    "tests_passed": 0,
+    "tests_total": 1,
+    "tokens_total": 0
+  },
+  "project": "Compress-47f",
+  "report_exists": true,
+  "report_file": "TarArchiveInputStream_control_test_results.html",
+  "report_path": "/mnt/data1/ljh/code/Graduation-Research/CogPath/result-files/runs/rq1-cogpath-workflow/deepseek-v4.1-flash/cogpath/rep-001/20261026T114433268590Z/tasks/Compress-47f/TarArchiveInputStream/attempts/002/artifacts/TarArchiveInputStream_control_test_results.html",
+  "started_at": "2026-10-28T09:50:26Z",
+  "status": "failed"
+}

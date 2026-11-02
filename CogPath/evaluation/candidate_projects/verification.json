@@ -1,0 +1,86 @@
+{
+  "date": "2026-10-19",
+  "scope": "adapter smoke; no LLM evaluation",
+  "java_home": "/usr/lib/jvm/java-17-openjdk-amd64",
+  "maven_version": "3.9.9",
+  "complexity_source": "maximum per-method JaCoCo COMPLEXITY covered+missed; not the original CFG metric",
+  "projects": [
+    {
+      "project": "commons-configuration-2.15.1",
+      "class_name": "CombinedConfiguration",
+      "junit_major": 5,
+      "status": "verified",
+      "tests": {
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "modified_production_files": [],
+      "run_directory": "result-files/candidate-adaptation/final-commons-configuration-2.15.1",
+      "cfg_verified": true
+    },
+    {
+      "project": "json-schema-validator-2.0.4",
+      "class_name": "AnyOfValidator",
+      "junit_major": 5,
+      "status": "verified",
+      "tests": {
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "modified_production_files": [],
+      "run_directory": "result-files/candidate-adaptation/final-json-schema-validator-2.0.4",
+      "cfg_verified": true
+    },
+    {
+      "project": "java-diff-utils-4.17",
+      "class_name": "Patch",
+      "junit_major": 5,
+      "status": "verified",
+      "tests": {
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "modified_production_files": [],
+      "run_directory": "result-files/candidate-adaptation/final-java-diff-utils-4.17",
+      "cfg_verified": true
+    },
+    {
+      "project": "snakeyaml-2.7",
+      "class_name": "Composer",
+      "junit_major": 4,
+      "status": "verified",
+      "tests": {
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "modified_production_files": [],
+      "run_directory": "result-files/candidate-adaptation/final-snakeyaml-2.7",
+      "cfg_verified": true
+    }
+  ],
+  "cfg_verified_classes": [
+    "CombinedConfiguration",
+    "ConfigurationInterpolator",
+    "InMemoryNodeModel",
+    "AnyOfValidator",
+    "RefValidator",
+    "UnevaluatedPropertiesValidator",
+    "Patch",
+    "MyersDiff",
+    "Composer",
+    "ScannerImpl",
+    "ParserImpl"
+  ],
+  "maven_distribution": {
+    "url": "https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.9.9/apache-maven-3.9.9-bin.tar.gz",
+    "sha512": "a555254d6b53d267965a3404ecb14e53c3827c09c3b94b5678835887ab404556bfaf78dcfe03ba76fa2508649dca8531c74bca4d5846513522404d48e8c4ac8b"
+  }
+}

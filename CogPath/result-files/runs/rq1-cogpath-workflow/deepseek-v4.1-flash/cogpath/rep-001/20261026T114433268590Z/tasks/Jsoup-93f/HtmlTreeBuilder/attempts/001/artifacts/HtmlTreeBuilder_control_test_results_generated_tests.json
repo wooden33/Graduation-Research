@@ -1,0 +1,14 @@
+{
+  "created_at": "2026-10-27T01:11:51+00:00",
+  "junit_version": 4,
+  "project_directory": "/mnt/data1/ljh/code/Graduation-Research/CogPath/result-files/runs/rq1-cogpath-workflow/deepseek-v4.1-flash/cogpath/rep-001/20261026T114433268590Z/workspaces/Jsoup-93f",
+  "schema_version": 1,
+  "scope": "final_test_class_including_existing_methods",
+  "source_relative_path": "src/main/java/org/jsoup/parser/HtmlTreeBuilder.java",
+  "source_sha256": "9acb169741bd57ff78896d0961339695a6b07d451a1e04dc3c46ffbf608101c9",
+  "target_class": "org.jsoup.parser.HtmlTreeBuilder",
+  "test_class": "org.jsoup.parser.HtmlTreeBuilderTest",
+  "test_file": "HtmlTreeBuilder_control_test_results_generated_tests/HtmlTreeBuilderTest.java",
+  "test_relative_path": "src/test/java/org/jsoup/parser/HtmlTreeBuilderTest.java",
+  "test_sha256": "8f73a08ee2aa7a4ad80757fd21e69667484540714a6a3727bf7a77058a03bcaf"
+}

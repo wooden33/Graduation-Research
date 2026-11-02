@@ -8,8 +8,8 @@ from .model_invocation.models import validate_and_map_model
 from .command_executor import CommandExecutor
 from .report_generator import ReportGenerator
 from .unit_test_generator import UnitTestGenerator
-from .symprompt import SymPrompt
-from .hits import HITS
+from .baselines.symprompt import SymPrompt
+from .baselines.hits import HITS
 from .templates import TEST_CLASS_JUNIT_3, TEST_CLASS_JUNIT_4, TEST_CLASS_JUNIT_5
 from .cfg.src.comex.codeviews.combined_graph.combined_driver import line_number_to_node_id_mapping
 from .cfg.src.comex.codeviews.CFG.CFG_driver import CFGDriver
@@ -223,6 +223,19 @@ class Cogpath:
 
         Provenance is diagnostics, so a failure here is logged, never raised.
         """
+        # Persist the suite before cleanup restores/removes the working test.
+        # This is independent of best-effort environment provenance so a failed
+        # metadata lookup cannot prevent later, offline mutation evaluation.
+        generated_test_manifest = None
+        try:
+            from pathlib import Path
+            from .mutation import save_test_artifact
+            stem = os.path.splitext(os.path.basename(report_file or ""))[0]
+            artifact = save_test_artifact(Path(report_path), stem, vars(self.args))
+            generated_test_manifest = str(artifact)
+            self.logger.info("Final test class saved for mutation evaluation: %s", artifact)
+        except (OSError, ValueError, KeyError) as exc:
+            self.logger.error("Could not preserve final test class for mutation evaluation: %s", exc)
         try:
             stem = os.path.splitext(os.path.basename(report_file or ""))[0]
             config = dict(vars(self.args))
@@ -247,6 +260,7 @@ class Cogpath:
                     test_results=test_results or [],
                     coverage=coverage,
                     iterations=iterations,
+                    extra={"generated_test_manifest": generated_test_manifest},
                 )
             )
 
@@ -442,7 +456,7 @@ class Cogpath:
                 iteration_count += 1              
         except Exception as e:
             iteration_error = e
-            self.logger.error("iteration stops due to error: %s", e)
+            self.logger.exception("iteration stops due to error: %s", e)
         else:
             iteration_error = None
 

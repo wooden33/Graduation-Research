@@ -1,0 +1,14 @@
+{
+  "created_at": "2026-10-28T09:51:53+00:00",
+  "junit_version": 4,
+  "project_directory": "/mnt/data1/ljh/code/Graduation-Research/CogPath/result-files/runs/rq1-cogpath-workflow/deepseek-v4.1-flash/cogpath/rep-001/20261026T114433268590Z/workspaces/Compress-47f",
+  "schema_version": 1,
+  "scope": "final_test_class_including_existing_methods",
+  "source_relative_path": "src/main/java/org/apache/commons/compress/archivers/tar/TarArchiveInputStream.java",
+  "source_sha256": "6ea6c89cf2000cca494f71ed2000bd164d06554bee418f5b4f2971323883aa07",
+  "target_class": "org.apache.commons.compress.archivers.tar.TarArchiveInputStream",
+  "test_class": "org.apache.commons.compress.archivers.tar.TarArchiveInputStreamTest",
+  "test_file": "TarArchiveInputStream_control_test_results_generated_tests/TarArchiveInputStreamTest.java",
+  "test_relative_path": "src/test/java/org/apache/commons/compress/archivers/tar/TarArchiveInputStreamTest.java",
+  "test_sha256": "823feeb9638c857947986d504845c9270c9e058adf8f0c0e718e5e08ab72f375"
+}

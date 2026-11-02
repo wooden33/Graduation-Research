@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "study": "evidence-multi-agent",
+  "task": "Java test generation, assertion obligations and isolated mutation challenges",
+  "shared": {
+    "workflow": "cogpath",
+    "failure_classification_policy": "rules",
+    "evidence_mode": "gate",
+    "max_iterations": 24,
+    "timeout_seconds": 600,
+    "maven_timeout_seconds": 900,
+    "collaboration_max_validations": 12,
+    "collaboration_max_challenges": 3
+  },
+  "variants": {
+    "single_gate": {"agent_architecture": "single"},
+    "multi_adaptive": {"agent_architecture": "multi"}
+  },
+  "limits": "An implementation pilot, not a controlled graph/role ablation. Multi-agent finish requires assertion reviews and targeted challenges, which single_gate does not enforce. No measured efficacy is claimed."
+}

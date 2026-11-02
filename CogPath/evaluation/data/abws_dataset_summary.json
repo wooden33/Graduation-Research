@@ -1,0 +1,15 @@
+{
+  "scope": "CFG-compatible ABWS dataset; not a repeated end-to-end stability certification",
+  "original_classes": 130,
+  "classes": 134,
+  "projects": 18,
+  "actions": {
+    "retain": 126,
+    "exclude": 4,
+    "add": 8,
+    "defer": 3
+  },
+  "selection_uses_model_results": false,
+  "complexity_warning": "Historical CFG and new JaCoCo complexity are distinct; keep a fixed equal iteration budget across tasks and variants.",
+  "dataset_sha256": "40d1bd262fde5f0c0a7d2c9e32d8c5554acf8c1f798cd4650122be18661457b5"
+}
