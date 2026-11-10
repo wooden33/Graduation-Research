@@ -1,0 +1,20 @@
+# Compatible Google SDK / protobuf stack from the existing runtime.
+# Installation constraints, not a complete or hash-pinned lockfile.
+google-cloud-aiplatform==1.112.0
+google-api-core==2.25.1
+google-auth==2.40.3
+google-cloud-bigquery==3.37.0
+google-cloud-core==2.4.3
+google-cloud-resource-manager==1.14.2
+google-cloud-storage==2.19.0
+google-crc32c==1.7.1
+google-genai==1.36.0
+google-resumable-media==2.7.2
+googleapis-common-protos==1.70.0
+grpc-google-iam-v1==0.14.2
+grpcio==1.74.0
+grpcio-status==1.71.2
+proto-plus==1.26.1
+protobuf==5.29.5
+shapely==2.1.1
+wandb==0.17.9

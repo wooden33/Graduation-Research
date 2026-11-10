@@ -221,7 +221,7 @@ class Cogpath:
         and are shared by every class in a directory; the outcome is written per
         class as ``<report stem>_run_summary.json``.
 
-        Provenance is diagnostics, so a failure here is logged, never raised.
+        Test preservation is required; other provenance remains best effort.
         """
         # Persist the suite before cleanup restores/removes the working test.
         # This is independent of best-effort environment provenance so a failed
@@ -236,6 +236,9 @@ class Cogpath:
             self.logger.info("Final test class saved for mutation evaluation: %s", artifact)
         except (OSError, ValueError, KeyError) as exc:
             self.logger.error("Could not preserve final test class for mutation evaluation: %s", exc)
+            # Do not reach cleanup or report a successful run without its suite.
+            # The working test remains available for manual recovery.
+            raise RuntimeError("Required generated test archive could not be saved") from exc
         try:
             stem = os.path.splitext(os.path.basename(report_file or ""))[0]
             config = dict(vars(self.args))
@@ -260,7 +263,8 @@ class Cogpath:
                     test_results=test_results or [],
                     coverage=coverage,
                     iterations=iterations,
-                    extra={"generated_test_manifest": generated_test_manifest},
+                    extra={"generated_test_manifest": generated_test_manifest,
+                           "mutation_refinement": getattr(self, "mutation_refinement_result", None)},
                 )
             )
 
@@ -477,6 +481,37 @@ class Cogpath:
                                f"Current Coverage: ({round(self.test_gen.current_coverage[0] * 100, 2)}%, "
                                f"{round(self.test_gen.current_coverage[1] * 100, 2)}%)")
             self.logger.error(failure_message)
+
+        if iteration_error is None and getattr(self.args, "mutation_refinement_enabled", False):
+            from pathlib import Path
+            from .mutation_refinement import MutationRefinement
+            stem = os.path.splitext(self.args.report_filepath or
+                f"{self.project_name}_{self.args.prompt_type}_test_results.html")[0]
+            refinement = MutationRefinement(self.args, self.test_gen,
+                Path(self._result_directory()).resolve() / (stem + "_mutation_refinement"))
+            try:
+                mutation_result = refinement.run()
+            except Exception as exc:
+                # Initialization/persistence failures must still reach the usual
+                # report, suite archival and cleanup path.
+                self.logger.exception("Could not initialize mutation refinement")
+                mutation_result = {"status": "failed", "tokens": 0, "error": str(exc)}
+            self.mutation_refinement_result = mutation_result
+            token_count += mutation_result["tokens"]
+            test_results_list.append({
+                "status": "INFO" if mutation_result["status"] == "completed" else "FAIL",
+                "label": "mutation_refinement", "reason": json.dumps(mutation_result),
+                "exit_code": mutation_result["tokens"], "stderr": "", "stdout": "", "test": "",
+                "line_coverage": round(self.test_gen.current_coverage[0] * 100, 2),
+                "branch_coverage": round(self.test_gen.current_coverage[1] * 100, 2)})
+            try:
+                # Refresh JaCoCo from the accepted suite, not a rejected proposal.
+                self.test_gen.run_coverage()
+                if mutation_result["status"] == "failed":
+                    iteration_error = RuntimeError(mutation_result.get("error") or "Mutation refinement failed")
+            except Exception as exc:
+                iteration_error = exc
+                self.logger.exception("Post-refinement coverage refresh failed")
 
         # Fall back to a derived name so an empty `report_filepath` cannot make the
         # report write fail at the very end of a long run.

@@ -1,0 +1,13 @@
+# New study identity: never resume this into an existing RQ1 run.
+study: cogpath_mutation_refinement
+extends: rq1_cogpath_workflow.yaml
+description: Native CogPath followed by bounded mutation-guided test refinement.
+repetitions: 1
+fixed:
+  mutation_refinement_enabled: true
+  mutation_pit_version: "1.15.2"
+  mutation_mutators: DEFAULTS
+  mutation_max_targets: 5
+  mutation_attempts_per_target: 2
+  mutation_timeout_seconds: 1800
+  mutation_stagnation_limit: 3

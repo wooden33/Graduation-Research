@@ -39,6 +39,10 @@ REQUIRED = "<required>"
 
 #: name -> default.  ``REQUIRED`` means the key must be present and non-empty.
 STR_KEYS: Dict[str, str] = {
+    "mutation_pit_version": "1.15.2",
+    "mutation_mutators": "DEFAULTS",
+    "mutation_java_home": "",
+    "mutation_junit5_plugin_version": "",
     "project_directory": REQUIRED,
     "source_code_file": REQUIRED,
     "test_code_file": REQUIRED,
@@ -73,6 +77,10 @@ STR_KEYS: Dict[str, str] = {
 }
 
 INT_KEYS: Dict[str, Any] = {
+    "mutation_max_targets": 5,
+    "mutation_attempts_per_target": 2,
+    "mutation_timeout_seconds": 1800,
+    "mutation_stagnation_limit": 3,
     "junit_version": 4,
     "target_coverage": 100,
     "maximum_iterations": 20,
@@ -86,6 +94,7 @@ INT_KEYS: Dict[str, Any] = {
 
 #: Booleans that always have a harmless default.
 PLAIN_BOOL_KEYS: Dict[str, Any] = {
+    "mutation_refinement_enabled": False,
     "run_symprompt": False,
     "run_hits": False,
     "pick_two_paths": True,
@@ -298,6 +307,20 @@ def check(cfg: Mapping[str, Any]) -> Tuple[List[str], List[str]]:
     """
     errors: List[str] = []
     warnings: List[str] = []
+
+    for key in ("mutation_max_targets", "mutation_attempts_per_target",
+                "mutation_timeout_seconds", "mutation_stagnation_limit"):
+        if cfg.get(key, 1) <= 0:
+            errors.append("`{}` must be positive".format(key))
+    if cfg.get("mutation_refinement_enabled"):
+        if cfg.get("run_symprompt") or cfg.get("run_hits"):
+            errors.append("Mutation refinement currently requires native CogPath mode")
+        if not _as_str(cfg.get("source_code_file")).endswith(".java"):
+            errors.append("Mutation refinement requires a Java focal source")
+        if not cfg.get("mutation_pit_version") or not cfg.get("mutation_mutators"):
+            errors.append("Mutation refinement requires PIT version and mutators")
+        if cfg.get("junit_version") == 5 and not cfg.get("mutation_junit5_plugin_version"):
+            errors.append("JUnit 5 mutation refinement requires `mutation_junit5_plugin_version`")
 
     # -- enums ------------------------------------------------------------- #
     for key, allowed in ENUMS.items():

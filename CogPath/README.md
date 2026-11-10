@@ -110,20 +110,22 @@ Prompts, configuration and vendored CFG paths are unchanged. See the
 | LLM API key | e.g. `OPENROUTER_API_KEY`, `OPENAI_API_KEY` | read by `litellm`, not by this code |
 | `defects4j` | v2.0.1 checkout | only needed to *regenerate* `defects4j-subjects-notests/` |
 
-### Workstation environment check (2026-10-09)
+### Workstation environment check (2026-11-10)
 
 The current Linux workstation has a usable environment for single-case runs:
 
 | Tool | Verified version / environment |
 | --- | --- |
-| `conda` | available; `panta-env` uses Python 3.11.13 |
+| CogPath Python | isolated venv `.venv/cogpath`, Python 3.11.13 |
 | `mvn` | 3.6.3 |
 | `java` | IBM Semeru OpenJ9 8.0.472 |
 | Docker | 28.1.1 |
 | OpenHands Python | 3.12.13 in the separate uv tool environment |
 
-The main CogPath and OpenHands runner use `panta-env`; OpenHands itself runs from
-its separate Python 3.12 environment. The OpenHands worker uses the pinned
+The main CogPath workflow uses `.venv/cogpath`; the separately configured OpenHands
+runner retains `panta-env`, and OpenHands itself runs from
+its separate Python 3.12 environment. The LiteLLM Proxy and Jev keep their own service
+environments. The OpenHands worker uses the pinned
 `maven:3.9.9-eclipse-temurin-8` container. These are workstation observations,
 not installation guarantees for other machines.
 
@@ -131,34 +133,35 @@ not installation guarantees for other machines.
 
 ## Installation
 
-The repo ships **two, partly divergent** dependency specifications. Prefer the conda
-snapshot if you want the environment that produced the results; prefer Poetry for
-development.
-
-### Option A — conda (closest to the recorded environment)
+Use a Python 3.9–3.12 interpreter to create an isolated venv named `cogpath`:
 
 ```bash
 cd CogPath
-conda env create -f cogpath-env.yml      # env name: cogpath, Python 3.9.19
-conda activate cogpath
-pip install -e .                         # optional: installs the `cogpath` entry point
+python3.11 -m venv --prompt cogpath .venv/cogpath
+source .venv/cogpath/bin/activate
+python -m pip install --upgrade pip
+python -m pip install -c constraints-venv.txt -e .
 ```
 
-### Option B — Poetry
+On this server the venv was created with
+`/mnt/data1/ljh/miniconda3/envs/panta-env/bin/python` (Python 3.11.13).
+It does not inherit that environment's packages. The base interpreter must remain
+installed; the old conda environment is retained. No `conda activate` is needed.
+From any directory, use
+`/mnt/data1/ljh/code/Graduation-Research/CogPath/.venv/cogpath/bin/python`.
+
+Verify the install without invoking a model or building a subject:
 
 ```bash
-cd CogPath
-python3.11 -m venv .venv && source .venv/bin/activate
-pip install poetry && poetry install
+python -m pip check
+python -m cogpath.main --help
 ```
 
-Notes:
-- `poetry.lock` is **not tracked** (it is in `.gitignore`), so `poetry install` resolves
-  versions afresh and is *not* hash-reproducible. `cogpath-env.yml` is the pinned record.
-- `pyproject.toml` declares `numpy` twice (runtime and dev group) with different
-  constraints — harmless, but expect Poetry to mention it.
-- See [Known issues](#known-issues-and-caveats) for imported-but-undeclared modules that
-  can make a clean install fail at import time.
+Runtime dependencies are declared in `pyproject.toml`; `pip install -e .` does not
+install the development group. `cogpath-env.yml` remains a historical conda snapshot,
+not the current installation procedure. `constraints-venv.txt` records the compatible
+Google SDK / protobuf stack used for this server migration. Other versions resolve within the declared constraints;
+this is not a complete or hash-pinned lockfile.
 
 ### API keys
 
@@ -330,7 +333,7 @@ python -m cogpath.main                       # uses src/cogpath/config.ini
 python -m cogpath.main -c /path/to/other.ini # explicit config
 ```
 
-The console script installed by Poetry is equivalent: `cogpath`.
+The console script installed by the editable install is equivalent: `cogpath`.
 
 Dispatch (`main.py`):
 
@@ -395,7 +398,7 @@ In another terminal, run or inspect the experiment:
 
 ```bash
 cd /mnt/data1/ljh/code/Graduation-Research/CogPath/evaluation
-conda activate panta-env
+source ../.venv/cogpath/bin/activate
 
 # Inspect the resolved 130-class RQ1 configuration first.
 python experiment.py resolve \
@@ -901,11 +904,8 @@ worth checking before you rely on the behaviour.
    API base to `http://210.28.134.33:11434` — a specific lab machine. Any `ollama*` model
    will fail unless that host is reachable; there is no configuration knob for it.
 
-2. **Imported but undeclared dependencies.** `llm_invocation.py:6` does `import ollama` and
-   `file_access_interface.py:10` does `import javalang`, at module import time. **Neither is
-   declared in `pyproject.toml`, and neither appears in `cogpath-env.yml`.** A clean install
-   from the declared dependencies may therefore fail on import. Verify against the
-   environment that actually produced the results before trusting a fresh install.
+2. **Runtime import dependencies are declared.** `ollama` and `javalang` are installed
+   by `pip install -e .`; the historical conda snapshot is not kept in sync.
 
 3. ~~**`self.backward_slicer` may not exist, and the failure is silent.**~~ **FIXED.**
    `UnitTestGenerator.__init__` now initialises both optional analysers to `None` before
@@ -962,11 +962,9 @@ worth checking before you rely on the behaviour.
     are effectively hard runtime requirements. It also pins `tree-sitter` 0.20.x, because
     `Language.build_library` was removed in later releases.
 
-12. **Some runtime dependencies are declared only in the dev group.** The vendored CFG needs
-    `networkx`, `tree-sitter`, and `loguru`; in `pyproject.toml` all three sit under
-    `[tool.poetry.group.dev.dependencies]`, so a production install
-    (`poetry install --only main`) breaks at runtime. `PyYAML` is not declared in
-    `pyproject.toml` at all — it exists only in `cogpath-env.yml`.
+12. **CFG dependencies are runtime dependencies.** `networkx`, `tree-sitter`, `loguru`,
+    and `pydot`, plus `PyYAML`, are installed by `pip install -e .`. Keep tree-sitter
+    below 0.21 for the vendored CFG API.
 
 13. **Python support is nominal.** `coverage_type = pycov` cannot work:
     `coverage/pycov_coverage.py` `parse_coverage_report()` is literally `pass`, so it returns
@@ -1017,9 +1015,8 @@ worth checking before you rely on the behaviour.
     `java_templates/test_headers_indentation_prompt.toml` is *not* in `SETTINGS_FILES`,
     although a dead path requests it.
 
-22. **Packaging: dynamic versioning points at a missing file.** `pyproject.toml` enables
-    `poetry-dynamic-versioning` sourced from `src/cogpath/version.txt`, which does not exist
-    (only `version.py`, containing `0.0.1`). Expect builds to fail or fall back to `0.0.0`.
+22. **Packaging version source.** Dynamic versioning reads the existing plain-text
+    `src/cogpath/version.py` (`0.0.1`); it is not an importable Python module.
 
 ---
 
@@ -1054,3 +1051,18 @@ running older runner does not acquire this feature until restarted.
 Model test responses normalize a single `new_tests` object to a one-item list
 and reject non-object candidates before validation or repair. Iteration errors
 include their traceback in the run log.
+
+## Optional mutation-guided refinement
+
+Generated Java suites are saved before cleanup at
+`tasks/<project>/<class>/attempts/<attempt>/artifacts/<report-stem>_generated_tests/`,
+with a sibling JSON manifest recording paths, class names and SHA-256 hashes.
+The experiment runner requires a valid test archive before marking a task
+complete or skipping it on resume. Archive failures retain the working test.
+See [saved-test evaluation](docs/mutation_score.md) for locating existing suites.
+
+After coverage generation, CogPath can use surviving PIT mutants to guide
+additional tests with stronger inputs and assertions. A test is retained only
+if it passes on the original, kills the target and preserves previous kills.
+The stage is disabled by default and has not yet been evaluated on the benchmark.
+See [the problem, method and usage](docs/mutation_refinement.md).

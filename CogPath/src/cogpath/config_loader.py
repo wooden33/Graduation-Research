@@ -3,6 +3,7 @@ from os.path import dirname, abspath, join, exists
 from dynaconf import Dynaconf
 
 SETTINGS_FILES = [
+    "java_templates/mutation_refinement.toml",
     "language_extensions.toml",
     "java_templates/test_generation_prompt_baseline.toml",
     "java_templates/test_generation_symprompt.toml",

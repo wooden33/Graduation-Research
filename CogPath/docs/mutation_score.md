@@ -22,6 +22,14 @@ SHA-256 hashes. It describes the final test class, including any existing input
 test methods; this is not a measurement of only newly added methods' marginal
 contribution. A failed run's saved class still has to pass the baseline check.
 
+For manifest-driven runs, these files live under
+`tasks/<project>/<class>/attempts/<attempt>/artifacts/`. Use the attempt referenced
+by the task's `state.json`; older attempts may also contain archived tests.
+The state records `generated_test_manifest`, `test_archive_valid` and any
+`test_archive_error` for new runs. Completion, resume skipping and `verify
+--run-dir` require a nonempty test file whose SHA-256 matches its manifest.
+An archive failure stops normal cleanup so the working test can be recovered.
+
 From `CogPath/`, first preview the inputs and commands:
 
 ```bash

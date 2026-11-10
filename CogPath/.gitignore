@@ -41,4 +41,5 @@ poetry.lock
 # Downloaded candidate benchmark repositories; revisions live in the manifest.
 /benchmark-subjects/
 /.local-tools/
+/.venv/
 /result-files/candidate-adaptation/

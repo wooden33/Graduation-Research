@@ -13,6 +13,7 @@ import re
 import shutil
 import signal
 import subprocess
+import tempfile
 import time
 from typing import Any, Dict, Mapping, Optional, Sequence
 import xml.etree.ElementTree as ET
@@ -69,7 +70,18 @@ def save_test_artifact(
     folder = report_dir / ((stem or "run") + "_generated_tests")
     folder.mkdir(parents=True, exist_ok=True)
     snapshot = folder / destination.name
-    shutil.copyfile(str(test), str(snapshot))
+    # Publish complete bytes only; a failed write must not truncate an archive.
+    original = test.read_bytes()
+    descriptor, temporary = tempfile.mkstemp(prefix=".test-", dir=str(folder))
+    try:
+        with os.fdopen(descriptor, "wb") as handle:
+            handle.write(original)
+            handle.flush()
+            os.fsync(handle.fileno())
+        os.replace(temporary, str(snapshot))
+    finally:
+        if os.path.exists(temporary):
+            os.unlink(temporary)
     manifest = report_dir / ((stem or "run") + "_generated_tests.json")
     payload = {
         "schema_version": 1,
@@ -87,7 +99,27 @@ def save_test_artifact(
     }
     if not write_json_atomic(manifest, payload):
         raise OSError("Could not write generated test manifest: {}".format(manifest))
+    validate_test_artifact(manifest)
     return manifest
+
+
+def validate_test_artifact(manifest: Path) -> Dict[str, Any]:
+    """Verify an archived suite without Maven, an LLM, or the source workspace."""
+    data = json.loads(manifest.read_text(encoding="utf-8"))
+    if not isinstance(data, dict) or data.get("schema_version") != 1:
+        raise ValueError("Unsupported generated test manifest: {}".format(manifest))
+    for key in ("test_file", "test_sha256", "target_class", "test_class",
+                "test_relative_path", "source_relative_path", "source_sha256"):
+        if not isinstance(data.get(key), str) or not data[key]:
+            raise ValueError("Generated test manifest missing {}".format(key))
+    saved = inside(manifest.parent, data["test_file"])
+    if not saved.is_file() or saved.stat().st_size == 0:
+        raise ValueError("Archived test is missing or empty: {}".format(saved))
+    if file_hash(saved) != data["test_sha256"]:
+        raise ValueError("Archived test SHA-256 mismatch: {}".format(saved))
+    if java_class(saved) != data["test_class"]:
+        raise ValueError("Archived test class does not match its manifest")
+    return data
 
 
 def parse_pit_report(xml_path: Path, target_class: Optional[str] = None) -> Dict[str, Any]:

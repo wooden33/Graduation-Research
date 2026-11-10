@@ -73,6 +73,7 @@ from cogpath.config_validation import (  # noqa: E402
     normalise_and_validate,
 )
 from cogpath.run_label import report_label  # noqa: E402
+from cogpath.mutation import validate_test_artifact  # noqa: E402
 from subject_config import subject_config  # noqa: E402
 
 # Placeholder subject values so a variant can be validated before any class is
@@ -650,6 +651,7 @@ def cmd_run(args: argparse.Namespace) -> int:
                 and state.get("exit_code") == 0
                 and previous_report is not None
                 and previous_report.is_file()
+                and _archive_error(previous_report) is None
                 and not args.force
             ):
                 print("  [{}/{}] skip {} ({})".format(task_index, len(selected_tasks), class_name, project))
@@ -729,11 +731,15 @@ def cmd_run(args: argparse.Namespace) -> int:
                     print(stderr_text, end="" if stderr_text.endswith("\n") else "\n", file=sys.stderr)
             duration = round(time.time() - started, 2)
             report_path = artifacts_dir / report_file
-            success = proc.returncode == 0 and report_path.is_file()
+            archive_error = _archive_error(report_path)
+            success = proc.returncode == 0 and report_path.is_file() and archive_error is None
             task_state.update({
                 "status": "completed" if success else "failed",
                 "exit_code": proc.returncode,
                 "report_exists": report_path.is_file(),
+                "generated_test_manifest": str(report_path.with_name(report_path.stem + "_generated_tests.json")),
+                "test_archive_valid": archive_error is None,
+                "test_archive_error": archive_error,
                 "duration_s": duration,
                 "finished_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
             })
@@ -746,6 +752,8 @@ def cmd_run(args: argparse.Namespace) -> int:
             _atomic_json(state_path, task_state)
             if not success:
                 print("  -> FAILED (exit {}, report {})".format(proc.returncode, report_path.is_file()))
+                if archive_error:
+                    print("     test archive: {}".format(archive_error))
             return "completed" if success else "failed"
 
         interrupted = Event()
@@ -808,6 +816,16 @@ def cmd_run(args: argparse.Namespace) -> int:
     return 1 if any_failed else 0
 
 
+def _archive_error(report: Path) -> Optional[str]:
+    """Completion requires both a report and its byte-verified test archive."""
+    manifest = report.with_name(report.stem + "_generated_tests.json")
+    try:
+        validate_test_artifact(manifest)
+    except (OSError, ValueError, KeyError) as exc:
+        return str(exc)
+    return None
+
+
 def cmd_verify(args: argparse.Namespace) -> int:
     """Completeness gate: every planned class must have a result."""
     if args.run_dir:
@@ -829,6 +847,10 @@ def cmd_verify(args: argparse.Namespace) -> int:
             report = Path(state.get("report_path", "")) if state.get("report_path") else None
             if state.get("status") != "completed" or state.get("exit_code") != 0 or report is None or not report.is_file():
                 incomplete.append((key, state.get("status", "unknown")))
+            else:
+                archive_error = _archive_error(report)
+                if archive_error:
+                    incomplete.append((key, "test archive invalid: " + archive_error))
         print("run dir : {}".format(run_dir))
         print("status  : {}".format(metadata.get("status", "unknown")))
         print("tasks   : {}/{} complete".format(len(expected) - len(incomplete), len(expected)))
