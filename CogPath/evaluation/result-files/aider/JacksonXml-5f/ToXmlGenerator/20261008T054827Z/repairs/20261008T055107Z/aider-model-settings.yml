@@ -1,6 +1,0 @@
-- name: openai/deepseek-flash
-  edit_format: diff
-  extra_params:
-    extra_body:
-      thinking:
-        type: disabled

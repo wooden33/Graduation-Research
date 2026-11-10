@@ -1,9 +1,0 @@
-study: abws_candidates_pilot
-extends: abws.yaml
-dataset: candidate_projects/pilot.csv
-description: >-
-  Eleven exploratory candidate classes. Adapter smoke verified; not a finalized
-  CC-filtered benchmark and not selected on model performance.
-fixed:
-  maximum_iterations: 3
-  enable_fixing: 1

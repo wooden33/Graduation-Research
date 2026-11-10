@@ -1,8 +1,0 @@
-study: abws-workflow-smoke
-extends: /mnt/data1/ljh/code/Graduation-Research/CogPath/evaluation/experiments/studies/abws.yaml
-dataset: /tmp/abws-workflow-smoke-20261011/classes.csv
-fixed:
-  maximum_iterations: 3
-  enable_fixing: 1
-  no_coverage_increase_iterations: 3
-  slicing_decision_timeout_seconds: 30

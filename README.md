@@ -1,18 +1,15 @@
-> **Archive layout note.** The text below describes the original working layout, in
-> which `paper/` and `CogPath/` were **two independent Git repositories** and the
-> workspace root was not under version control. This repository is the combined
-> graduation-research archive: both directories live under a **single history**,
-> each imported with `git subtree`, so the original commit histories are preserved
-> as ancestry. To browse them directly:
+> **Current layout.** The workspace root is the `Graduation-Research` archive Git
+> repository. `paper/` remains part of its history, while `CogPath/` is a submodule
+> linked to the independent `SoftWiser-group/CogPath` repository. CogPath's history
+> is preserved in that repository. To inspect the archive ancestry:
 >
 > ```bash
 > git log --oneline 34715961ac889886a4eb8be1d5432a30ef5463fc   # paper history (56 commits)
 > git log --oneline 0dd087cc337eeda4072619570af8ffdf7414252a     # CogPath history
 > ```
 >
-> Statements about "two repositories" or "no repository at the root" apply to the
-> original layout, not to this archive. A path-limited log inside a subtree
-> (`git log -- paper/`) shows only the import commit, by design.
+> A path-limited log inside the archive (`git log -- paper/`) shows only the import
+> commit, by design. Use `git -C CogPath log` for the independent CogPath history.
 
 # CogPath — Research Workspace
 
@@ -22,16 +19,16 @@ This directory holds the two deliverables of the **CogPath** project:
 > Jianhan Liu, Tangzhi Xu, Yuan Yao, Feng Xu, Xiaoxing Ma — Nanjing University
 > Target venue: **IEEE SCAM 2026** (camera-ready; previously submitted to ASE 2026).
 
-It is **not** a single repository. It is a workspace containing **two independent Git
-repositories** plus this navigation layer:
+It is an archive repository with `paper/` content and a `CogPath/` submodule:
 
 | Directory | What it is | Git remote |
 | --- | --- | --- |
-| [`paper/`](paper/) | The LaTeX manuscript, figures, tables, and talk slides | Overleaf (`git.overleaf.com/69ae38e0316dbc5ac0d58ef1`) |
-| [`CogPath/`](CogPath/) | The tool implementation + evaluation harness | GitHub (`github.com/SoftWiser-group/CogPath`) |
+| [`paper/`](paper/) | The LaTeX manuscript, figures, tables, and talk slides | Tracked in the archive; Overleaf history is preserved |
+| [`CogPath/`](CogPath/) | The tool implementation + evaluation harness | Submodule: GitHub (`github.com/SoftWiser-group/CogPath`) |
 
-There is **no Git repository at this root level** — `git` commands only work inside
-`paper/` or `CogPath/`. See [AGENTS.md](AGENTS.md) for the rules that follow from this.
+Use root-level `git` commands for archive and paper changes. Use `git -C CogPath` for
+CogPath code, then commit the updated submodule pointer in the root repository. See
+[AGENTS.md](AGENTS.md) for the workflow.
 
 ---
 
@@ -64,11 +61,11 @@ RQ3 shows large backbones reach 79.76–83.47 % BC.
 ## Repository layout
 
 ```
-CogPath/                            # workspace root (this file)
+Graduation-Research/                # archive repository root (this file)
 ├── README.md                       # ← you are here
 ├── AGENTS.md                       # working agreement for humans + AI agents
 │
-├── paper/                          # ── LaTeX manuscript repo (Overleaf clone) ──
+├── paper/                          # ── LaTeX manuscript, tracked in this archive ──
 │   ├── main.tex                    # entry point: \input's every section
 │   ├── sections/                   # abstract, intro, motivation, methodology,
 │   │                               # experiments, discussion, related_work,
@@ -82,7 +79,7 @@ CogPath/                            # workspace root (this file)
 │   ├── .claude/, .codex/           # paper-critique agent skill (tracked)
 │   └── .codex-build/, .codex-finalizer*/, .chart-data-*/   # agent scratch (untracked)
 │
-└── CogPath/                        # ── implementation + evaluation repo ──
+└── CogPath/                        # ── submodule: independent implementation repo ──
     ├── src/cogpath/                # the tool (see CogPath/README.md for the map)
     │   ├── main.py                 # CLI entry: `python -m cogpath.main`
     │   ├── cogpath.py              # orchestration / the iterative loop
@@ -225,8 +222,8 @@ RQ3 Qwen column being built from a 2-of-130 run. See
 
 Read [AGENTS.md](AGENTS.md) before making changes. The four rules that bite most often:
 
-1. **Two repos, two histories.** Never `git add` across the workspace boundary, and never
-   rewrite the Overleaf history in `paper/`.
+1. **Respect the submodule boundary.** Commit CogPath changes inside `CogPath/`, then
+   update its gitlink from the root repository. Never rewrite the Overleaf history in `paper/`.
 2. **Do not commit generated artifacts.** `paper/` has an *empty* `.gitignore` and a long
    list of untracked agent scratch directories; `git add -A` there is unsafe.
 3. **The legacy evaluation harness is destructive to the subject projects.** It rewrites

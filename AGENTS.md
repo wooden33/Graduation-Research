@@ -1,18 +1,17 @@
-> **Archive layout note.** The text below describes the original working layout, in
-> which `paper/` and `CogPath/` were **two independent Git repositories** and the
-> workspace root was not under version control. This repository is the combined
-> graduation-research archive: both directories live under a **single history**,
-> each imported with `git subtree`, so the original commit histories are preserved
-> as ancestry. To browse them directly:
+> **Current layout.** `Graduation-Research/` is the archive Git repository.
+> `paper/` remains part of that archive history. `CogPath/` is now a Git submodule
+> pointing to the independent `SoftWiser-group/CogPath` repository. CogPath's
+> original history was preserved when the submodule repository was split out.
+> To browse it, use `git -C CogPath log` or inspect the archive ancestry:
 >
 > ```bash
 > git log --oneline 34715961ac889886a4eb8be1d5432a30ef5463fc   # paper history (56 commits)
 > git log --oneline 0dd087cc337eeda4072619570af8ffdf7414252a     # CogPath history
 > ```
 >
-> Statements about "two repositories" or "no repository at the root" apply to the
-> original layout, not to this archive. A path-limited log inside a subtree
-> (`git log -- paper/`) shows only the import commit, by design.
+> A path-limited log inside the archive (`git log -- paper/`) shows only the import
+> commit, by design. CogPath commits are made in the submodule repository, followed
+> by a root-repository commit that updates the gitlink when needed.
 
 # AGENTS.md — CogPath research workspace
 
@@ -33,24 +32,22 @@ There is no `paper/AGENTS.md`; paper rules live in the "Paper subtree" section b
 ## 1. Topology — the facts that cause most mistakes
 
 ```
-/Users/ljh/research/CogPath/          ← NOT a git repo (no .git)
-├── paper/                            ← git repo #1, remote = Overleaf
-└── CogPath/                          ← git repo #2, remote = github.com/SoftWiser-group/CogPath
+Graduation-Research/                   ← archive Git repo, remote = wooden33/Graduation-Research
+├── paper/                             ← tracked in the archive repo; Overleaf history is preserved
+└── CogPath/                           ← submodule, remote = SoftWiser-group/CogPath
 ```
 
-1. **There is no repository at the workspace root.** `git status` at the root fails. Always
-   `cd` into `paper/` or `CogPath/`, or use `git -C paper ...`.
-2. **The two repos are unrelated and unlinked.** Never stage files from one while
-   committing in the other. Never try to make one a submodule of the other.
-3. **`paper/` is an Overleaf clone.** Other people may push to it through the Overleaf web
-   editor. Consequences:
-   - **Never** `git push --force`, `git rebase`, `git commit --amend`, or history-rewrite
-     on any branch in `paper/`.
-   - **Pull before you commit**: `git -C paper fetch && git -C paper status`.
-   - The Overleaf history contains `Merge branch 'master' of https://git.overleaf.com/...`
-     merge commits. This is normal; do not "clean it up".
-4. **`CogPath/` is a normal 2-commit repo.** Rewriting its history is *allowed* but still
-   unnecessary; prefer additive commits.
+1. **There are two Git boundaries.** Use `git` at the workspace root for archive and paper
+   changes. Use `git -C CogPath ...` for CogPath source changes.
+2. **CogPath is a submodule.** Commit and push code changes inside `CogPath/` first, then
+   stage and commit the updated `CogPath` gitlink in the archive repo. Do not stage the
+   submodule's files as ordinary root-repository files.
+3. **`paper/` is tracked by the archive repository.** Its history was imported from Overleaf,
+   but this checkout is not an Overleaf clone. Commit paper edits at the workspace root and
+   push them to the archive remote. Preserve the historical Overleaf merge commits; do not
+   rewrite or "clean up" that ancestry.
+4. **CogPath history is independent.** Prefer additive commits in the submodule and update
+   the archive gitlink when the workspace should point at a newer CogPath commit.
 
 ---
 
@@ -218,8 +215,8 @@ Before reporting a task complete:
    excluded from `compileall`. Prefer a single-subject run if behaviour changed. There is
    **no test suite** in `CogPath` (no `pytest` tests are tracked despite pytest being
    declared), so do not claim "tests pass".
-4. **Check `git status` in both repos** and confirm you did not sweep in scratch files or
-   leave `config.ini` / `*_backup` modified.
+4. **Check `git status` at the root and inside `CogPath/`** and confirm you did not sweep in
+   scratch files or leave `config.ini` / `*_backup` modified.
 5. **Flag uncertainty** rather than filling gaps with plausible-sounding content. This
    project has a documented history of reviewer criticism — an unverified claim in a doc
    is worse than an explicit "not verified".

@@ -1,0 +1,3 @@
+[submodule "CogPath"]
+	path = CogPath
+	url = https://github.com/SoftWiser-group/CogPath.git
