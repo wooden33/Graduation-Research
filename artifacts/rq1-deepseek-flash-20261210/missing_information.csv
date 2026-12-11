@@ -1,0 +1,7 @@
+item,detail
+Matched comparison methods,"No complete same-model, same-56-class Panta, HITS or CogPath+OpenHands results found. Historical Qwen/DeepSeek-v3.x results are excluded."
+Independent repetitions,"One run per class, by recorded user scope override. No repeated-run SD or CI can be estimated. Extra attempt directories are retries, not repetitions."
+Original manuscript RQ1 coverage,The 56-class campaign overlaps 48 of the original 130 classes and adds 8 other classes. Matched results for 82 original classes are outside this campaign. The older rq1-main run is a one-class pilot and is not merged.
+Defect detection / mutation results,No saved mutation result was found in the selected campaign's task artifact directories. Coverage alone does not establish fault detection.
+Complete end-to-end efficiency comparison,"Selected-attempt duration and provider usage exist, but no matched baseline costs are available. Full retry accounting and separate adaptive-decision service costs must be checked before a total-cost or speedup claim."
+Fresh final-suite execution,This audit checks recorded coverage and archived suite/source hashes. It does not re-execute the saved suites or independently recompute JaCoCo coverage.

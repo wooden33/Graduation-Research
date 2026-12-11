@@ -1,0 +1,31 @@
+CogPath RQ1 / DeepSeek-flash — descriptive plots
+
+{
+  "classes": 56,
+  "projects": 10,
+  "runs_per_class": 1,
+  "class_macro_line_pct": 93.42107142857142,
+  "class_macro_branch_pct": 87.51089285714286,
+  "project_macro_line_pct": 89.62475714285715,
+  "project_macro_branch_pct": 82.71185577200578,
+  "median_class_line_pct": 97.045,
+  "median_class_branch_pct": 91.06
+}
+
+Audit: 56/56 completed classes; HTML, task state, run summary and exported CSV agree.
+Archived suite hashes and corresponding source hashes match for all 56 classes.
+No experiment, paid model request, Maven command or suite rerun was executed.
+
+Scope: 56 held-out classes, 10 projects, one run per class, adaptive BS (jev).
+The original 130-class table is a different dataset/model experiment; do not substitute these means into it.
+
+Missing information / limits:
+- Matched comparison methods: No complete same-model, same-56-class Panta, HITS or CogPath+OpenHands results found. Historical Qwen/DeepSeek-v3.x results are excluded.
+- Independent repetitions: One run per class, by recorded user scope override. No repeated-run SD or CI can be estimated. Extra attempt directories are retries, not repetitions.
+- Original manuscript RQ1 coverage: The 56-class campaign overlaps 48 of the original 130 classes and adds 8 other classes. Matched results for 82 original classes are outside this campaign. The older rq1-main run is a one-class pilot and is not merged.
+- Defect detection / mutation results: No saved mutation result was found in the selected campaign's task artifact directories. Coverage alone does not establish fault detection.
+- Complete end-to-end efficiency comparison: Selected-attempt duration and provider usage exist, but no matched baseline costs are available. Full retry accounting and separate adaptive-decision service costs must be checked before a total-cost or speedup claim.
+- Fresh final-suite execution: This audit checks recorded coverage and archived suite/source hashes. It does not re-execute the saved suites or independently recompute JaCoCo coverage.
+
+Reproduce:
+uv run --no-project --python 3.11 --with matplotlib python artifacts/rq1-deepseek-flash-20261210/plot_rq1_deepseek_flash.py

@@ -1,3 +1,6 @@
 [submodule "CogPath"]
 	path = CogPath
 	url = https://github.com/SoftWiser-group/CogPath.git
+[submodule "CommitUp"]
+	path = CommitUp
+	url = https://github.com/SoftWiser-group/CommitUp.git
